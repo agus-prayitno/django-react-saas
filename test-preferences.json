@@ -1,9 +1,0 @@
-{
-  "tool": "unittest",
-  "gate": null,
-  "additionalTools": [],
-  "e2eTool": "none",
-  "testDir": "server/app/api/tests",
-  "filePattern": "test_*.py",
-  "packageManager": "uv"
-}
