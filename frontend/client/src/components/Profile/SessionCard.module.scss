@@ -1,0 +1,192 @@
+@import "../../index.scss";
+
+.sessionCard {
+    background: $bg-gradient;
+    border: none;
+
+    text-align: center;
+    margin: 10px 0; 
+    padding: 2px 20px 20px 20px;
+
+    &.altBackground {
+      background: $bg-gradient-alt;
+    }
+
+    .photo {
+        margin: 32px 0 16px 0;
+        flex-basis: auto;
+        display: flex;
+        i, img {
+            color: white;
+            font-size: 70px;
+            line-height: 100px;
+            border-radius: 50%;
+            border: 2px solid white;
+
+            width: 100px;
+            height: 100px;
+            display: block;
+            background-color: #C3CBDD;
+        }
+
+        :global(img.placeholder) {
+            border: none;
+        }
+    }
+
+    :global(.card-title) {
+        color: white;
+        font-size: 16px;
+        font-weight: normal;
+    }
+
+    :global(.card-subtitle) {
+        color: white;
+        font-size: 13px;
+        font-weight: lighter;
+        margin-bottom: 8px;
+    }
+
+    :global(.btn-secondary) {
+        i {
+            margin-right: 4px;
+        }
+    }
+
+    .sessionNumber {
+        background-color: white;
+        border: none;
+        position: absolute;
+        left: 10px;
+        top: 10px;
+
+        width: 32px;
+        height: 32px;
+        padding: 6px 0px;
+        border-radius: 50%;
+        text-align: center;
+        font-size: 14px;
+    }
+
+
+    .saveButtons {
+        padding-top: 120px;
+    }
+
+    .saveButton {
+        margin-top: 40px;
+    }
+
+    .primaryActions {
+        display: flex;
+        flex-direction: column;
+        color: white;
+
+        > p {
+            margin: 10px 0 5px 0;
+        }
+
+        > div {
+            margin-bottom: 5px;
+
+            > a {
+                flex: 1;
+                margin-right: 5px;
+
+                &:last-child {
+                    margin-right: 0px;
+                }
+            }
+        }
+
+        > .formField {
+            background-color: $btn-bg-color-secondary;
+            color: white;
+            padding-right: 50px;
+            min-height: 42px;
+
+            > i {
+                padding: 0 20px;
+								color: white;
+            }
+
+            > div {
+                flex: 1;
+            }
+        }
+
+        :global(.input-group-prepend) {
+            background-color: $btn-bg-color-secondary;
+            border-radius: 0.25rem;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            color: white;
+            margin-right: 0;
+
+            > span {
+                background-color: unset;
+                border: none;
+                color: white;
+            }
+        }
+
+        .rating {
+            margin-left: 15px;
+            margin-right: 15px;
+            margin-bottom: 30px;
+
+            > div {
+                background-color: $btn-bg-color-secondary;
+                border-radius: 1.5rem;
+                padding: 8px 20px;
+
+                > button {
+                    font-size: 1.25rem;
+										color: $btn-bg-color-light;
+
+										&[data-rating=true] {
+												color: #FFA030;
+										}
+                }
+            }
+        }
+
+        > .primaryActions {
+            display: flex;
+            flex-direction: row;
+
+            > button {
+                margin: 0 4px;
+                border-radius: 1.5rem;
+                padding: 0.5rem 1rem;
+                flex: 1;
+            }
+        }
+
+        button {
+            display: flex;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+
+            > i {
+                font-size: 1.25rem;
+                line-height: 24px;
+            }
+            > span {
+                flex: 1;
+                margin-right: 16px;
+            }
+
+            &:disabled {
+                background-color: #ADADAD;
+                color: white;
+                opacity: 1;
+                border: 1px solid #adadad;
+            }
+        }
+    }
+
+    .profileImageSpaceHack {
+        height: 15px;
+    }
+}

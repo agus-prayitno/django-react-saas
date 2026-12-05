@@ -1,0 +1,84 @@
+$height: 50px;
+$bg-color: #1a1d6a;
+$txt-color: #ffffff;
+
+
+.navigation-bar {
+  height: $height;
+  padding: 0;
+  z-index: 1030;
+
+  color: $txt-color;
+  background-color: $bg-color;
+
+  display: flex;
+  justify-content: space-between;
+
+	box-shadow: 0px 3px 5px #d6d6d6;
+
+  .navigation-btn {
+    width: $height;
+    height: $height;
+
+    color: $txt-color;
+    font-size: 1.25rem;
+  }
+
+  .back-btn {
+    height: $height;
+
+    color: $txt-color;
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+
+  .dropdown-btn {
+
+    :global(.dropdown-toggle::after) {
+      display: none;
+    }
+
+    :global(.nav-link) {
+      width: $height;
+      height: $height;
+
+      color: $txt-color;
+      font-size: 1.25rem;
+    }
+
+    :global(.dropdown-menu) {
+      left: unset;
+      right: 0;
+    }
+  }
+
+  .titleText {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    left: 0;
+    top: 12px;
+  }
+}
+
+.navItem {
+  line-height: 50px;
+  min-width: 120px;
+  padding: 0px 10px;
+  text-align: center;
+  color: white;
+  display: block;
+  margin: 0px 5px;
+
+  
+  &:active, &:hover, &:visited {
+    color: white;
+    text-decoration: none;
+  }
+
+}
+
+.navItem.active {
+  border-bottom: 4px solid white;
+}

@@ -1,0 +1,8 @@
+import os
+
+from o3.settings import *
+
+ANONYMOUS_USER_NAME = None
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+VOLUME_HISTORY = False

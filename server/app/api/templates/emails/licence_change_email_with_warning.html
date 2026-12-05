@@ -1,0 +1,20 @@
+{% load i18n %}
+{% blocktrans %}
+Thank you for using the team-sessions.example.test system.<br>
+<br>
+The contract details for your team-sessions.example.test account have changed.<br>
+<br>
+<b>Contents of contract<b><br>
+・ Number of contracted licenses: {{prev_licence_volumes}} → {{licence_volumes}} <br>
+・ Number of activated users: {{active_users}} <br>
+<br>
+Please note that the number of activated users is more than {{licence_volumes}}.<br>
+Please promptly deactivate unused user accounts.<br>
+<br>
+<b>User Management Screen</b><br>
+{{admin_url}}<br>
+*The Team Sessions Demo is automatically renewed every month.<br>
+If you wish to cancel your contract, please notify your sales representative by the 15th of the previous month.<br>
+<br>
+Thank you for continuing to use team-sessions.example.test<br>
+{% endblocktrans %}

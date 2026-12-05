@@ -1,0 +1,23 @@
+@import "../../index.scss";
+
+$highlight-color: black;
+
+/* Header with title and borders */
+h5.titleWithBorder {
+  margin: 0 0 10px 0;
+  border-bottom: 1px solid $border-between-color;
+  background-color: unset;
+  color: $highlight-color;
+  display: block;
+
+  span {
+      border-bottom: 4px solid $border-color;
+      display: inline-block;
+      font-size: 1rem;
+      padding: 5px;
+  }
+
+  &.noGutters {
+    margin: 0;
+  }
+}

@@ -1,0 +1,109 @@
+services:
+  db:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: ${DB_USER:-app}
+      POSTGRES_PASSWORD: ${DB_PASS:-app}
+      POSTGRES_DB: ${DB_NAME:-app}
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5434}:5432"
+    volumes:
+      - server_db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4.4-management
+    volumes:
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-app}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-app}
+    ports:
+      - "127.0.0.1:${RABBITMQ_AMQP_HOST_PORT:-5672}:5672"
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_HOST_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  initialize:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment: &server_env
+      SECRET_KEY: ${SECRET_KEY:-local-only-change-me}
+      ENV: development
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: ${DB_USER:-app}
+      DB_PASS: ${DB_PASS:-app}
+      DB_NAME: ${DB_NAME:-app}
+      RABBITMQ_USER: ${RABBITMQ_USER:-app}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-app}
+      MEDIA_URL: /media/
+      MEDIA_ROOT: /app/media
+    command: ["sh", "-c", "uv run --no-sync python app/manage.py migrate && uv run --no-sync python app/manage.py seed_demo_roles"]
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - server_media:/app/media
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment: *server_env
+    command: ["uv", "run", "--no-sync", "python", "app/manage.py", "runserver", "0.0.0.0:8000"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - server_media:/app/media
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment: *server_env
+    command: ["sh", "-c", "cd app && uv run --no-sync celery -A o3 worker --loglevel=info"]
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "cd /app/server/app && uv run --no-sync celery -A o3 inspect ping --destination celery@$$HOSTNAME | grep -q pong"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  flower:
+    image: mher/flower:2.0
+    profiles: ["monitoring"]
+    environment:
+      RABBITMQ_USER: ${RABBITMQ_USER:-app}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-app}
+    command: ["sh", "-c", "BROKER_URL=\"amqp://$(python -c 'import os,urllib.parse; print(urllib.parse.quote(os.environ[\"RABBITMQ_USER\"], safe=\"\") + \":\" + urllib.parse.quote(os.environ[\"RABBITMQ_PASSWORD\"], safe=\"\"))')@rabbitmq:5672//\" && exec celery --broker \"$${BROKER_URL}\" flower --port=5555"]
+    ports:
+      - "127.0.0.1:${FLOWER_HOST_PORT:-5555}:5555"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  server_db:
+  server_media:

@@ -1,0 +1,76 @@
+$color-primary: #595FA5;
+
+.header {
+  background-color: $color-primary;
+  color: white;
+  display: block;
+  text-align: center;
+
+  > h1 {
+    font-size: 1.2rem;
+  }
+}
+
+.duration {
+  position: relative;
+
+  .fadeTop {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255,255,255, 0) 100%);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 25vh;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .fadeBottom {
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.8) 0%, rgba(255,255,255, 0) 100%);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 25vh;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .content {
+    max-height: 50vh;
+    height: 50vh;
+    overflow: scroll;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    justify-content: center;
+
+    div {
+	height: 100%;
+	overflow: hidden;
+	overflow-y: scroll;
+	min-width: 30%;
+    }
+
+    span {
+      display: block;
+      padding: 10px;
+      border-bottom: 1px solid #f4f4f4;
+      cursor: pointer;
+
+      &.selected {
+        background-color: $color-primary;
+        color: white;
+      }
+
+      &:first-child {
+        margin-top: 20vh;
+      }
+
+      &:last-child {
+        border-bottom: none;
+        margin-bottom: 20vh;
+      }
+    }
+  }
+}

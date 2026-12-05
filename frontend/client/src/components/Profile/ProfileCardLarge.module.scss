@@ -1,0 +1,86 @@
+@import "../../index.scss";
+
+.manager {
+    background: $bg-gradient;
+    border: none;
+
+    text-align: center;
+    margin: 10px; 
+    padding: 0px 10px 20px 10px;
+
+    .photo {
+        margin: 32px 0 16px 0;
+        flex-basis: auto;
+        display: flex;
+        i, img {
+            color: white;
+            font-size: 70px;
+            line-height: 100px;
+            border-radius: 50%;
+            border: 2px solid white;
+
+            width: 100px;
+            height: 100px;
+            display: block;
+            background-color: #C3CBDD;
+        }
+
+        :global(img.placeholder) {
+            border: none;
+        }
+    }
+
+    :global(.card-title) {
+        color: white;
+        font-size: 16px;
+        font-weight: normal;
+    }
+
+    :global(.card-subtitle) {
+        color: white;
+        font-size: 13px;
+        font-weight: lighter;
+        margin-bottom: 8px;
+    }
+
+    :global(.btn-secondary) {
+        i {
+            margin-right: 4px;
+        }
+    }
+
+    .trash {
+        background-color: $btn-bg-color-secondary;
+        border: none;
+        position: absolute;
+        right: 10px;
+        top: 10px;
+
+        i {
+            margin: 0!important;
+        }
+    }
+
+    .primaryActions {
+        display: flex;
+        flex-direction: column;
+
+        a {
+            border-radius: 1.5rem;
+        }
+
+        > div {
+            display: flex;
+            flex-direction: row;
+
+            > a {
+                flex: 1;
+                margin-right: 5px;
+
+                &:last-child {
+                    margin-right: 0px;
+                }
+            }
+        }
+    }
+}

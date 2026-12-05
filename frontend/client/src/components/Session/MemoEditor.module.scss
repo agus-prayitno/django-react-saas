@@ -1,0 +1,116 @@
+@import "../../index.scss";
+
+$placeholder-color: #495057;
+
+
+.memo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    background: #F4F4F4;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    padding: 10px;
+
+    &:focus-within {
+	border-color: $color-primary;
+	background-color: white;
+    }
+
+    @media only screen and (max-width: $desktop-width - 1) {
+	min-height: 250px;
+    }
+
+    .memoLabel {
+      color: $placeholder-color;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .memoTime {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      color: gray;
+      text-align: right;
+      font-size: 0.8rem;
+    }
+    
+    .memoInput {
+	overflow: hidden;
+	overflow-y: auto;
+	flex: 1;
+	width: 100%;
+
+	> div {
+	    height: 100%;
+	}
+    }
+
+    textarea {
+	border: 0;
+	background: transparent;
+	resize: none;
+    font-weight: 300;
+    min-height: 300px;
+
+
+	&:focus {
+	  background: transparent;
+	}
+    }
+
+    .button {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+	
+      a:not([href]) {
+	  cursor: pointer;
+	  background: white;
+	  display: flex;
+	  align-items: center;
+	  border-radius: 2rem;
+	  margin: 0;
+	  padding: 10px 20px;
+	  font-weight: 400;
+	  color: $placeholder-color;
+
+	  &:hover {
+	      color: $color-primary;
+	  }
+
+	  i {
+	      margin-right: 8px;
+	  }
+      }
+    }
+}
+
+
+.copyButton, a.copyButton:not([href]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: $bg-color;
+    color: $color-primary;
+}
+
+.suggestion {
+    display: flex;
+    padding: 5px;
+    align-items: center;
+    border-bottom: 1px solid $bg-color;
+
+    &:last-child {
+	border-bottom: none;
+    }
+}

@@ -1,0 +1,47 @@
+@import "../../index.scss";
+
+$highlight-color: black;
+$secondary-color: #9c9c9c;
+$third-color: #cecece;
+
+.tabs {
+
+    :global(.nav-link) {
+        text-align: center;
+        flex: 1;
+        border-radius: 0;
+        position: relative;
+        color: $secondary-color;
+        margin-top: 4pt;
+    }
+
+    :not(:last-child)::after {
+        content: ""; 
+        background: $border-between-color;
+        position: absolute; 
+        bottom: 25%; 
+        right: 0; 
+        height: 50%; 
+        width: 1px;
+    }
+
+    :global(.nav-link.active) {
+        border-bottom: 4pt solid $border-color;
+        background-color: inherit;
+        color: $highlight-color;
+    }
+}
+
+
+.flexTabsContent {
+		display: flex;
+		flex-direction: column;
+
+		:global(.tab-pane) {
+				display: none;
+		}
+		
+		:global(.tab-pane.active) {
+				display: flex;
+		}
+}

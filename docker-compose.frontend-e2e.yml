@@ -1,0 +1,27 @@
+services:
+  initialize:
+    command:
+      - sh
+      - -c
+      - >-
+        uv run --no-sync python app/manage.py migrate &&
+        uv run --no-sync python app/manage.py seed_demo_roles &&
+        uv run --no-sync python app/manage.py seed_frontend_e2e_users
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - server_media:/app/media
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.e2e
+    environment:
+      VITE_API_URL: http://localhost:${API_PORT:-18000}
+    ports:
+      - "127.0.0.1:1234:1234"
+      - "127.0.0.1:1235:1235"
+    depends_on:
+      api:
+        condition: service_healthy

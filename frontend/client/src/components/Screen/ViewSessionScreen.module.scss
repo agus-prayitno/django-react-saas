@@ -1,0 +1,17 @@
+.editSession {
+  flex-basis: 36%;
+}
+
+// These are needed or else the center column on the comment page is too wide if you type in
+// a long comment.
+.commentAreaColumn {
+  min-width: 0px;
+  margin-right: 20px;
+  margin-top: 20px;
+  flex: 1;
+  display: flex;
+}
+
+.commentAreaCard {
+  min-width: 0px;
+}

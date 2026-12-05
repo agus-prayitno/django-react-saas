@@ -1,0 +1,20 @@
+{% load i18n %}
+{% blocktrans %} Welcome to {{ current_site }}!<br>
+<br>
+{{ current_site }} is a service for managing team sessions.<br>
+<br>
+You can use it to keep record of the date and duration of team sessions and also to enter an evaluation for team sessions. In addition, you can view entered content and support your team sessions with it. <br>
+<br>
+Procedure for using this service:<br>
+<br>
+1. Click the initial password URL below to set an initial password.<br>
+<br>
+Initial password URL:<br>
+{{ user_activation_url }} <br>
+<br>
+2. After setting an initial password, click the URL to the login screen below, enter your ID and initial password, and login.<br>
+<br>
+Login screen<br>
+{{ login_url }} <br>
+<br>
+Thank you for using {{ current_site }}{% endblocktrans %}

@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: team-sessions-demo\n"
+"PO-Revision-Date: 2026-11-07 00:00+0900\n"
+"Last-Translator: Team Sessions Demo\n"
+"Language-Team: Japanese\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"MIME-Version: 1.0\n"
+"Language: ja\n"
+
+msgid "Dashboard"
+msgstr "ダッシュボード"
+
+msgid "%(count)s people found"
+msgstr "%(count)s 人が見つかりました"
+
+msgid "Search Employee"
+msgstr "従業員を検索"
+
+msgid "Company Report"
+msgstr "会社レポート"
+
+msgid "Team session attendance"
+msgstr "チームセッションへの参加状況"
+
+msgid "Employees grouped by the number of sessions attended"
+msgstr "セッション参加回数別の従業員数"
+
+msgid "No report data available"
+msgstr "レポートデータはありません"
+
+msgid "Employees"
+msgstr "従業員数"
+
+msgid "Team session ratings"
+msgstr "チームセッションの評価"
+
+msgid "Distribution of ratings for team sessions"
+msgstr "チームセッションに対する評価の分布"
+
+msgid "Team session statistics"
+msgstr "チームセッションの統計"
+
+msgid "Number of sessions and average rating"
+msgstr "セッション回数と平均評価"
+
+msgid "Rating"
+msgstr "評価"
+
+msgid "Total sessions"
+msgstr "セッションの合計回数"
+
+msgid "Weekly"
+msgstr "週別"
+
+msgid "Monthly"
+msgstr "月別"
+
+msgid "Open dashboard"
+msgstr "ダッシュボードを開く"
+
+msgid "Dashboard FAQ"
+msgstr "ダッシュボードのよくある質問"

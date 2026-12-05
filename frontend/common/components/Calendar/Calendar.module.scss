@@ -1,0 +1,311 @@
+$color-primary: #595FA5;
+
+.header {
+  background-color: $color-primary;
+  color: white;
+  display: flex;
+  justify-content: center;
+
+  div {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    width: 250px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: normal;
+    opacity: 0.7;
+    cursor: pointer;
+    margin-bottom: 0;
+
+    i {
+      font-size: 0.8rem;
+      margin-left: 5px;
+      vertical-align: 2px;
+    }
+
+    &[data-active=true] {
+      opacity: 1;
+    }
+  }
+
+  span, time {
+    opacity: 0.7;
+    cursor: pointer;
+
+    i {
+      font-size: 0.8rem;
+      margin-left: 5px;
+      vertical-align: 2px;
+    }
+
+    &[data-active=true] {
+      opacity: 1;
+    }
+  }
+
+  span {
+    font-size: 1rem;
+  }
+
+  time {
+    font-size: 1.8rem;
+  }
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+}
+
+.wrapper {
+  flex-direction: row;
+  padding-bottom: 1em;
+  width: 300px;
+  height: 340px;
+
+  -webkit-user-select: none;
+
+     -moz-user-select: none;
+
+      -ms-user-select: none;
+
+          user-select: none;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.months {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.month {
+  display: table;
+  margin: 0 1em;
+  margin-top: 1em;
+  border-spacing: 0;
+  border-collapse: collapse;
+
+  -webkit-user-select: none;
+
+     -moz-user-select: none;
+
+      -ms-user-select: none;
+
+          user-select: none;
+}
+
+.navBar {
+  display: flex;
+  justify-content: space-between;
+  align-content: center;
+  margin: 20px 10% -43px 10%;
+
+  > button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+
+    background-position: center;
+    background-size: 50%;
+    background-repeat: no-repeat;
+    color: #8B9898;
+    cursor: pointer;
+    display: inline-block;
+    width: 1.25em;
+    height: 1.25em;
+    color: #8B9898;
+    font-family: "Font Awesome 5 Pro";
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+    font-weight: 900;
+    z-index: 1;
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .navButtonPrev {
+    &::before {
+      content: "\f104";
+    }
+  }
+
+  .navButtonNext {
+    text-align: right;
+    &::before {
+      content: "\f105";
+    }
+  }
+}
+
+.navButtonInteractionDisabled {
+  display: none;
+}
+
+.caption {
+  display: table-caption;
+  margin-bottom: 0.5em;
+  padding: 0 0.5em;
+  text-align: center;
+
+  > div {
+    font-weight: 500;
+    font-size: 1.15em;
+  }
+}
+
+.weekdays {
+  display: table-header-group;
+  margin-top: 1em;
+}
+
+.weekdaysRow {
+  display: table-row;
+}
+
+.weekday {
+  display: table-cell;
+  padding: 0.5em;
+  color: #8B9898;
+  text-align: center;
+  font-size: 0.875em;
+
+  abbr[title] {
+    border-bottom: none;
+    text-decoration: none;
+  }
+}
+
+.body {
+  display: table-row-group;
+}
+
+.week {
+  display: table-row;
+}
+
+.day {
+  display: table-cell;
+  padding: 0.5em;
+  border-radius: 50%;
+  vertical-align: middle;
+  text-align: center;
+  cursor: pointer;
+}
+
+.dayButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.weekNumber {
+  display: table-cell;
+  padding: 0.5em;
+  min-width: 1em;
+  border-right: 1px solid #EAECEC;
+  color: #8B9898;
+  vertical-align: middle;
+  text-align: right;
+  font-size: 0.75em;
+  cursor: pointer;
+}
+
+.interactionDisabled {
+  .day {
+    cursor: default;
+  }
+}
+
+.footer {
+  padding-top: 0.5em;
+}
+
+.todayButton {
+  border: none;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: #4A90E2;
+  font-size: 0.875em;
+  cursor: pointer;
+}
+
+/* Default modifiers */
+
+.today {
+  color: inherit;
+}
+
+.outside {
+  color: #8B9898;
+  cursor: default;
+}
+
+.disabled {
+  color: #DCE0E0;
+  cursor: default;
+  /* background-color: #eff1f1; */
+}
+
+/* Example modifiers */
+
+.DayPicker-Day--sunday {
+  background-color: #F7F8F8;
+}
+
+.DayPicker-Day--sunday:not(.DayPicker-Day--today) {
+  color: #DCE0E0;
+}
+
+.selected:not(.disabled):not(.outside) {
+  position: relative;
+
+  background-color: $color-primary;
+  color: #F0F8FF;
+}
+
+.selected:not(.disabled):not(.outside):hover {
+  background-color: $color-primary;
+}
+
+.container:not(.interactionDisabled)
+  .day:not(.disabled):not(.selected):not(.outside):hover {
+  background-color: #F0F8FF;
+}
+
+/* DayPickerInput */
+
+.DayPickerInput {
+  display: inline-block;
+}
+
+.DayPickerInput-OverlayWrapper {
+  position: relative;
+}
+
+.DayPickerInput-Overlay {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+
+  background: white;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}

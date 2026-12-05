@@ -1,0 +1,18 @@
+@import "../../index.scss";
+
+.searchBar {
+  margin: 0 0 10px 0;
+
+  input {
+    border-color: $inactive-color;
+    border-right: 0;
+  }
+
+  :global(.btn-outline-secondary:disabled),
+  :global(.btn-outline-secondary) {
+    color: $color-primary;
+    border-left: 0;
+    background: white;
+    opacity: 1;
+  }
+}

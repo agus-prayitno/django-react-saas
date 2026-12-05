@@ -1,0 +1,139 @@
+@import "../../index.scss";
+
+$placeholder-color: #495057;
+$input-color: black;
+$inactive-color: #ccc;
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    > h3 {
+	flex: 1;
+	font-size: 1rem;
+	font-weight: normal;
+	margin-left: 10px;
+	margin-top: 10px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+    }
+
+    .navButtons {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+
+      button {
+	color: $color-primary;
+	display: block;
+	margin-left: 10px;
+	font-size: 24px;
+	cursor: pointer;
+	background: none;
+	border: none;
+	outline: none;
+
+	&.inactiveButton {
+	  color: $inactive-color;
+	}
+      }
+      
+
+      .trash {
+	margin-left: 10px;
+	background-color: $color-primary;
+	color: white;
+	border-radius: 50%;
+	height: 1.5rem;
+	width: 1.5rem;
+	font-size: 1rem;
+	line-height: 1.5rem;
+	padding-left: 0.3rem;
+      }
+    }
+}
+
+.sessionNumber {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    padding: 5px 0px;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 14px;
+    background-color: $inactive-color;
+    color: white;
+
+    &.current {
+      background-color: #ff8000;
+    }
+}
+
+
+.textareaGroup {
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+
+    &:focus-within {
+	border-color: $color-primary;
+    }
+
+    .textareaGroupPrependTop {
+	margin-right: 0;
+
+	.textareaGroupText {
+	    display: flex;
+	    width: 100%;
+	    background-color: $btn-bg-color-light;
+
+	    align-items: center;
+	    padding: .375rem .75rem;
+	    margin-bottom: 0;
+	    font-size: 1rem;
+	    font-weight: 400;
+	    line-height: 1.5;
+	    color: $placeholder-color;
+	    text-align: center;
+	    white-space: nowrap;
+
+	    > i {
+		margin-right: 10px;
+	    }
+	}
+
+	&+ textarea {
+	    background-color: $btn-bg-color-light;
+	    color: $input-color;
+	    border: none;
+	}
+    }
+}
+
+.inputGroup {
+    :global(.input-group-prepend .input-group-text) {
+	background-color: $btn-bg-color-light;
+    }
+    input {
+	border-left: none;
+	background-color: $btn-bg-color-light;
+    }
+}
+
+.questionsFloatingButton {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    width: 64px;
+    height: 64px;
+    background: blue;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+    font-size: 2rem;
+}
+

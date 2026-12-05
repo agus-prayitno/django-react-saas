@@ -1,0 +1,324 @@
+{
+  "@babel/runtime@7.3.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/babel/babel/tree/master/packages/babel-runtime"
+  },
+  "@react-bootstrap/react-popper@1.2.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/souporserious/react-popper"
+  },
+  "@sentry/browser@4.6.4": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/getsentry/sentry-javascript"
+  },
+  "@sentry/core@4.6.4": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/getsentry/sentry-javascript"
+  },
+  "@sentry/hub@4.6.4": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/getsentry/sentry-javascript"
+  },
+  "@sentry/minimal@4.6.4": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/getsentry/sentry-javascript"
+  },
+  "@sentry/types@4.5.3": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/getsentry/sentry-javascript"
+  },
+  "@sentry/utils@4.6.4": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/getsentry/sentry-javascript"
+  },
+  "asap@2.0.6": {
+    "licenses": "MIT",
+    "repository": "https://github.com/kriskowal/asap"
+  },
+  "babel-polyfill@6.26.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/babel/babel/tree/master/packages/babel-polyfill"
+  },
+  "babel-runtime@6.26.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/babel/babel/tree/master/packages/babel-runtime"
+  },
+  "chart.js@2.7.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/chartjs/Chart.js"
+  },
+  "chartjs-color-string@0.5.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/chartjs/chartjs-color-string"
+  },
+  "chartjs-color@2.2.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/chartjs/chartjs-color"
+  },
+  "classnames@2.2.6": {
+    "licenses": "MIT",
+    "repository": "https://github.com/JedWatson/classnames"
+  },
+  "color-convert@0.5.3": {
+    "licenses": "MIT*",
+    "repository": "https://github.com/harthur/color-convert"
+  },
+  "color-name@1.1.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/dfcreative/color-name"
+  },
+  "core-js@1.2.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/zloirock/core-js"
+  },
+  "core-js@2.6.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/zloirock/core-js"
+  },
+  "create-react-context@0.2.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/thejameskyle/create-react-context"
+  },
+  "create-react-context@0.2.3": {
+    "licenses": "MIT*",
+    "repository": "https://github.com/thejameskyle/create-react-context"
+  },
+  "dom-helpers@3.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jquense/dom-helpers"
+  },
+  "downloadjs@1.4.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/rndme/download"
+  },
+  "encoding@0.1.12": {
+    "licenses": "MIT",
+    "repository": "https://github.com/andris9/encoding"
+  },
+  "fbjs@0.8.17": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/fbjs"
+  },
+  "formdata-polyfill@3.0.17": {
+    "licenses": "MIT",
+    "repository": "git+https://jimmywarting@github.com/jimmywarting/FormData"
+  },
+  "frontend@1.0.0": {
+    "licenses": "UNLICENSED",
+    "private": true
+  },
+  "gud@1.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jamiebuilds/global-unique-id"
+  },
+  "history@4.7.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ReactTraining/history"
+  },
+  "hoist-non-react-statics@2.5.5": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/mridgway/hoist-non-react-statics"
+  },
+  "hoist-non-react-statics@3.3.0": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/mridgway/hoist-non-react-statics"
+  },
+  "iconv-lite@0.4.24": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ashtuchkin/iconv-lite"
+  },
+  "invariant@2.2.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/zertosh/invariant"
+  },
+  "is-stream@1.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/is-stream"
+  },
+  "isarray@0.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/juliangruber/isarray"
+  },
+  "isomorphic-fetch@2.2.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/matthew-andrews/isomorphic-fetch"
+  },
+  "js-tokens@4.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/lydell/js-tokens"
+  },
+  "keycode@2.2.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/timoxley/keycode"
+  },
+  "loose-envify@1.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/zertosh/loose-envify"
+  },
+  "mobx-react@5.4.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mobxjs/mobx-react"
+  },
+  "mobx@4.9.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mobxjs/mobx"
+  },
+  "moment-timezone@0.5.23": {
+    "licenses": "MIT",
+    "repository": "https://github.com/moment/moment-timezone"
+  },
+  "moment@2.24.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/moment/moment"
+  },
+  "node-fetch@1.7.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/bitinn/node-fetch"
+  },
+  "object-assign@4.1.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/object-assign"
+  },
+  "path-to-regexp@1.7.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/pillarjs/path-to-regexp"
+  },
+  "popper.js@1.14.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/FezVrasta/popper.js"
+  },
+  "promise@7.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/then/promise"
+  },
+  "prop-types-extra@1.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/react-bootstrap/prop-types-extra"
+  },
+  "prop-types@15.7.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/prop-types"
+  },
+  "react-bootstrap@1.0.0-beta.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/react-bootstrap/react-bootstrap"
+  },
+  "react-context-toolbox@2.0.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/4Catalyzer/react-context-toolbox"
+  },
+  "react-day-picker@7.3.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/gpbl/react-day-picker"
+  },
+  "react-dom@16.8.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react"
+  },
+  "react-is@16.8.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react"
+  },
+  "react-lifecycles-compat@3.0.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/reactjs/react-lifecycles-compat"
+  },
+  "react-overlays@1.1.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/react-bootstrap/react-overlays"
+  },
+  "react-popper@1.3.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/souporserious/react-popper"
+  },
+  "react-prop-types@0.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/react-bootstrap/react-prop-types"
+  },
+  "react-router-dom@4.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ReactTraining/react-router"
+  },
+  "react-router@4.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ReactTraining/react-router"
+  },
+  "react-transition-group@2.6.0": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/reactjs/react-transition-group"
+  },
+  "react@16.8.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react"
+  },
+  "regenerator-runtime@0.10.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/regenerator/tree/master/packages/regenerator-runtime"
+  },
+  "regenerator-runtime@0.11.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/regenerator/tree/master/packages/regenerator-runtime"
+  },
+  "regenerator-runtime@0.12.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/regenerator/tree/master/packages/regenerator-runtime"
+  },
+  "resolve-pathname@2.2.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mjackson/resolve-pathname"
+  },
+  "safer-buffer@2.1.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ChALkeR/safer-buffer"
+  },
+  "scheduler@0.13.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react"
+  },
+  "setimmediate@1.0.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/YuzuJS/setImmediate"
+  },
+  "smoothscroll-polyfill@0.4.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/iamdustan/smoothscroll"
+  },
+  "tslib@1.9.3": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/Microsoft/tslib"
+  },
+  "typed-styles@0.0.5": {
+    "licenses": "MIT"
+  },
+  "typed-styles@0.0.7": {
+    "licenses": "MIT"
+  },
+  "ua-parser-js@0.7.19": {
+    "licenses": "(GPL-2.0 OR MIT)",
+    "repository": "https://github.com/faisalman/ua-parser-js"
+  },
+  "uncontrollable@6.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jquense/uncontrollable"
+  },
+  "url-search-params-polyfill@5.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jerrybendy/url-search-params-polyfill"
+  },
+  "value-equal@0.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mjackson/value-equal"
+  },
+  "warning@3.0.0": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/BerkeleyTrue/warning"
+  },
+  "warning@4.0.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/BerkeleyTrue/warning"
+  },
+  "whatwg-fetch@3.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/github/fetch"
+  }
+}

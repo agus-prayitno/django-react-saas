@@ -1,0 +1,95 @@
+@import "../../index.scss";
+
+.body {
+	display: flex;
+	flex-grow: 1;
+  @media only screen and (min-width: $desktop-width) {
+  }
+}
+
+.sideBar {
+  @media only screen and (max-width: $desktop-width - 1) {
+    position: fixed;
+    height: 100%;
+    width: 80%;
+    top: 50px;
+    z-index: 1021;
+  }
+  @media only screen and (min-width: $desktop-width) {
+    max-width: 300px;
+    margin: 20px;
+    padding: 0;
+  }
+}
+
+.desktopContent {
+  margin-top: 20px;
+  margin-right: 20px;
+  display: flex;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    flex-basis: 50%;
+  }
+  > .leftColumn {
+    margin: 0 20px 0 0;
+  }
+  > .rightColumn {
+    margin: 0;
+  }
+}
+
+.mobileContent {
+  margin: 0 10px;
+}
+
+.sideBarBackdrop {
+  top: 50px;
+  z-index: 1020;
+}
+
+.sideBarDialog {
+  max-width: none;
+  margin: 0;
+  height: 100%;
+  transition: none !important;
+  transform: translate(0) !important;
+
+  :global(.modal-content) {
+    border: none;
+    border-radius: 0;
+    background-color: $bg-color;
+
+    height: 100%;
+  }
+}
+
+.container {
+	min-height: 100vh;
+  @media screen and (min-width: $desktop-width) {
+  }
+}
+
+footer {
+  display: none;
+
+  @media screen and (min-width: $desktop-width) {
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin: 0 10px 0 10px;
+    border-top: 1px solid #D6D6D6;
+    font-size: 0.7rem;
+
+    /* XXX: Leave a little bit of space to trigger infinite scrolling */
+    //margin-bottom: 50px;
+
+    > div:first-child {
+      flex-grow: 1;
+    }
+    img {
+      margin: 10px 0;
+    }
+  }
+}

@@ -1,0 +1,175 @@
+@import "../../index.scss";
+
+.profileCard {
+    background: $bg-gradient;
+    border: none;
+    display: flex;
+    margin: 5px; 
+    padding-top: 10px;
+    padding-bottom: 10px;
+    flex-direction: column;
+    justify-content: space-between;
+
+    &.noBackground {
+        background: white;
+        :global(.card-title) {
+            color: black;
+            font-size: 16px;
+            font-weight: normal;
+        }
+
+        :global(.card-subtitle) {
+            color: black;
+        }
+    }
+
+    &.altBackground {
+      background: $bg-gradient-alt;
+    }
+
+    .primary {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+
+        @media only screen and (min-width: $desktop-width) {
+            flex-wrap: nowrap;
+        }
+    }
+
+    .photo {
+        margin: 0 10px 0 10px;
+        text-align: center;
+        i, img {
+            color: white;
+            font-size: 35px;
+            line-height: 70px;
+            border-radius: 50%;
+            border: 2px solid white;
+
+            width: 70px;
+            height: 70px;
+            display: block;
+            background-color: #C3CBDD;
+        }
+
+        :global(img.placeholder) {
+            border: none;
+        }
+
+        :global(img.clickable) {
+            cursor: pointer;
+        }
+    }
+
+    .titles {
+        margin-top: 10px;
+        flex-grow: 1;
+        overflow: hidden;
+        white-space: nowrap;
+
+        @media only screen and (min-width: $desktop-width) {
+            margin-right: 54px;
+        }
+    }
+
+    :global(.card-title) {
+        color: white;
+        font-size: 16px;
+        font-weight: normal;
+        word-break: break-all;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    :global(.card-subtitle) {
+        color: white;
+        font-size: 13px;
+        font-weight: lighter;
+        margin-bottom: 8px;
+        word-break: break-all;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .primaryActions {
+
+        > a,
+        > button {
+            margin-right: 10px;
+            border-radius: 20px !important;
+            white-space: nowrap;
+
+            @media only screen and (min-width: $desktop-width) {
+                flex: 1;
+                margin: 10px;
+            }
+        }
+
+        button {
+            background-color: #f4f4f4;
+            color: #333;
+            border: 0px;
+            min-width: 25%;
+        }
+
+
+    }
+
+    .primaryActionsInvited {
+        width: 100%;
+        text-align: center;
+        align-items: flex-end !important;
+        flex-wrap: wrap;
+
+        > div {
+            flex-basis: 100%;
+            font-size: 0.7rem;
+        }
+    }
+
+
+    .primary ~ .primaryActions {
+
+        /* For desktop */
+        @media only screen and (min-width: $desktop-width) {
+            display: flex;
+            margin-top: 30px;
+            align-items: center;
+            flex-direction: row;
+        }
+
+        > a,
+        > button {
+            @media only screen and (min-width: $desktop-width) {
+                flex: 1;
+                margin: 10px;
+            }
+        }
+    }
+
+
+
+    .invitationExplanationText {
+        flex-grow: 2; 
+    }
+
+    .secondaryActions {
+        flex-basis: 100%;
+        > a,
+        > button {
+            margin: 8px;
+        }
+    }
+
+
+    .trash {
+        @media only screen and (min-width: $desktop-width) {
+            top: 10px;
+            right: 10px;
+            position: absolute;
+        }
+    }
+}

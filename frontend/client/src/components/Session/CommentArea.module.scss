@@ -1,0 +1,196 @@
+@import "../../../../node_modules/draft-js/dist/Draft.css";
+@import "../../index.scss";
+
+$bg-input: #F4F4F4;
+$color-primary: #585CA5;
+$bg-gradient: linear-gradient(to left, #a174b5, #348ac7);
+
+.comments {
+    overflow-y: auto;
+    height: 70vh;
+    display: block;
+    margin-bottom: 0.5rem;
+    flex: 1 1 auto;
+}
+
+.comment {
+    display: flex;
+    flex-direction: row;
+    font-size: 1rem;
+
+    // Needed because Chrome isn't smart enough to figure out the column width, if you type in e.g.
+    // a long unbroken string of 'a' characters as your comment.   It broke out of the column otherwise.
+    .commentTextColumn {
+	max-width: calc(100% - 60px);
+    }
+
+    .photo {
+	display: flex;
+	align-items: flex-start;
+	max-width: 38px; // Needed or else IE11 will sometimes make the photo too wide.
+	
+	i, img {
+	    color: white;
+	    border-radius: 50%;
+	    border: 2px solid white;
+
+	    width: 38px;
+	    height: 38px;
+	    display: block;
+	    background-color: #C3CBDD;
+	}
+    }
+
+    .title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	
+	> * { margin: 0px 4px 0px 0px; }
+
+	strong {}
+	time {
+		color: #999;
+		order: 3;
+		flex-basis: 100%;
+	}
+	span {
+	    color: white;
+	    background-color: #6799C9;
+	    padding: 2px 8px;
+	    border-radius: 20px;
+	    font-size: 0.8rem;
+	    text-transform: uppercase;
+	    order: 2;
+	    white-space: nowrap;
+	    margin-left: 8px;
+	}
+
+	@media only screen and (min-width: $desktop-width) {
+		time {
+			flex-basis: auto;
+			order: 2;
+		}
+
+		span {
+			order: 3;
+		}
+	}
+
+
+    }
+
+    a:not([href]) {
+	margin: 0;
+	padding: 0;
+	color: $color-primary;
+	}
+
+}
+
+
+.editor {
+    border-radius: 25px;
+    display: flex;
+    align-items: flex-end;
+
+    &.standalone {
+	background: $bg-input;
+	border: 1px solid $bg-input; 
+	padding: 10px;
+
+	.input {
+	  max-height: 144px;
+	  overflow: auto;
+	}
+    }
+
+    &.textarea {
+	align-items: flex-start;
+    }
+
+    &.focus {
+	border: 1px solid $color-primary;
+	padding: 10px;
+	background-color: white;
+    }
+
+	
+    .input {
+	flex: 1;
+	flex-basis: 100%;
+	word-break: break-all;
+    }
+
+    a:not([href]) {
+	color: $color-primary;
+	margin-left: 8px;
+    }
+}
+
+.notification {
+    color: white;
+
+    > span {
+	width: 38px;
+	min-width: 38px;
+	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+
+	background-color: white;
+	color: #3988C6;
+    }
+
+    .preparation {
+	word-break: break-all;
+    }
+}
+
+.temaNotification {
+    color: white;
+
+    > span {
+	background-color: #79C3E8;
+	color: white;
+    }
+    > div {
+	background-image: linear-gradient(to left, #403a83, #7dcdf0);
+
+	> a:not([href]) {
+	    background: white;
+	    color: #5c7db5;
+	    align-self: flex-start;
+		border-radius: 1rem;
+		&:hover {
+			color: #5c7db5;
+			cursor: pointer;
+		}
+	}
+    }
+}
+
+.bgGradient {
+	background-image: $bg-gradient;
+	
+	// Need to explicity set this rules, or else IE11 does the wrong thing.
+	> div {
+		flex-basis: 100%;
+	}
+}
+
+.explanationText {
+	color: gray;
+	text-align: right;
+	font-size: 0.8rem;
+}
+
+
+@media screen and (max-width: $desktop-width - 1) {
+	.explanationText {
+		visibility: hidden;
+		display: none;
+	}
+}

@@ -1,0 +1,79 @@
+@import "../../index.scss";
+
+$gap: 10px;
+$desktop-gap: 210px;
+$large-gap: 2 * $gap;
+$image-height: 100px;
+$image-bottom-gap: 16px;
+$image-top-gap: 2 * $image-bottom-gap;
+$profile-bg-color: white;
+
+.profile-box {
+  padding: $gap;
+
+  .profile-card {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    padding-bottom: $large-gap;
+    border-radius: 0.25rem;
+
+    background-color: $profile-bg-color;
+    box-shadow: 0.05rem 0.05rem 0.05rem 0.05rem rgba(0, 0, 0, 0.075);
+
+    .banner {
+      position: absolute;
+      width: 100%;
+      height: $image-top-gap + $image-height / 2;
+
+      z-index: 1;
+      border-radius: 0.25rem 0.25rem 0 0;
+      background-image: linear-gradient(90deg, #7dcdf0, #403a83);
+    }
+
+    .form {
+      position: relative;
+      padding-left: $gap;
+      padding-right: $gap;
+
+      z-index: 2;
+      background-color: transparent;
+
+      .profile-image-container {
+        height: $image-height;
+        margin-top: $image-top-gap;
+        margin-bottom: $image-bottom-gap;
+
+        .profile-image-wrapper {
+          height: 100%;
+
+          .profile-image {
+            height: 100%;
+          }
+        }
+      }
+
+      :global(.form-control:not(:focus)) {
+        background-color: $bg-color;
+      }
+    }
+
+    .full-page.form {
+      @media only screen and (min-width: $desktop-width) {
+        padding-left: $desktop-gap;
+        padding-right: $desktop-gap;
+      }
+    }
+
+    .textRow {
+      color: $secondary-color;
+      font-size: 0.8rem;
+
+      margin: 10px 0;
+
+      > div:last-child {
+        color: black;
+      }
+    }
+  }
+}

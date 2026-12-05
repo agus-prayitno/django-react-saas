@@ -1,0 +1,123 @@
+import style from "../AuthPage.module.scss";
+import { Component } from "react";
+import { Button, Form } from "react-bootstrap";
+import { makeObservable, observable } from "mobx";
+import { inject, observer } from "mobx-react";
+import AuthService from "_common/services/AuthService";
+import { ITokenService } from "_common/services/TokenService";
+
+@inject("service", "userStore")
+@observer
+export class ResetPasswordValid extends Component<any, any> {
+  @observable token = "";
+  @observable password = "";
+  @observable passwordConfirm = "";
+  @observable error = "";
+  @observable message = "";
+  @observable userId = "";
+  @observable activateView = false;
+  @observable validToken = true;
+
+  auth: AuthService;
+  tokens: ITokenService;
+
+  constructor(props) {
+    super(props);
+    makeObservable(this);
+    this.auth = props.service.auth;
+    this.userId = this.props.id;
+    this.token = this.props.token;
+    this.tokens = props.service.tokens;
+    if (this.props.location.pathname.match(/activate/)) {
+      this.activateView = true;
+    }
+  }
+
+  onChangePassword = (e) => {
+    this.password = e.target.value;
+  };
+
+  onChangeConfirmPassword = (e) => {
+    this.passwordConfirm = e.target.value;
+  };
+
+  resetPassword = async (event) => {
+    event.preventDefault();
+    const postData = {
+      password: this.password,
+      password_confirm: this.passwordConfirm,
+      token: this.token,
+      userid: this.userId,
+    };
+
+    const json = await this.auth.resetPassword(postData);
+    if (json.refresh && json.access) {
+      this.tokens.token = {
+        access: json.access as string,
+        refresh: json.refresh as string,
+      };
+      if (this.activateView) {
+        this.props.history.push("/profile/edit");
+      } else {
+        await this.props.userStore.loadProfile();
+        this.props.history.push("/");
+      }
+    } else if (json.password) {
+      this.message = json.password;
+    } else if (json.userid) {
+      this.message = json.userid;
+    } else if (json.password_confirm) {
+      this.message = json.password_confirm;
+    } else if (json.token) {
+      this.message = json.token;
+    } else if (json.non_field_errors) {
+      this.message = json.non_field_errors;
+    }
+  };
+
+  render() {
+    return (
+      <div className={style.authLoginBackground}>
+        <Form
+          onSubmit={this.resetPassword}
+          className={`${style.loginForm} ${style.passwordResetForm}`}
+        >
+          <h4>
+            {this.activateView
+              ? window.gettext("Set Password")
+              : window.gettext("Reset Password")}
+          </h4>
+          <p>
+            {this.activateView
+              ? window.gettext("Please set a password to login.")
+              : window.gettext("Please enter a new password.")}
+          </p>
+          <p>{window.gettext("PASSWORD_COMPLEXITY_RULE")}</p>
+
+          <Form.Group controlId="formPassword">
+            <Form.Control
+              type="password"
+              placeholder={window.gettext("Password")}
+              onChange={this.onChangePassword}
+              value={this.password}
+            />
+          </Form.Group>
+          <Form.Group controlId="formPasswordConfirm">
+            <Form.Control
+              type="password"
+              placeholder={window.gettext("Password (confirm)")}
+              onChange={this.onChangeConfirmPassword}
+              value={this.passwordConfirm}
+            />
+          </Form.Group>
+          <div className={style.loginErrors}>
+            {window.gettext(this.message)}
+          </div>
+          <Button variant="primary" type="submit">
+            {window.gettext("Set Password")}
+          </Button>
+        </Form>
+      </div>
+    );
+  }
+}

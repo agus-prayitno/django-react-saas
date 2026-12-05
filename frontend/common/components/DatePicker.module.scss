@@ -1,0 +1,19 @@
+.datePicker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.datePickerPulldown {
+    width: auto;
+}
+
+.datePickerPulldownArea {
+    margin-left: 20px;
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.selectPulldownFormGroup {
+    display: inline;
+}

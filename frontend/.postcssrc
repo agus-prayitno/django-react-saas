@@ -1,0 +1,10 @@
+{
+    "modules": true,
+    "plugins": {
+        "autoprefixer": true,
+        "postcss-nesting": true,
+        "postcss-modules": {
+            generateScopedName: "_[path]_[name]__[local]"
+        }
+    }
+}

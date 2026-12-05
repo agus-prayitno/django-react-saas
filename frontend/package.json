@@ -1,0 +1,126 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": "24.x",
+    "npm": "11.19.1"
+  },
+  "scripts": {
+    "start:admin": "cross-env FRONTEND_APP=admin vite --config vite.config.ts --mode development",
+    "start:admin:parcel": "npm run clean:admin && npm run type-check && parcel serve admin/src/public/index.html -p 1235 --out-dir admin/build --hmr-port 4001 --no-autoinstall",
+    "start:client": "cross-env FRONTEND_APP=client vite --config vite.config.ts --mode development",
+    "start:client:parcel": "npm run clean:client && npm run type-check && parcel serve client/src/public/index.html -p 1234 --out-dir client/build --hmr-port 4000 --no-autoinstall",
+    "build:admin": "cross-env FRONTEND_APP=admin vite build --config vite.config.ts",
+    "build:admin:parcel": "npm run clean:admin && npm run type-check && parcel build admin/src/public/index.html --out-dir admin/build --public-url '/'",
+    "build:client": "cross-env FRONTEND_APP=client vite build --config vite.config.ts",
+    "build:client:parcel": "npm run clean:client && npm run type-check && parcel build client/src/public/index.html --out-dir client/build --public-url '/'",
+    "clean:admin": "rimraf admin/build",
+    "clean:client": "rimraf client/build",
+    "test": "jest --verbose",
+    "test:watch": "jest --watch",
+    "test:debug": "NODE_ENV=development node --inspect-brk=9229 ./node_modules/.bin/jest",
+    "prettify": "prettier --write './**/*.{ts,tsx}'",
+    "prettify-check": "prettier --check './**/*.{ts,tsx}'",
+    "lint": "eslint .",
+    "verify:browsers": "node ../scripts/verify-browser-compatibility.cjs",
+    "type-check": "tsc --noEmit",
+    "type-check:watch": "tsc --noEmit --watch"
+  },
+  "dependencies": {
+    "@daypicker/react": "10.0.2",
+    "@fortawesome/fontawesome-free": "7.3.1",
+    "@sentry/browser": "^4.6.4",
+    "babel-polyfill": "^6.26.0",
+    "chart.js": "^2.7.3",
+    "downloadjs": "^1.4.7",
+    "draft-js": "0.11.7",
+    "formdata-polyfill": "^3.0.17",
+    "mobx": "6.16.1",
+    "mobx-react": "9.2.2",
+    "moment": "^2.24.0",
+    "moment-timezone": "^0.5.23",
+    "react": "19.3.1",
+    "react-bootstrap": "1.6.8",
+    "react-dom": "19.3.1",
+    "react-router": "5.3.4",
+    "react-router-dom": "5.3.4",
+    "react-router-dom-v5-compat": "6.30.3",
+    "smoothscroll-polyfill": "^0.4.4",
+    "url-search-params-polyfill": "^5.0.1",
+    "whatwg-fetch": "^3.0.0"
+  },
+  "devDependencies": {
+    "@eslint-react/eslint-plugin": "5.28.8",
+    "@eslint/js": "10.0.1",
+    "acorn": "8.19.0",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@types/draft-js": "0.11.20",
+    "@types/jest": "30.0.0",
+    "@types/lodash": "^4.14.123",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/react-router-dom": "5.3.3",
+    "@vitejs/plugin-react-swc": "^4.3.3",
+    "autoprefixer": "^9.4.9",
+    "browserslist-to-esbuild": "^2.1.1",
+    "canvas": "3.2.3",
+    "cross-env": "^10.1.0",
+    "eslint": "10.14.0",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "17.14.0",
+    "history": "^4.7.2",
+    "jest": "30.5.2",
+    "jest-css-modules": "^1.1.0",
+    "jest-environment-jsdom": "30.5.2",
+    "jest-fetch-mock": "^2.1.1",
+    "license-checker": "^25.0.1",
+    "lodash": "^4.17.11",
+    "parcel-bundler": "^1.11.0",
+    "parcel-plugin-typed-css-modules": "^1.1.0",
+    "postcss": "^7.0.14",
+    "postcss-modules": "^1.4.1",
+    "postcss-nesting": "^7.0.0",
+    "posthtml-expressions": "^1.1.0",
+    "prettier": "3.9.10",
+    "react-test-renderer": "19.3.1",
+    "rimraf": "^2.6.3",
+    "sass": "^1.17.2",
+    "ts-jest": "29.4.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "^8.3.5"
+  },
+  "alias": {
+    "_common": "./common"
+  },
+  "browserslist": [
+    ">0.2%",
+    "not dead",
+    "not ie < 11",
+    "not op_mini all"
+  ],
+  "jest": {
+    "moduleFileExtensions": [
+      "ts",
+      "tsx",
+      "js",
+      "json"
+    ],
+    "testMatch": [
+      "**/__tests__/*.(test|spec).(ts|tsx|js)"
+    ],
+    "moduleNameMapper": {
+      "\\.(scss|css|svg|png|jpg|gif)$": "<rootDir>/node_modules/jest-css-modules",
+      "^_common/config$": "<rootDir>/test/config.ts",
+      "^_common/(.*)$": "<rootDir>/common/$1"
+    },
+    "preset": "ts-jest",
+    "testEnvironment": "jest-environment-jsdom",
+    "setupFiles": [
+      "./setupJest.ts"
+    ]
+  }
+}

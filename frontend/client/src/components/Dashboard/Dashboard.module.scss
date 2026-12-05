@@ -1,0 +1,150 @@
+@import "../../index.scss";
+
+$min-width: 290px;
+$v-margin: 10px;
+$padding: 20px;
+$border-radius: 0.25rem;
+
+$title-font-size: 17px;
+$title-font-weight: bold;
+$description-font-size: 14px;
+$nav-h-margin: 0px;
+$nav-b-margin: 0px;
+
+$search-btn-margin: 10px;
+
+$highlight-color: black;
+
+$statistic-view-bg-color: #3c86c5;
+$statistic-view-text-color: #ffffff;
+
+$rating-view-bg-color: #ffffff;
+$rating-view-text-color: #575bc9;
+
+$count-view-bg-color: #585ca5;
+$count-view-text-color: #ffffff;
+
+.dashboardView {
+  .search-btn {
+    margin-left: $search-btn-margin;
+    margin-right: $search-btn-margin;
+  }
+}
+
+.data-view {
+  box-sizing: border-box;
+  min-width: $min-width;
+  padding: $padding;
+  margin-bottom: $v-margin;
+
+  border-radius: $border-radius;
+
+  .toolbar {
+    padding: 0;
+
+    .title {
+      font-size: $title-font-size;
+      font-weight: $title-font-weight;
+    }
+    .description {
+      font-size: $description-font-size;
+    }
+
+    .scale-area .scale-btn {
+      border-radius: $border-radius;
+      margin-left: 10px;
+
+      // reset the margin for the first child
+      &:first-child {
+        margin-left: 0px;
+      }
+    }
+
+    .nav-area {
+      margin-left: $nav-h-margin;
+      margin-right: $nav-h-margin;
+      margin-bottom: $nav-b-margin;
+    }
+  }
+}
+
+.data-view-wrapper {
+		@media only screen and (min-width: $desktop-width) {
+			width: 49%;
+		}
+}
+
+// overwrite margin between cards
+.user-modal {
+  .close {
+    position: absolute;
+    right: 5px;
+    top: 5px;
+    background-color: $btn-bg-color-light;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+  }
+   .data-view {
+      margin: 0;
+   }
+}
+
+.empty-view .shell {
+  opacity: 0.5;
+
+  .icon {
+    margin: 1rem;
+
+    font-size: 4rem;
+  }
+
+  .message {
+    margin: 1rem;
+
+    font-size: 1.5rem;
+  }
+}
+
+@mixin theme-by ($text-color, $bg-color, $tb-text-color, $tb-bg-color) {
+  background-color: $bg-color;
+  color: $text-color;
+
+  .nav-area .page-btn {
+    color: $text-color;
+  }
+
+  .scale-area .scale-btn {
+    border-color: $tb-text-color;
+    background-color: $tb-bg-color;
+    color: $tb-text-color;
+
+    &:global(.active) {
+      background-color: $tb-text-color;
+      color: $tb-bg-color;
+    }
+  }
+}
+
+.data-view.statistic-view {
+  @include theme-by($statistic-view-text-color, $statistic-view-bg-color, $statistic-view-text-color, $statistic-view-bg-color);
+}
+
+.data-view.rating-view {
+  @include theme-by($rating-view-text-color, $rating-view-bg-color, $rating-view-text-color, $rating-view-bg-color);
+}
+
+.data-view.count-view {
+  @include theme-by($count-view-text-color, $count-view-bg-color, $count-view-text-color, $count-view-bg-color);
+}
+
+.data-view.statistic-view {
+  &:global(.in-profile) {
+    :local {
+      @include theme-by(#333333, white, #595fa5, white);
+    }
+  }
+}

@@ -1,0 +1,65 @@
+@import "../../index.scss";
+
+$highlight-color: black;
+$secondary-color: #9c9c9c;
+$third-color: #cecece;
+
+.peopleListEmpty {
+    margin-top: 5rem;
+
+    > img {
+        width: 50%;
+    }
+
+    > p {
+        color: $secondary-color;
+        margin: 20pt 8pt;
+    }
+}
+.peopleList {
+    display: block;
+		margin: 20px 20px 20px 0;
+
+    h5 {
+        /* Cards have 5px margin on top, so need to override default in TitleWithBorder */
+        margin: 0 0 5px 0 !important;
+    }
+
+    /* List with cards */
+    > div {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin: 0 -5px;
+
+        > div {
+            margin: 5px;
+
+            @media only screen and (min-width: $desktop-width) {
+                width: calc(33.333% - 10px);
+                min-height: 232px;
+            }
+            @media only screen and (min-width: $desktop-width-xl) {
+                width: calc(25% - 10px);
+                min-height: 232px;
+            }
+        }
+    }
+
+    .add {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+        width: 290px;
+        height: 176px;
+        justify-content: center;
+        color: $secondary-color;
+
+        > a {
+            line-height: 46px;
+            background-color: white;
+            color: $third-color;
+            border-color: white;
+        }
+    }
+}

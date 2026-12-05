@@ -1,0 +1,32 @@
+.emptyBlock {
+  padding: 0px;
+
+  .shell {
+    height: 320px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+
+    opacity: 0.5;
+
+    .icon {
+      margin: 0.5rem;
+
+      font-size: 4rem;
+    }
+
+    .message {
+      margin: 0.5rem;
+
+      font-size: 1.5rem;
+    }
+
+    &.withBackground {
+      border-color: gray;
+      border-width: 1px;
+      border-style: solid;
+      border-radius: 0.25rem;
+
+      background-color: white;
+    }
+  }
+}

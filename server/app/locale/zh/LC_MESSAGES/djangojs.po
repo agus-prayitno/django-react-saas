@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: team-sessions-demo\n"
+"PO-Revision-Date: 2026-11-07 00:00+0900\n"
+"Last-Translator: Team Sessions Demo\n"
+"Language-Team: Simplified Chinese\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"MIME-Version: 1.0\n"
+"Language: zh\n"
+
+msgid "Dashboard"
+msgstr "仪表板"
+
+msgid "%(count)s people found"
+msgstr "找到 %(count)s 人"
+
+msgid "Search Employee"
+msgstr "搜索员工"
+
+msgid "Company Report"
+msgstr "公司报告"
+
+msgid "Team session attendance"
+msgstr "团队会议参与情况"
+
+msgid "Employees grouped by the number of sessions attended"
+msgstr "按参与会议次数统计的员工人数"
+
+msgid "No report data available"
+msgstr "暂无报告数据"
+
+msgid "Employees"
+msgstr "员工人数"
+
+msgid "Team session ratings"
+msgstr "团队会议评分"
+
+msgid "Distribution of ratings for team sessions"
+msgstr "团队会议评分分布"
+
+msgid "Team session statistics"
+msgstr "团队会议统计"
+
+msgid "Number of sessions and average rating"
+msgstr "会议次数和平均评分"
+
+msgid "Rating"
+msgstr "评分"
+
+msgid "Total sessions"
+msgstr "会议总次数"
+
+msgid "Weekly"
+msgstr "每周"
+
+msgid "Monthly"
+msgstr "每月"
+
+msgid "Open dashboard"
+msgstr "打开仪表板"
+
+msgid "Dashboard FAQ"
+msgstr "仪表板常见问题"

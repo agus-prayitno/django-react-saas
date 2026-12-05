@@ -1,0 +1,135 @@
+$bg-color: #f4f4f4;
+$bg-gradient: linear-gradient(90deg, #76d6f6 0%,#2d286d 100%);
+$bg-gradient-alt: linear-gradient(90deg, #348AC7 0%, #A174B5 100%);
+$color-primary: #585CA4;
+$secondary-color: #9c9c9c;
+$btn-bg-color-secondary: rgba(255, 255, 255, 0.3);
+$btn-bg-color-light: #f4f4f4;
+$btn-bg-color-primary-disabled: #9c9c9c;
+$border-color: $color-primary;
+$border-between-color: #e6e7e6;
+$inactive-color: #ccc;
+
+$medium-width: 768px;
+$desktop-width: 992px;
+$desktop-width-xl: 1600px;
+
+body {
+    background-color: $bg-color;
+		font-weight: 300;
+}
+
+#root {
+		display: flex;
+		height: 100%;
+		flex-direction: column;
+		}
+
+/* Remove X button for IE11 */
+::-ms-clear { display: none; }
+
+/* Remove bootstrap glow */
+.form-control:focus {
+    color: #495057;
+    background-color: #fff;
+    border-color: unset;
+    outline: 0;
+    box-shadow: none;
+}
+
+.form-control:focus {
+    border-color: $color-primary;
+}
+
+.form-control:focus + .input-group-append > button {
+    border-color: $color-primary;
+}
+
+.form-control {
+    border-color: $inactive-color;
+}
+.form-control + .input-group-append > button {
+    border-color: $inactive-color;
+}
+
+.btn:focus {
+    box-shadow: none;
+}
+
+.btn-primary {
+    background-color: $color-primary;
+    border-color: $color-primary;
+}
+
+.btn-primary:disabled {
+    background-color: $btn-bg-color-primary-disabled;
+    border-color: $btn-bg-color-primary-disabled;
+}
+
+.floating-action-button {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    border: 2px solid white;
+    border-radius: 50%;
+    display: block;
+    width: 70px;
+    height: 70px;
+    text-align: center;
+    color: white;
+    background-color: #477B98;
+    font-size: 22px;
+    line-height: 64px;
+}
+
+.btn-circle.btn-xl {
+    width: 70px;
+    height: 70px;
+    padding: 10px 16px;
+    border-radius: 35px;
+    font-size: 24px;
+    line-height: 1.33;
+}
+
+.btn-circle {
+    width: 44px;
+    height: 44px;
+    padding: 6px 0px;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 20px;
+    line-height: 1.42857;
+}
+
+.btn-secondary {
+    margin: 5px 0 0 0;
+    background-color: $btn-bg-color-secondary;
+    border: none;
+    color: white;
+}
+
+.btn-light {
+    background-color: $btn-bg-color-light;
+}
+
+.btn-link {
+    color: $color-primary;
+}
+
+.tooltip {
+  > .tooltip-inner {
+    background-color: rgba(0,0,0,0.5);
+  }
+  &.bs-tooltip-left > .arrow::before {
+    border-left-color: rgba(0,0,0,0.5);
+  }
+  &.bs-tooltip-right > .arrow::before {
+    border-right-color: rgba(0,0,0,0.5);
+  }
+  &.bs-tooltip-top > .arrow::before {
+    border-top-color: rgba(0,0,0,0.5);
+  }
+  &.bs-tooltip-bottom > .arrow::before {
+    border-bottom-color: rgba(0,0,0,0.5);
+  }
+}

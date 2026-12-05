@@ -1,0 +1,133 @@
+{
+  "id": "http://json-schema.org/draft-04/schema#",
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "required": ["count","next","previous","results"],
+  "properties": {
+    "count": {
+      "type": "number"
+    },
+    "next": {
+      "type": "null"
+    },
+    "previous": {
+      "type": "null"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "is_activated": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "last_login": {
+            "type": ["null", "string"]
+          },
+          "date_joined": {
+            "type": "string"
+          },
+          "company": {
+
+          },
+          "employee_id": {
+            "type": "null"
+          },
+          "first_name_kana": {
+            "type": "null"
+          },
+          "last_name_kana": {
+            "type": "null"
+          },
+          "language": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "null"
+          },
+          "department": {
+            "type": "null"
+          },
+          "job_title": {
+            "type": "null"
+          },
+          "birth_date": {
+            "type": "null"
+          },
+          "hiring_date": {
+            "type": "null"
+          },
+          "memo": {
+            "type": "null"
+          },
+          "registration_photo": {
+            "type": "null"
+          },
+          "registration_photo_thumbnail1": {
+            "type": "null"
+          },
+          "registration_photo_thumbnail2": {
+            "type": "null"
+          },
+          "active_language": {
+            "type": "string"
+          },
+          "uuid": {
+          },
+          "hr_user": {
+            "type": "boolean"
+          },
+          "dashobard_user": {
+            "type": "boolean"
+          },
+          "demo_admin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "is_activated",
+          "timezone",
+          "first_name",
+          "last_name",
+          "email",
+          "last_login",
+          "date_joined",
+          "company",
+          "employee_id",
+          "first_name_kana",
+          "last_name_kana",
+          "language",
+          "gender",
+          "department",
+          "job_title",
+          "birth_date",
+          "hiring_date",
+          "memo",
+          "registration_photo",
+          "registration_photo_thumbnail1",
+          "active_language",
+          "uuid"
+        ]
+      }
+    }
+  }
+}
+
+

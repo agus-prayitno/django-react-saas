@@ -1,0 +1,29 @@
+.faqCard {
+    margin-top: 10px;
+
+    h6 {
+        color: white;
+        background-color: #999;
+        margin-bottom: 30px;
+        min-height: 48px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    p {
+        margin-bottom: 100px;
+    }
+
+    .cardTitle {
+        height: 100px;
+        background: linear-gradient(135deg, #7dcdf0 0%, #403a83 100%);
+        color: white;
+
+        h3 {
+            margin-top: 50px;
+            text-align: center;
+        }
+    }
+}

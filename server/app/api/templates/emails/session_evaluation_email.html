@@ -1,0 +1,8 @@
+{% load i18n %}
+{% blocktrans %} A notification from {{ current_site }}:<br>
+<br>
+{{ first_name }} {{ last_name }} has registered a session evaluation.<br>
+Click the URL below to view the contents.<br>
+<br>
+{{ url_to_session }} <br>
+{% endblocktrans %}

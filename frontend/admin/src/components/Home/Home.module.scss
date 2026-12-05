@@ -1,0 +1,102 @@
+/*
+ * Sidebar
+ */
+
+// Import styles
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #23282c;
+  text-align: left;
+  background-color: #e4e5e6;
+}
+
+.appHeader{
+  height: 55px;
+  background-color: #fff;
+  border-bottom: 1px solid #c8ced3;
+
+  .brandName {
+    padding: 12px 4px 2px 12px;
+    height: 40px;
+    display: inline-block;
+    font-size: 1.25rem;
+  }
+}
+
+.lefthandLink {
+  font-size: 14px;
+}
+
+.appBody {
+  display: flex;
+  min-height: 100vh;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+
+.sidebar {
+  color: #fff;
+  background: #2f353a;
+  width: 200px;
+
+  .navItem {
+    width: 100%;
+    font-size: 14px;
+    button {
+      font-size: 14px;
+    }
+  }
+
+  a {
+    color: white;
+    width: 100%;
+    padding: 10px;
+    display: block;
+
+    i {
+      margin-right: 10px;
+    }
+
+    &:hover {
+      background-color: #20a8d8;
+      text-decoration: none;
+    }
+  }
+
+  button {
+    color: white;
+    padding: 10px;
+    width: 100%;
+    text-align: left;
+    display: block;
+
+    i {
+      margin-right: 10px;
+    }
+
+    &:hover {
+      color: white;
+      background-color: #20a8d8;
+      text-decoration: none;
+    }
+  }
+
+  .navIcon {
+    margin-right: 10px;
+  }
+
+}
+
+.main {
+  padding: 10px;
+  flex-grow: 1;
+}
+
+.containerFluid {
+  padding: 10px;
+}

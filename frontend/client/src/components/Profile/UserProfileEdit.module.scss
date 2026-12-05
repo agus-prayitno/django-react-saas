@@ -1,0 +1,32 @@
+@import "./UserProfile.module.scss";
+
+.profile-box .profile-card {
+
+  .form .profile-image-container {
+    position: relative;
+
+    .profile-upload {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+
+      width: 25px;
+      height: 25px;
+
+      border-radius: 50%;
+      border-style: solid;
+      border-color: white;
+      border-width: 1px;
+
+      background-color: $bg-color;
+      color: gray;
+
+      text-align: center;
+      font-size: 14px;
+    }
+  }
+
+  .emphasis {
+    color: red;
+  }
+}

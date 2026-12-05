@@ -1,0 +1,25 @@
+$btn-bg-color-light: #f4f4f4;
+$placeholder-color: #495057;
+$input-color: black;
+
+
+.formField {
+		background-color: $btn-bg-color-light;
+		border: none;
+		color: $input-color;
+		text-align: center;
+		border-radius: 0.25rem;
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+		cursor: pointer;
+
+		> i {
+				padding: 0 10px;
+				color: $placeholder-color;
+		}
+
+		> div {
+				flex: 1;
+		}
+}

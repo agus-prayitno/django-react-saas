@@ -1,0 +1,110 @@
+@import "../../index.scss";
+
+$secondary-color: #9c9c9c;
+
+.profileSidebar {
+    text-align: center;
+
+    margin: 0 1rem;
+
+    @media only screen and (min-width: $desktop-width) {
+        padding: 0;
+	width: 100%;
+	margin: 0;
+    }
+
+    .photo {
+        margin: 10px 0 16px 0;
+        flex-basis: auto;
+        display: flex;
+        i, img {
+            color: white;
+            font-size: 70px;
+            line-height: 100px;
+            border-radius: 50%;
+            border: 2px solid white;
+
+            width: 150px;
+            height: 150px;
+            display: block;
+            background-color: #C3CBDD;
+        }
+
+        :global(img.placeholder) {
+            border: none;
+        }
+    }
+
+    .titles {
+      margin: 0 10px;
+    }
+
+    :global(.card-title) {
+        color: black;
+        font-size: 1.2rem;
+        font-weight: normal;
+    }
+
+    :global(.card-subtitle) {
+        color: black;
+        font-size: 0.9rem;
+        font-weight: lighter;
+        margin-bottom: 8px;
+        word-break: break-all;
+    }
+
+    :global(.btn-primary) {
+        i {
+            margin-right: 4px;
+        }
+    }
+
+    aside {
+        margin: 10px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+
+	h6 {
+            font-size: 1rem;
+            text-align: left;
+
+            border-left: 4px solid $color-primary;
+            padding-left: 4px;
+        }
+        > div {
+            background: $bg-color;
+            font-size: 0.8rem;
+            text-align: left;
+            padding: 10px;
+	    display: table;
+	    width: 100%;
+
+            p {
+                display: table-row;
+                span {
+                    display: table-cell;
+
+                    > div {
+                        margin-top: 5px;
+                        margin-bottom: 5px;
+                    }
+                }
+                span:first-child {
+		  padding-left: 4px;
+		  color: $secondary-color;
+		  max-width: 0;
+		  white-space: normal;
+		  word-break: keep-all;
+		}
+                span:last-child {
+		  padding-right: 4px;
+		  overflow-x: hidden;
+		  text-overflow: ellipsis;
+		  white-space: nowrap;
+		  max-width: 0;
+		}
+            }
+        }
+    }
+
+}
