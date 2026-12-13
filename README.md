@@ -60,7 +60,7 @@ Stop the services with `docker compose -f docker-compose.server.yml down`. To al
 
 ### Start a frontend app
 
-Frontend development uses Node.js `24.22.2` and npm `11.19.1`. Start the server stack first so the apps can reach the local API. Then, from `frontend/`, install the locked dependencies:
+Frontend development uses Node.js `24.22.2` and npm `12.2.3`. Start the server stack first so the apps can reach the local API. Then, from `frontend/`, install the locked dependencies:
 
 ```bash
 npm ci
