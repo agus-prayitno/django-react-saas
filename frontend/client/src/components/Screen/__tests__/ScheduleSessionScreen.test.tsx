@@ -199,6 +199,11 @@ describe("ScheduleSessionScreen", () => {
       expect(screen.getByTestId("create").textContent).toContain("rating=s2");
     });
 
+    it("renders the form while the ratings are still loading", () => {
+      setup({ desktop: false, sessionId: "s2", store: { ratings: new Map() } });
+      expect(screen.getByTestId("create").textContent).toContain("create #1");
+    });
+
     it("goes back to the list after a rating", () => {
       const { history } = setup({ desktop: false });
       fireEvent.click(screen.getByText("rated"));

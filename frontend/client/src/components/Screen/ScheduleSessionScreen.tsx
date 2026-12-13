@@ -220,7 +220,7 @@ export class ScheduleSessionScreen extends React.Component<PropTypes> {
               onRated={this.onRated}
               onRate={this.onRate}
               onRemoveRating={this.onRemoveRating}
-              rating={sortedRatings!.find((r) => r.uuid === sessionId)}
+              rating={sortedRatings?.find((r) => r.uuid === sessionId)}
             />
           </div>
         )}
