@@ -55,7 +55,12 @@ const r = (uuid: string, date: string) => ({ uuid, date, length: 30 }) as any;
 
 function Probe() {
   const l = useLocation();
-  return <div data-testid="loc">{l.pathname}</div>;
+  return (
+    <>
+      <div data-testid="loc">{l.pathname}</div>
+      <div data-testid="state">{JSON.stringify(l.state)}</div>
+    </>
+  );
 }
 
 function setup(
@@ -131,10 +136,13 @@ describe("ScheduleSessionScreen", () => {
   it("redirects home when the store reports an error", () => {
     setup({ store: { error: new Error("boom") } });
     expect(screen.getByTestId("loc").textContent).toBe("/home");
+    expect(screen.getByTestId("state").textContent).toBe(
+      JSON.stringify({ redirected: true }),
+    );
   });
 
   describe("desktop", () => {
-    it("shows the form, previous sessions and report side by side", () => {
+    it("shows the form and previous sessions side by side", () => {
       setup();
       expect(screen.getByText("Schedule a session")).toBeTruthy();
       expect(screen.getByText("Previous sessions")).toBeTruthy();
@@ -151,6 +159,11 @@ describe("ScheduleSessionScreen", () => {
       expect(screen.getByTestId("create").textContent).toContain(
         "create #1 id=s1",
       );
+    });
+
+    it("hides the report from a manager", () => {
+      setup({ store: { isManager: jest.fn(() => true) } });
+      expect(screen.queryByText("Report")).toBeNull();
     });
 
     it("shows the report to a subordinate", () => {

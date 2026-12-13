@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ContentState, EditorState } from "draft-js";
 import { CommentArea } from "../CommentArea";
 
@@ -21,6 +21,9 @@ jest.mock("../CommentEditor", () => ({
       onKeyDown={(e) => e.key === "Enter" && e.shiftKey && p.onShiftEnter()}
     />
   ),
+}));
+jest.mock("_common/components/LoadingScreen", () => ({
+  LoadingScreen: () => <div data-testid="loading" />,
 }));
 jest.mock("../../Profile/Photo", () => ({
   Photo: (p: any) => <span data-testid="photo">{p.profile.uuid}</span>,
@@ -69,6 +72,23 @@ function setup(over: { store?: any; props?: any } = {}) {
   return { commentStore, ...utils };
 }
 
+// The row that holds a given comment's text: the closest ancestor that also
+// holds that comment's photo. Editable comments show their text in the editor,
+// read only ones render it as plain text. Style classes are empty under Jest,
+// so the row cannot be found by class name.
+const rowOf = (text: string) => {
+  let el = (screen.queryByDisplayValue(text) ?? screen.getByText(text))
+    .parentElement;
+  while (el && !el.querySelector('[data-testid="photo"]')) {
+    el = el.parentElement;
+  }
+  return el as HTMLElement;
+};
+
+// The editor at the bottom, found through its explanation text.
+const newCommentBox = () =>
+  screen.getByText("COMMENT.SEND_EXPLANATION").parentElement as HTMLElement;
+
 const type = (label: string, text: string, index = 0) =>
   fireEvent.change(screen.getAllByLabelText(label)[index], {
     target: { value: text },
@@ -78,11 +98,13 @@ describe("CommentArea", () => {
   describe("loading", () => {
     it("shows nothing but a loader while comments are not loaded", () => {
       setup({ store: { comments: undefined } });
+      expect(screen.getByTestId("loading")).toBeTruthy();
       expect(screen.queryByText("COMMENT.SEND_EXPLANATION")).toBeNull();
     });
 
     it("shows the loader while the profile is missing", () => {
       setup({ props: { profile: undefined } });
+      expect(screen.getByTestId("loading")).toBeTruthy();
       expect(screen.queryByText("COMMENT.SEND_EXPLANATION")).toBeNull();
     });
   });
@@ -91,7 +113,13 @@ describe("CommentArea", () => {
     it("shows the session number", () => {
       setup();
       expect(screen.getByText("3")).toBeTruthy();
-      expect(screen.getByRole("heading", { level: 3 })).toBeTruthy();
+      // The test setup's interpolate stub returns the translation key.
+      expect(
+        screen.getByRole("heading", {
+          level: 3,
+          name: "%(sessionNumber)s SESSION.NUMBER",
+        }),
+      ).toBeTruthy();
     });
   });
 
@@ -138,10 +166,9 @@ describe("CommentArea", () => {
     });
 
     it("sends via the paper plane icon too", () => {
-      const { commentStore, container } = setup();
+      const { commentStore } = setup();
       type("COMMENT.PLACEHOLDER", "via icon");
-      const icons = container.querySelectorAll("a");
-      fireEvent.click(icons[icons.length - 1]);
+      fireEvent.click(newCommentBox().querySelector("a")!);
       expect(commentStore.sendComment).toHaveBeenCalledWith(
         "s1",
         "via icon",
@@ -220,10 +247,12 @@ describe("CommentArea", () => {
       const { commentStore } = setup({
         store: { flattenedComments: [c("c2", "me", "old")] },
       });
-      const box = screen.getAllByLabelText("COMMENT.PLACEHOLDER")[0];
-      fireEvent.focus(box);
-      type("COMMENT.PLACEHOLDER", "new text");
-      fireEvent.keyDown(screen.getAllByLabelText("COMMENT.PLACEHOLDER")[0], {
+      const row = within(rowOf("old"));
+      fireEvent.focus(row.getByLabelText("COMMENT.PLACEHOLDER"));
+      fireEvent.change(row.getByLabelText("COMMENT.PLACEHOLDER"), {
+        target: { value: "new text" },
+      });
+      fireEvent.keyDown(row.getByLabelText("COMMENT.PLACEHOLDER"), {
         key: "Enter",
         shiftKey: true,
       });
@@ -235,11 +264,12 @@ describe("CommentArea", () => {
     });
 
     it("deletes my comment from the focus toolbar", () => {
-      const { commentStore, container } = setup({
+      const { commentStore } = setup({
         store: { flattenedComments: [c("c2", "me", "bye")] },
       });
-      fireEvent.focus(screen.getAllByLabelText("COMMENT.PLACEHOLDER")[0]);
-      const trash = container.querySelector(".fa-trash, [class*='trash']");
+      const row = rowOf("bye");
+      fireEvent.focus(within(row).getByLabelText("COMMENT.PLACEHOLDER"));
+      const trash = row.querySelector("[class*='trash']");
       fireEvent.click(trash!.closest("a")!);
       expect(commentStore.deleteComment).toHaveBeenCalledWith("s1", "c2");
     });
@@ -272,6 +302,8 @@ describe("CommentArea", () => {
       ).toBeTruthy();
     });
 
+    // Deliberate (see the XXX note in CommentArea.renderComments): the thread
+    // is flat, so a reply to a child is attached to the top level parent.
     it("sends replies to a child under the top level parent", () => {
       const { commentStore } = setup({
         store: {
@@ -283,8 +315,10 @@ describe("CommentArea", () => {
         },
         props: { isManager: false },
       });
-      const replies = screen.getAllByText("COMMENTS.REPLY");
-      fireEvent.click(replies[1]);
+      const kidRow = rowOf("kid");
+      // Guard the helper: the child's row must not be the parent's row.
+      expect(within(kidRow).queryByDisplayValue("parent")).toBeNull();
+      fireEvent.click(within(kidRow).getByText("COMMENTS.REPLY"));
       type("COMMENT.REPLY_PLACEHOLDER", "to kid");
       fireEvent.keyDown(screen.getByLabelText("COMMENT.REPLY_PLACEHOLDER"), {
         key: "Enter",

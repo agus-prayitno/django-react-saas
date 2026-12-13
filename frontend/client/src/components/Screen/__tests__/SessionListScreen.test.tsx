@@ -26,7 +26,12 @@ jest.mock("../../Session/SessionList", () => ({
 
 function Probe() {
   const l = useLocation();
-  return <div data-testid="loc">{l.pathname}</div>;
+  return (
+    <>
+      <div data-testid="loc">{l.pathname}</div>
+      <div data-testid="state">{JSON.stringify(l.state)}</div>
+    </>
+  );
 }
 
 function setup(over: { store?: any; state?: any; pathname?: string } = {}) {
@@ -92,6 +97,9 @@ describe("SessionListScreen", () => {
   it("redirects home with a flag when the store reports an error", () => {
     setup({ store: { error: new Error("boom") } });
     expect(screen.getByTestId("loc").textContent).toBe("/home");
+    expect(screen.getByTestId("state").textContent).toBe(
+      JSON.stringify({ redirected: true }),
+    );
     expect(screen.queryByTestId("list")).toBeNull();
   });
 
