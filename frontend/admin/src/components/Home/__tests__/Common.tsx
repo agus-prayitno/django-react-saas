@@ -114,7 +114,9 @@ beforeAll(() => {
               target: { value: "", ...(value && value.target) },
               ...value,
             };
-            act(() => handler(simulatedEvent));
+            // handlers may be async, so the act scope is async too; attaching
+            // a then marks it as awaited and keeps React from warning
+            act(() => handler(simulatedEvent)).then(() => undefined);
           }
         },
       };
