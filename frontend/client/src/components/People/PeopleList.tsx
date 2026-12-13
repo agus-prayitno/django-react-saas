@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { action, makeObservable, observable } from "mobx";
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Col, Modal, Row, Tab, Tabs } from "react-bootstrap";
@@ -72,6 +72,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
     this.graphService = this.props.graph!;
   }
 
+  @action
   componentDidMount() {
     this.props.loadProfile();
     if (this.props.location.state && this.props.location.state.redirected) {
@@ -83,6 +84,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
     }
   }
 
+  @action
   onCloseRedirectModal = () => {
     this.showModelRedirect = false;
     this.props.userStore.error = null;
@@ -140,6 +142,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
   /**
    * Event handler for when a user wants to cancel a sent invitation
    */
+  @action
   onOpenRejectConfirmation = (profileId: number) => {
     const profile = this.findProfile(profileId);
     const showReject = profile!.id === profile!.requester_id;
@@ -151,6 +154,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
   /**
    * Event handler for when a user wants to resend a sent invitation
    */
+  @action
   onOpenResendConfirmation = (profileId: number) => {
     this.confirmResendId = profileId;
   };
@@ -158,6 +162,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
   /**
    * Event handler for when a user closes the confirmation dialog
    */
+  @action
   onCloseConfirmation = () => {
     this.confirmRejectId = null;
     this.confirmResendId = null;
@@ -167,15 +172,18 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
   /**
    * Remove a manager or subordinate
    */
+  @action
   onConfirmRemove = (id: number) => {
     this.confirmRemoveId = id;
   };
 
+  @action
   onCloseReport = (): void => {
     this.showReport = false;
     this.reportId = "";
   };
 
+  @action
   onViewDashboard = (uuid: string): void => {
     this.reportId = uuid;
     this.showReport = true;

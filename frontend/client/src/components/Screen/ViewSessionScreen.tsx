@@ -1,7 +1,7 @@
 import { Row, Col, Card, Nav, Tab, Modal, Button } from "react-bootstrap";
 import SafeAnchor from "react-bootstrap/SafeAnchor";
 import React from "react";
-import { makeObservable, observable } from "mobx";
+import { action, makeObservable, observable } from "mobx";
 import { inject, observer, Provider } from "mobx-react";
 import { Redirect } from "react-router";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
@@ -144,10 +144,12 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
     this.props.history.goBack();
   };
 
+  @action
   onConfirmRemoveRating = () => {
     this.showConfirmRemove = true;
   };
 
+  @action
   onCloseConfirmRemove = () => {
     this.showConfirmRemove = false;
   };
@@ -405,6 +407,7 @@ enum TabChoice {
 class MobileLayout extends React.Component<ViewSessionProps> {
   @observable currentTab = TabChoice.Comments;
 
+  @action
   onChangeTab = (eventKey: string | null) => {
     if (eventKey) this.currentTab = eventKey as TabChoice;
   };
