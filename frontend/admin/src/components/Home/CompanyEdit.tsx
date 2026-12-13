@@ -29,7 +29,7 @@ export default class CompanyEdit extends Component<any, any> {
   @observable isValidForm = false;
 
   // Logged in user language
-  @observable activeLanguage?: string;
+  @observable activeLanguage?: string = undefined;
 
   // If in edit mode, update an existing entry
   editMode: boolean = false;

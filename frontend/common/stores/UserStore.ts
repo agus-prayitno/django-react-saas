@@ -32,7 +32,7 @@ export enum LoginMethod {
 }
 
 export class UserStore {
-  @observable profile?: RelationshipData;
+  @observable profile?: RelationshipData = undefined;
   @observable error: any = "";
   @observable ratings: Map<string, Ratings> = new Map();
   @observable profiles: Map<string, UserProfile> = new Map();

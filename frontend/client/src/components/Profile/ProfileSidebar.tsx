@@ -25,7 +25,9 @@ export class ProfileSidebar extends Component<
   },
   any
 > {
-  @observable profile: UserProfile | undefined;
+  // Needs an initializer: mobx only annotates fields that exist when
+  // makeObservable runs, so without "= undefined" this was never observable.
+  @observable profile: UserProfile | undefined = undefined;
   @observable isSelf = true;
   @observable isLoading = true;
   userService: IUserService;

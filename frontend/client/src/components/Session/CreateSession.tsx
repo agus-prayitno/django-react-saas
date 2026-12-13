@@ -24,7 +24,7 @@ export class CreateSession extends Component<
   },
   any
 > {
-  @observable rating: Rating;
+  @observable rating: Rating = this.defaultRating();
   @observable showRatedSuccessfully = false;
   @observable showConfirmRemove = false;
 

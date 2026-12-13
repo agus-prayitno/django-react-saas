@@ -129,7 +129,7 @@ export default class UserDetail extends Component<
   @observable errorString: string = "";
 
   // Current logged in user language
-  @observable activeLanguage?: string;
+  @observable activeLanguage?: string = undefined;
 
   // Forward ref to handle validation
   form = React.createRef<any>();

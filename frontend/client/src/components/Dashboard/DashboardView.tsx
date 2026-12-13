@@ -52,12 +52,14 @@ interface IPropsType {
 @inject("user", "graph", "viewStore")
 @observer
 export class DashboardView extends React.Component<IPropsType> {
-  @observable searchText: string;
-  @observable currentFilter: string;
-  @observable currentUserId: string;
-  @observable searchResult: SearchResult | null;
-  @observable showFilter: boolean;
-  @observable showUser: boolean;
+  // Every decorated field needs an initializer, or mobx does not make it
+  // observable (the field does not exist yet when makeObservable runs).
+  @observable searchText: string = "";
+  @observable currentFilter: string = "";
+  @observable currentUserId: string = "";
+  @observable searchResult: SearchResult | null = null;
+  @observable showFilter: boolean = false;
+  @observable showUser: boolean = false;
   @observable currentPage = 1;
   @observable perPage = 10;
 
@@ -66,13 +68,6 @@ export class DashboardView extends React.Component<IPropsType> {
   constructor(props: IPropsType) {
     super(props);
     makeObservable(this);
-
-    this.searchText = "";
-    this.currentFilter = "";
-    this.currentUserId = "";
-    this.searchResult = null;
-    this.showFilter = false;
-    this.showUser = false;
 
     this.searchReaction = reaction(
       () => this.searchText,

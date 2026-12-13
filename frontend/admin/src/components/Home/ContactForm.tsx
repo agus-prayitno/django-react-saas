@@ -22,7 +22,7 @@ export default class ContactForm extends Component<
   @observable userStatusLoaded = false;
   @observable isWaitingForResponse: boolean = false;
   @observable inquirySent: boolean = false;
-  @observable responseMessage;
+  @observable responseMessage: any = undefined;
 
   constructor(props) {
     super(props);

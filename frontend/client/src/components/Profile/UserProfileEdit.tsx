@@ -81,7 +81,7 @@ export default class UserProfileEdit extends Component<
   @observable isWaitingForResponse: boolean = false;
 
   // Currently active language
-  @observable activeLanguage?: string;
+  @observable activeLanguage?: string = undefined;
 
   // The service to send backend requests
   userService: IUserFormService;

@@ -17,8 +17,8 @@ declare global {
 }
 
 export default class TranslationService implements ITranslationService {
-  @observable translationCatalog;
-  @observable message?: string;
+  @observable translationCatalog: any = undefined;
+  @observable message?: string = undefined;
 
   constructor(private session: ISessionService) {
     makeObservable(this);
