@@ -16,7 +16,7 @@ import {
 } from "./DashboardFaqScreen";
 import { FaqScreenNavbar, FaqScreen } from "./FaqScreen";
 import style from "./HomeScreen.module.scss";
-import { NotFoundScreenNavbar, NotFoundScreen } from "./NotFoundScreen";
+import { NotFoundScreenNavbar } from "./NotFoundScreen";
 import { PeopleListScreen, PeopleListScreenNavbar } from "./PeopleListScreen";
 import {
   ProfileEditScreenNavbar,
@@ -99,11 +99,6 @@ export class HomeScreen extends React.Component<
           />
           <Route component={FaqScreenNavbar} path={"/faq"} exact={true} />
           <Route
-            component={NotFoundScreenNavbar}
-            path={"/dashboard_faq"}
-            exact={true}
-          />
-          <Route
             component={DashboardFaqScreenNavbar}
             path={"/dashboard_faq"}
             exact={true}
@@ -158,11 +153,6 @@ export class HomeScreen extends React.Component<
                 exact={true}
               />
               <Route component={FaqScreen} path={"/faq"} exact={true} />
-              <Route
-                component={NotFoundScreen}
-                path={"/dashboard_faq"}
-                exact={true}
-              />
               <Route
                 component={DashboardFaqScreen}
                 path={"/dashboard_faq"}
