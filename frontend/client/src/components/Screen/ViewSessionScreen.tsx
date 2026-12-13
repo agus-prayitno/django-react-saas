@@ -1,4 +1,5 @@
 import { Row, Col, Card, Nav, Tab, Modal, Button } from "react-bootstrap";
+import SafeAnchor from "react-bootstrap/SafeAnchor";
 import React from "react";
 import { makeObservable, observable } from "mobx";
 import { inject, observer, Provider } from "mobx-react";
@@ -420,10 +421,18 @@ class MobileLayout extends React.Component<ViewSessionProps> {
                 tabStyle.tabs
               } justify-content-center shadow-sm bg-white nav nav-pills`}
             >
-              <Nav.Link className="nav-item" eventKey={TabChoice.Comments}>
+              <Nav.Link
+                as={SafeAnchor}
+                className="nav-item"
+                eventKey={TabChoice.Comments}
+              >
                 {window.gettext("TAB.COMMENTS")}
               </Nav.Link>
-              <Nav.Link className="nav-item" eventKey={TabChoice.Session}>
+              <Nav.Link
+                as={SafeAnchor}
+                className="nav-item"
+                eventKey={TabChoice.Session}
+              >
                 {window.gettext("TAB.SESSION")}
               </Nav.Link>
             </Nav>

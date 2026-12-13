@@ -242,7 +242,9 @@ export default class UserProfilePhoto extends Component<
             </Form.Group>
 
             {this.errorString && (
-              <Alert variant="danger">{this.errorString}</Alert>
+              <Alert show variant="danger">
+                {this.errorString}
+              </Alert>
             )}
 
             <Form.Group

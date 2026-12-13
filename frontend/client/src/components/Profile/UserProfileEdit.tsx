@@ -349,7 +349,9 @@ export default class UserProfileEdit extends Component<
 
             <div>
               {this.errorString && (
-                <Alert variant="danger">{this.errorString}</Alert>
+                <Alert show variant="danger">
+                  {this.errorString}
+                </Alert>
               )}
             </div>
 

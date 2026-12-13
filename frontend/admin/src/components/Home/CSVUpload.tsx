@@ -303,7 +303,11 @@ export default class CSVUpload extends Component<any, any> {
 
               <div dangerouslySetInnerHTML={this.getCsvInstructions()} />
 
-              {this.error && <Alert variant="danger">{this.error}</Alert>}
+              {this.error && (
+                <Alert show variant="danger">
+                  {this.error}
+                </Alert>
+              )}
 
               <form method="put" encType="multipart/form-data">
                 <input

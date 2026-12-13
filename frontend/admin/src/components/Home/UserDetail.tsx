@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { Row, Form, Col, Button, Alert, Dropdown, Card } from "react-bootstrap";
+import SafeAnchor from "react-bootstrap/SafeAnchor";
 import { observer, inject } from "mobx-react";
 import { makeObservable, observable, action, IObservableValue } from "mobx";
 import { UserProfile, createUserFormData } from "_common/services/UserService";
@@ -392,7 +393,11 @@ export default class UserDetail extends Component<
           <Card>
             <Card.Body>
               <Card.Title>{window.gettext("User registration")}</Card.Title>
-              {this.errorString && <Alert variant="danger">{this.error}</Alert>}
+              {this.errorString && (
+                <Alert show variant="danger">
+                  {this.error}
+                </Alert>
+              )}
               <Form
                 id="userForm"
                 className="needs-validation"
@@ -576,18 +581,21 @@ export default class UserDetail extends Component<
 
                           <Dropdown.Menu>
                             <Dropdown.Item
+                              as={SafeAnchor}
                               eventKey={Language.JAPANESE.key}
                               onSelect={this.onSelectLanguage}
                             >
                               {Language.JAPANESE.value}
                             </Dropdown.Item>
                             <Dropdown.Item
+                              as={SafeAnchor}
                               eventKey={Language.ENGLISH.key}
                               onSelect={this.onSelectLanguage}
                             >
                               {Language.ENGLISH.value}
                             </Dropdown.Item>
                             <Dropdown.Item
+                              as={SafeAnchor}
                               eventKey={Language.CHINESE.key}
                               onSelect={this.onSelectLanguage}
                             >
@@ -615,12 +623,14 @@ export default class UserDetail extends Component<
 
                           <Dropdown.Menu>
                             <Dropdown.Item
+                              as={SafeAnchor}
                               eventKey={Gender.Female.key}
                               onSelect={this.onSelectGender}
                             >
                               {Gender.Female.value}
                             </Dropdown.Item>
                             <Dropdown.Item
+                              as={SafeAnchor}
                               eventKey={Gender.Male.key}
                               onSelect={this.onSelectGender}
                             >

@@ -202,7 +202,11 @@ export default class CompanyEdit extends Component<any, any> {
             <Card.Body>
               <Card.Title>{window.gettext("Company detail")}</Card.Title>
 
-              {this.error && <Alert variant="danger">{this.error}</Alert>}
+              {this.error && (
+                <Alert show variant="danger">
+                  {this.error}
+                </Alert>
+              )}
               <Form>
                 <Form.Row>
                   <InputGroupShell

@@ -12,6 +12,7 @@ import {
   Col,
   DropdownButton,
 } from "react-bootstrap";
+import SafeAnchor from "react-bootstrap/SafeAnchor";
 import { Link } from "react-router-dom";
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 import {
@@ -550,16 +551,15 @@ export default class CompanyDetail extends Component<
   };
 
   onPageJump = (page: number) => {
-    if (page > this.users.count) {
-      page = this.users.count;
-    } else if (page < 1) {
+    // Stay inside the pages that exist; anything that is not a number goes to page 1
+    const lastPage = Math.max(this.users.pageCount, 1);
+    if (Number.isNaN(page) || page < 1) {
       page = 1;
-    } else {
-      // NaN?
-      page = 1;
+    } else if (page > lastPage) {
+      page = lastPage;
     }
-    this.currentPage = page;
     this.showPageJumpDialog = false;
+    this.changePage(page);
   };
 
   render() {
@@ -586,13 +586,13 @@ export default class CompanyDetail extends Component<
           </Card.Title>
 
           {this.error && (
-            <Alert variant="danger" dismissible={true}>
+            <Alert show variant="danger" dismissible={true}>
               {this.error}
             </Alert>
           )}
           {this.deletedUsers.length > 0 &&
             this.deletedUsers.map((user, index) => (
-              <Alert key={user.uuid} variant="success" dismissible={true}>
+              <Alert show key={user.uuid} variant="success" dismissible={true}>
                 {window.interpolate(
                   window.gettext(
                     "User %(first_name)s %(last_name)s was deleted",
@@ -608,7 +608,7 @@ export default class CompanyDetail extends Component<
 
           {this.deactivatedUsers.length > 0 &&
             this.deactivatedUsers.map((user, index) => (
-              <Alert key={user.uuid} variant="success" dismissible={true}>
+              <Alert show key={user.uuid} variant="success" dismissible={true}>
                 {window.interpolate(
                   window.gettext(
                     "User %(first_name)s %(last_name)s was deactivated",
@@ -624,7 +624,7 @@ export default class CompanyDetail extends Component<
 
           {this.reactivatedUsers.length > 0 &&
             this.reactivatedUsers.map((user, index) => (
-              <Alert key={user.uuid} variant="success" dismissible={true}>
+              <Alert show key={user.uuid} variant="success" dismissible={true}>
                 {window.interpolate(
                   window.gettext(
                     "Mail was resent to %(first_name)s %(last_name)s",
@@ -640,7 +640,7 @@ export default class CompanyDetail extends Component<
 
           {this.activatedUsers.length > 0 &&
             this.activatedUsers.map((user, index) => (
-              <Alert key={user.uuid} variant="success" dismissible={true}>
+              <Alert show key={user.uuid} variant="success" dismissible={true}>
                 {window.interpolate(
                   window.gettext(
                     "User %(first_name)s %(last_name)s was activated",
@@ -793,24 +793,28 @@ export default class CompanyDetail extends Component<
                   title={this.getStatus(this.filterStatus)}
                 >
                   <Dropdown.Item
+                    as={SafeAnchor}
                     eventKey={STATUSES.all}
                     onSelect={this.onSelectStatusFilter}
                   >
                     {this.getStatus(STATUSES.all)}
                   </Dropdown.Item>
                   <Dropdown.Item
+                    as={SafeAnchor}
                     eventKey={STATUSES.not_yet_active}
                     onSelect={this.onSelectStatusFilter}
                   >
                     {this.getStatus(STATUSES.not_yet_active)}
                   </Dropdown.Item>
                   <Dropdown.Item
+                    as={SafeAnchor}
                     eventKey={STATUSES.active}
                     onSelect={this.onSelectStatusFilter}
                   >
                     {this.getStatus(STATUSES.active)}
                   </Dropdown.Item>
                   <Dropdown.Item
+                    as={SafeAnchor}
                     eventKey={STATUSES.deactivated}
                     onSelect={this.onSelectStatusFilter}
                   >

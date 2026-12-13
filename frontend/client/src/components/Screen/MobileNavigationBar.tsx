@@ -2,6 +2,7 @@ import React from "react";
 import { inject, observer } from "mobx-react";
 import { ViewStore } from "_common/stores/ViewStore";
 import { Navbar, Button, NavDropdown } from "react-bootstrap";
+import SafeAnchor from "react-bootstrap/SafeAnchor";
 
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 
@@ -45,15 +46,15 @@ export const MobileNavigationBar: React.FC<IPropsType> = inject("viewStore")(
             className={`${style["dropdown-btn"]}`}
             title={FakeTitle()}
           >
-            <NavDropdown.Item onClick={props.editProfile}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.editProfile}>
               <FontAwesomeIcon icon="fa-user-circle" />{" "}
               {window.gettext("PROFILE_EDIT")}
             </NavDropdown.Item>
-            <NavDropdown.Item onClick={props.resetPassword}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.resetPassword}>
               <FontAwesomeIcon icon="fa-sync" />{" "}
               {window.gettext("RESET_YOUR_PASSWORD")}
             </NavDropdown.Item>
-            <NavDropdown.Item onClick={props.faq}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.faq}>
               <FontAwesomeIcon icon="fa-info-circle" /> {window.gettext("FAQ")}
             </NavDropdown.Item>
             {/*
@@ -64,7 +65,7 @@ export const MobileNavigationBar: React.FC<IPropsType> = inject("viewStore")(
 	      {window.gettext("Dashboard FAQ")}
 	      </NavDropdown.Item>
 	      )*/}
-            <NavDropdown.Item onClick={props.logout}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.logout}>
               <FontAwesomeIcon icon="fa-sign-out-alt" />{" "}
               {window.gettext("LOGOUT")}
             </NavDropdown.Item>

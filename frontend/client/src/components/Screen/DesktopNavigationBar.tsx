@@ -1,4 +1,5 @@
 import { Navbar, Button, NavDropdown, NavItem } from "react-bootstrap";
+import SafeAnchor from "react-bootstrap/SafeAnchor";
 import { Tooltip } from "_common/components/Tooltip";
 
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
@@ -66,15 +67,15 @@ export function DesktopNavigationBar(props: IPropsType): JSX.Element {
             title={FakeTitle()}
             alignRight={true}
           >
-            <NavDropdown.Item onClick={props.editProfile}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.editProfile}>
               <FontAwesomeIcon icon="fa-user-circle" />{" "}
               {window.gettext("PROFILE_EDIT")}
             </NavDropdown.Item>
-            <NavDropdown.Item onClick={props.resetPassword}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.resetPassword}>
               <FontAwesomeIcon icon="fa-sync" />{" "}
               {window.gettext("RESET_YOUR_PASSWORD")}
             </NavDropdown.Item>
-            <NavDropdown.Item onClick={props.faq}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.faq}>
               <FontAwesomeIcon icon="fa-info-circle" /> {window.gettext("FAQ")}
             </NavDropdown.Item>
             {/*
@@ -85,7 +86,7 @@ export function DesktopNavigationBar(props: IPropsType): JSX.Element {
 		{window.gettext("Dashboard FAQ")}
 	      </NavDropdown.Item>
 	    )*/}
-            <NavDropdown.Item onClick={props.logout}>
+            <NavDropdown.Item as={SafeAnchor} onClick={props.logout}>
               <FontAwesomeIcon icon="fa-sign-out-alt" />{" "}
               {window.gettext("LOGOUT")}
             </NavDropdown.Item>
