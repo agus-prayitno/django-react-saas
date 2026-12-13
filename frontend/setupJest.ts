@@ -28,3 +28,8 @@ window.matchMedia =
       matches: false,
     };
   });
+
+// jsdom does not implement element scrolling
+if (!Element.prototype.scrollTo) {
+  Element.prototype.scrollTo = (() => undefined) as any;
+}

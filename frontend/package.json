@@ -19,6 +19,7 @@
     "clean:admin": "rimraf admin/build",
     "clean:client": "rimraf client/build",
     "test": "jest --verbose",
+    "test:coverage": "jest --coverage",
     "test:watch": "jest --watch",
     "test:debug": "NODE_ENV=development node --inspect-brk=9229 ./node_modules/.bin/jest",
     "prettify": "prettier --write './**/*.{ts,tsx}'",
@@ -121,6 +122,16 @@
     "testEnvironment": "jest-environment-jsdom",
     "setupFiles": [
       "./setupJest.ts"
+    ],
+    "collectCoverageFrom": [
+      "{admin,client,common}/**/*.{ts,tsx}",
+      "!**/*.d.ts",
+      "!**/__tests__/**"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "json-summary",
+      "html"
     ]
   }
 }
