@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import CSVUpload from "../CSVUpload";
 
 const COMPANY_UUID = "company-1";
@@ -28,7 +34,9 @@ async function upload(container: HTMLElement) {
   const input = container.querySelector("input[type=file]") as HTMLInputElement;
   const file = new File(["a,b"], "users.csv", { type: "text/csv" });
   fireEvent.change(input, { target: { files: [file] } });
-  fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Upload" }));
+  });
 }
 
 describe("CSVUpload", () => {

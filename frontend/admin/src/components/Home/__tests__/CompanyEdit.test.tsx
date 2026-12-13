@@ -1,8 +1,17 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { Provider } from "mobx-react";
 import CompanyEdit from "../CompanyEdit";
 
-const setup = (uuid?: string, over: { get?: any; profile?: any } = {}) => {
+const setup = async (
+  uuid?: string,
+  over: { get?: any; profile?: any } = {},
+) => {
   const company: any = {
     get: jest.fn().mockResolvedValue(
       over.get ?? {
@@ -32,6 +41,8 @@ const setup = (uuid?: string, over: { get?: any; profile?: any } = {}) => {
       />
     </Provider>,
   );
+  // let the profile load on mount finish inside act
+  await act(async () => {});
   return { company, user, history };
 };
 
@@ -46,7 +57,7 @@ const pickDate = (label: RegExp) => {
 
 describe("CompanyEdit create", () => {
   it("only enables the button once the name and start date are filled in", async () => {
-    setup();
+    await setup();
     expect(submit("Create company").disabled).toBe(true);
     fireEvent.change(name(), { target: { value: "New Co" } });
     expect(submit("Create company").disabled).toBe(true);
@@ -57,7 +68,7 @@ describe("CompanyEdit create", () => {
   });
 
   it("creates the company and goes back", async () => {
-    const { company, history } = setup();
+    const { company, history } = await setup();
     fireEvent.change(name(), { target: { value: "New Co" } });
     fireEvent.change(screen.getByLabelText(/Number of licenses/), {
       target: { value: "12" },
@@ -80,7 +91,7 @@ describe("CompanyEdit create", () => {
   });
 
   it("refuses an end date that is not after the start date, and lets the user clear it", async () => {
-    setup();
+    await setup();
     fireEvent.change(name(), { target: { value: "New Co" } });
     pickDate(/Period start/);
     pickDate(/Period end/);
@@ -90,7 +101,7 @@ describe("CompanyEdit create", () => {
   });
 
   it("shows the server error and lets the user try again", async () => {
-    const { company, history } = setup();
+    const { company, history } = await setup();
     company.create.mockRejectedValue(new Error("Could not create company"));
     fireEvent.change(name(), { target: { value: "New Co" } });
     pickDate(/Period start/);
@@ -101,7 +112,7 @@ describe("CompanyEdit create", () => {
   });
 
   it("clears the form on reset", async () => {
-    setup();
+    await setup();
     fireEvent.change(name(), { target: { value: "New Co" } });
     pickDate(/Period start/);
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
@@ -112,7 +123,7 @@ describe("CompanyEdit create", () => {
 
 describe("CompanyEdit edit", () => {
   it("loads the company into the form", async () => {
-    const { company } = setup("c1");
+    const { company } = await setup("c1");
     await waitFor(() => expect(name().value).toBe("Acme"));
     expect(company.get).toHaveBeenCalledWith("c1");
     expect(
@@ -127,7 +138,7 @@ describe("CompanyEdit edit", () => {
   });
 
   it("saves changes with an open ended period and goes back", async () => {
-    const { company, history } = setup("c1", {
+    const { company, history } = await setup("c1", {
       get: {
         name: "Acme",
         volume: 7,
@@ -152,7 +163,7 @@ describe("CompanyEdit edit", () => {
   });
 
   it("shows an edit error", async () => {
-    const { company } = setup("c1");
+    const { company } = await setup("c1");
     await waitFor(() => expect(name().value).toBe("Acme"));
     company.edit.mockRejectedValue(new Error("Could not edit company"));
     fireEvent.change(name(), { target: { value: "Acme 2" } });
@@ -161,7 +172,7 @@ describe("CompanyEdit edit", () => {
   });
 
   it("restores the saved values on reset", async () => {
-    setup("c1");
+    await setup("c1");
     await waitFor(() => expect(name().value).toBe("Acme"));
     fireEvent.change(name(), { target: { value: "Changed" } });
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
@@ -169,14 +180,14 @@ describe("CompanyEdit edit", () => {
   });
 
   it("shows the error when the company cannot be loaded", async () => {
-    const { company } = setup("c1");
+    const { company } = await setup("c1");
     company.get.mockRejectedValue(new Error("Could not retrieve company"));
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(await screen.findByText("Could not retrieve company")).toBeTruthy();
   });
 
   it("copes with a missing profile", async () => {
-    const { user } = setup("c1", { profile: null });
+    const { user } = await setup("c1", { profile: null });
     await waitFor(() => expect(user.getProfile).toHaveBeenCalled());
     expect(name()).toBeTruthy();
   });

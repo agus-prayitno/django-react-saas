@@ -11,7 +11,7 @@ const suggestions = [
   { uuid: "s2", suggestion: "Any blockers?" },
 ] as any;
 
-function setup(props: any = {}) {
+async function setup(props: any = {}) {
   const service = { list: jest.fn().mockResolvedValue(suggestions) };
   const store = new SuggestionStore(service as any);
   const onChange = jest.fn();
@@ -21,6 +21,8 @@ function setup(props: any = {}) {
     </Provider>
   );
   const utils = render(ui(props));
+  // let the suggestion load finish while still mounted, inside act
+  await act(async () => {});
   return { ...utils, service, store, onChange, ui };
 }
 
@@ -29,7 +31,7 @@ describe("MemoEditor", () => {
   afterEach(() => jest.useRealTimers());
 
   it("loads suggestions for the language on mount and shows the initial value", async () => {
-    const { service } = setup({ initialValue: "start" });
+    const { service } = await setup({ initialValue: "start" });
     await act(async () => {});
     expect(service.list).toHaveBeenCalledWith("en");
     expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe(
@@ -38,7 +40,7 @@ describe("MemoEditor", () => {
   });
 
   it("sends typed text once after one second", async () => {
-    const { onChange } = setup();
+    const { onChange } = await setup();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "a" } });
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "ab" } });
     expect(onChange).not.toHaveBeenCalled();
@@ -49,24 +51,25 @@ describe("MemoEditor", () => {
     expect(onChange).toHaveBeenCalledWith("ab");
   });
 
-  it("shows the saved time only when lastSaved is set", () => {
-    const first = setup({ lastSaved: 0 });
+  it("shows the saved time only when lastSaved is set", async () => {
+    const first = await setup({ lastSaved: 0 });
     expect(screen.queryByText(/MEMO.WAS_SAVED/)).toBeNull();
     first.unmount();
-    setup({ lastSaved: new Date(2026, 0, 1, 10, 30).getTime() });
+    await setup({ lastSaved: new Date(2026, 0, 1, 10, 30).getTime() });
     expect(screen.getByText(/MEMO.WAS_SAVED/)).toBeTruthy();
   });
 
-  it("hides the suggestion button unless asked", () => {
-    setup();
+  it("hides the suggestion button unless asked", async () => {
+    await setup();
     expect(screen.queryByText("SUGGESTIONS.ADD")).toBeNull();
   });
 
   it("opens suggestions, copies one into an empty memo, then appends on a new line", async () => {
-    const { service } = setup({ showSuggestionButton: true });
+    const { service } = await setup({ showSuggestionButton: true });
     await act(async () => {});
-    fireEvent.click(screen.getByText("SUGGESTIONS.ADD"));
-    await act(async () => {});
+    await act(async () => {
+      fireEvent.click(screen.getByText("SUGGESTIONS.ADD"));
+    });
     expect(service.list).toHaveBeenCalledTimes(2);
     expect(screen.getByText("How was your week?")).toBeTruthy();
 
@@ -81,19 +84,24 @@ describe("MemoEditor", () => {
   });
 
   it("refreshes suggestions and closes the dialog", async () => {
-    const { service } = setup({ showSuggestionButton: true });
+    const { service } = await setup({ showSuggestionButton: true });
     await act(async () => {});
-    fireEvent.click(screen.getByText("SUGGESTIONS.ADD"));
-    await act(async () => {});
-    fireEvent.click(screen.getByText("SUGGESTIONS.REFRESH"));
-    await act(async () => {});
+    await act(async () => {
+      fireEvent.click(screen.getByText("SUGGESTIONS.ADD"));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText("SUGGESTIONS.REFRESH"));
+    });
     expect(service.list).toHaveBeenCalledTimes(3);
-    fireEvent.click(document.querySelector(".modal-header button")!);
+    // closing also reloads the suggestions, so wait for that too
+    await act(async () => {
+      fireEvent.click(document.querySelector(".modal-header button")!);
+    });
     expect(screen.queryByText("SUGGESTIONS.TITLE")).toBeNull();
   });
 
   it("swaps the text and does not send the old one when the initial value changes", async () => {
-    const { rerender, ui, onChange } = setup({ initialValue: "one" });
+    const { rerender, ui, onChange } = await setup({ initialValue: "one" });
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "typed" },
     });
@@ -107,8 +115,8 @@ describe("MemoEditor", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("styles the box while the memo is focused", () => {
-    setup();
+  it("styles the box while the memo is focused", async () => {
+    await setup();
     const wrapper = () =>
       document.querySelector("textarea")!.parentElement!.parentElement!;
     expect(wrapper().className).not.toContain("focus");
