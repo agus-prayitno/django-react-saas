@@ -84,6 +84,9 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
     if (this.refreshInterval) {
       clearInterval(this.refreshInterval);
     }
+    if (this.timer) {
+      clearTimeout(this.timer);
+    }
   }
 
   refreshComments() {
