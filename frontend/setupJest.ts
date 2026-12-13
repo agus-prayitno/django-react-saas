@@ -33,3 +33,9 @@ window.matchMedia =
 if (!Element.prototype.scrollTo) {
   Element.prototype.scrollTo = (() => undefined) as any;
 }
+
+// jsdom does not implement these and logs a "Not implemented" error when
+// code calls them, for example draft-js focus() scrolling or chart.js canvases
+window.scrollTo = (() => undefined) as typeof window.scrollTo;
+HTMLCanvasElement.prototype.getContext = (() =>
+  null) as typeof HTMLCanvasElement.prototype.getContext;

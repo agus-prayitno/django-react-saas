@@ -29,7 +29,7 @@ export default class Image extends Component<
           <FontAwesomeIcon icon="fa-times-circle" />
         </div>
         <BootstrapImage
-          src={this.imageURI.get()}
+          src={this.imageURI.get() || undefined}
           alt={this.props.image.name}
           fluid={true}
         />
