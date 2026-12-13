@@ -1,7 +1,7 @@
 #!/bin/sh
 
 EXPECTED_NODE_VERSION=24.22.2
-EXPECTED_NPM_VERSION=11.19.1
+EXPECTED_NPM_VERSION=12.2.3
 
 verify_frontend_runtime() {
   if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
