@@ -80,7 +80,7 @@ export class EditSession extends Component<
   };
 
   render() {
-    if (this.props.profile === undefined && this.props.rating === undefined) {
+    if (this.props.profile === undefined || this.props.rating === undefined) {
       return <LoadingScreen />;
     }
 

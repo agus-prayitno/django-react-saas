@@ -136,6 +136,8 @@ export class MemoEditor extends React.Component<{
               placeholder={window.gettext("MEMO.PLACEHOLDER")}
               value={this.editorText}
               onChange={this.onChange}
+              onFocus={this.onFocus}
+              onBlur={this.onBlur}
             />
           </div>
 
