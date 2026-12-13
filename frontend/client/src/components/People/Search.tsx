@@ -110,23 +110,25 @@ export class Search extends Component<SearchProperty, any> {
         });
     }
 
-    if (page > 1) {
-      this.searchResult = {
-        departments: this.searchResult!.departments,
-        result_count: this.searchResult!.result_count,
-        results: this.searchResult!.results.concat(response.results),
-      };
-    } else {
-      this.perPage =
-        response.result_count >= response.results.length
-          ? response.results.length
-          : response.result_count;
-      runInAction(() => {
+    // Everything after the await runs outside the action, so wrap it.
+    runInAction(() => {
+      if (page > 1) {
+        this.searchResult = {
+          departments: this.searchResult!.departments,
+          result_count: this.searchResult!.result_count,
+          results: this.searchResult!.results.concat(response.results),
+        };
+      } else {
+        this.perPage =
+          response.result_count >= response.results.length
+            ? response.results.length
+            : response.result_count;
         this.searchResult = response;
-      });
-    }
+      }
+    });
   }
 
+  @action
   fetchMore = () => {
     this.currentPage += 1;
     this.searchWithText(this.searchText, this.currentPage);
@@ -157,6 +159,7 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Resets the search and search results
    */
+  @action
   onClearSearch = () => {
     this.searchText = "";
     this.searchResult = null;
@@ -165,6 +168,7 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Updates the filtering settings
    */
+  @action
   onChangeFilter = (e) => {
     e.preventDefault();
 
@@ -177,6 +181,7 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Closes the filter dialog
    */
+  @action
   onCloseFilter = () => {
     this.showFilter = false;
   };
@@ -194,18 +199,22 @@ export class Search extends Component<SearchProperty, any> {
     this.inviteId = profileId;
   };
 
+  @action
   onCloseConfirmation = () => {
     this.inviteId = null;
   };
 
+  @action
   onConfirmCancel = (profileId: number, event) => {
     this.cancelId = profileId;
   };
 
+  @action
   onCloseCancelConfirmation = () => {
     this.cancelId = null;
   };
 
+  @action
   onCancelInvite = () => {
     if (this.searchResult !== null && this.searchResult.results !== undefined) {
       const p = this.searchResult.results.find(
@@ -246,13 +255,17 @@ export class Search extends Component<SearchProperty, any> {
 
     await this.props.userStore!.sendInvite(data);
 
-    this.inviteId = null;
+    runInAction(() => {
+      this.inviteId = null;
+    });
   };
 
+  @action
   onProfileClick = (profile: UserProfile) => {
     this.userProfile = profile;
   };
 
+  @action
   onCloseUserProfile = () => {
     this.userProfile = null;
   };
