@@ -47,7 +47,7 @@ from users.tasks import send_emails, send_contact_mail, send_relationship_approv
 
 from .models import Company,CompanyIpList
 from .permissions import CompanyPermission, HierarchyPermission, \
-    DashboardDefaultPermission, StatisticsDataPermission, CompanyUsersPermission, UserCreatePermission, \
+    DashboardDefaultPermission, StatisticsDataPermission, CompanyUsersPermission, UserCreatePermission, UserBulkActionPermission, \
     UserDetailPermission, CompanyDetailPermission, SessionPermissionDetail, SessionPermissionList, \
     RelationshipPermission, SessionMemoPermission, CsvCreatePermission, CompanyIpListPermission,IpCreatePermission
 from .serializers import LoginSerializer, CompanySerializer, PasswordResetSerializer, \
@@ -942,7 +942,13 @@ class UploadCsv(generics.CreateAPIView):
 class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
     queryset = AuthUser.objects.all()
     serializer_class = UserActivationSerializer
-    permission_classes = (IsAuthenticated, UserCreatePermission)
+    permission_classes = (IsAuthenticated, UserBulkActionPermission)
+
+    def get_queryset(self):
+        # an hr_user can only touch users of their own company
+        if self.request.user.groups.filter(name='demo_admin').exists():
+            return super().get_queryset()
+        return super().get_queryset().filter(company=self.request.user.company)
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
@@ -1021,8 +1027,14 @@ class CompanyBulkDestroyAPIView(BulkDestroyModelMixin):
 class ReactivateUsers(GenericAPIView):
     filter_backends = (DjangoFilterBackend,)
     filterset_class = UserIdFilter
-    permission_classes = (IsAuthenticated, UserCreatePermission)
+    permission_classes = (IsAuthenticated, UserBulkActionPermission)
     queryset = AuthUser.objects.all()
+
+    def allow_other_company_users(self, filtered):
+        # an hr_user may only reactivate users of their own company
+        if self.request.user.groups.filter(name='demo_admin').exists():
+            return True
+        return not filtered.exclude(company=self.request.user.company).exists()
 
     def allow_send_email(self, qs, filtered):
         return qs is not filtered
@@ -1033,6 +1045,8 @@ class ReactivateUsers(GenericAPIView):
     def get(self, request, *args, **kwargs):
         qs = self.get_queryset()
         filtered = self.filter_queryset(qs)
+        if not self.allow_other_company_users(filtered):
+            return Response(status=status.HTTP_403_FORBIDDEN)
         if not self.allow_send_email(qs, filtered):
             return Response(status=status.HTTP_400_BAD_REQUEST)
         if not self.allow_reactivate_current_user(filtered):

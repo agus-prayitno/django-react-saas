@@ -83,6 +83,26 @@ class CsvCreatePermission(permissions.BasePermission):
         return True
 
 
+class UserBulkActionPermission(permissions.BasePermission):
+    """Bulk activate (PATCH or PUT) and reactivate (GET) of users.
+
+    Only demo_admin and hr_user may use these. An hr_user is limited to their
+    own company: PATCH must name that company, and the views scope the users.
+    """
+
+    def has_permission(self, request, view):
+        if request.user.is_anonymous:
+            return False
+        user = request.user
+        if user.groups.filter(name='demo_admin').exists():
+            return True
+        if user.groups.filter(name='hr_user').exists():
+            if request._request.method in UPDATE_METHODS:
+                return bool(user.company) and request.data.get("company") == str(user.company.uuid)
+            return True
+        return False
+
+
 class UserCreatePermission(permissions.BasePermission):
     def has_user_create_permission(self, request, view):
         if request.user.is_anonymous:
