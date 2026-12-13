@@ -1,6 +1,5 @@
-import { act } from "react-test-renderer";
+import { act, fireEvent, render } from "@testing-library/react";
 import UserDetail from "../UserDetail";
-import * as TestRenderer from "react-test-renderer";
 import { User } from "_common/services/UserService";
 import {
   IUserFormService,
@@ -26,10 +25,9 @@ export let validationHandler: jest.SpyInstance;
 export let disablingHandler: jest.SpyInstance;
 export let errorHandler: jest.SpyInstance;
 interface TestWrapper {
-  root: TestRenderer.ReactTestInstance;
   find(selector: string): {
     length: number;
-    simulate(event: string, value?: any): void;
+    simulate(event: string, value?: any): Promise<void>;
   };
   unmount(): void;
 }
@@ -85,50 +83,46 @@ class MockUserServiceFactory implements IUserServiceFactory {
   }
 }
 
-beforeAll(() => {
-  let renderer: TestRenderer.ReactTestRenderer;
-  act(() => {
-    renderer = TestRenderer.create(
-      <UserDetail
-        user={new MockUserService()}
-        userServiceFactory={new MockUserServiceFactory()}
-        history={new History()}
-        match={{ params: { uuid: 0 } }}
-      />,
-    );
-  });
+beforeEach(() => {
+  let instance: any;
+  const view = render(
+    <UserDetail
+      // the injected, observed class still hands back the real instance
+      ref={(c: any) => {
+        if (c) instance = c;
+      }}
+      user={new MockUserService()}
+      userServiceFactory={new MockUserServiceFactory()}
+      history={new History()}
+      match={{ params: { uuid: 0 } }}
+    />,
+  );
   wrapper = {
-    root: renderer.root,
     find(selector: string) {
       const id = selector.match(/#([\w-]+)/)![1];
-      const matches = renderer.root.findAll((node) => node.props.id === id);
+      const matches = Array.from(
+        view.container.querySelectorAll(`[id="${id}"]`),
+      );
       return {
         length: matches.length,
         simulate(event: string, value?: any) {
-          const eventProp = event === "click" ? "onClick" : "onChange";
-          const handler = matches[0] && matches[0].props[eventProp];
-          if (handler) {
-            const simulatedEvent = {
-              preventDefault: jest.fn(),
-              stopPropagation: jest.fn(),
-              target: { value: "", ...(value && value.target) },
-              ...value,
-            };
-            // handlers may be async, so the act scope is async too; attaching
-            // a then marks it as awaited and keeps React from warning
-            act(() => handler(simulatedEvent)).then(() => undefined);
-          }
+          const element = matches[0];
+          if (!element) return Promise.resolve();
+          // handlers are async, so settle them inside an awaited act scope
+          return act(async () => {
+            if (event === "click") {
+              fireEvent.click(element);
+            } else {
+              fireEvent.change(element, {
+                target: { value: value?.target?.value ?? "" },
+              });
+            }
+          });
         },
       };
     },
-    unmount: () => renderer.unmount(),
+    unmount: () => view.unmount(),
   };
-  const component = renderer.root.findAll(
-    (node) =>
-      node.instance &&
-      typeof (node.instance as any).formValidationPasses === "function",
-  )[0];
-  const instance = component.instance as any;
   instance.form.current = {
     checkValidity: () =>
       Boolean(
