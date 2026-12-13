@@ -1,4 +1,4 @@
-import { autorun, reaction } from "mobx";
+import { autorun, reaction, runInAction } from "mobx";
 import { UserStore } from "../UserStore";
 
 // UserStore.profile had no initializer, so mobx never made it observable and
@@ -71,7 +71,9 @@ describe("UserStore reactivity", () => {
     });
     store.logout();
     expect(companies[companies.length - 1]).toBe("co9");
-    store.error = "boom";
+    runInAction(() => {
+      store.error = "boom";
+    });
     expect(errors[errors.length - 1]).toBe("boom");
     stop();
   });

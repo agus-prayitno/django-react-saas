@@ -1,6 +1,6 @@
 import { Component } from "react";
 import { observer } from "mobx-react";
-import { observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import Input from "./Input";
 import Image from "./Image";
 
@@ -22,6 +22,11 @@ export default class ImageUpload extends Component<
 
   allowableExtension: string[] = ["gif", "png", "jpg", "jpeg", "heic"];
 
+  constructor(props: ImageUploadProperty) {
+    super(props);
+    makeObservable(this);
+  }
+
   getFileExtension = (filename: string): string => {
     let fileExtension: string = "";
     if (filename.lastIndexOf(".") > 0) {
@@ -33,11 +38,13 @@ export default class ImageUpload extends Component<
     return fileExtension;
   };
 
+  @action
   removeImage = () => {
     this.image.set(undefined);
     this.props.onImageRemoved();
   };
 
+  @action
   onFileSelected = async (e) => {
     const filename: string = e.target.files[0].name;
     if (

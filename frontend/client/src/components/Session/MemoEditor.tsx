@@ -1,4 +1,10 @@
-import { makeObservable, observable, reaction } from "mobx";
+import {
+  makeObservable,
+  observable,
+  reaction,
+  action,
+  runInAction,
+} from "mobx";
 import { observer, inject } from "mobx-react";
 import React from "react";
 import { Modal, Button, Form } from "react-bootstrap";
@@ -28,6 +34,7 @@ export class MemoEditor extends React.Component<{
 
   memoReaction: any;
 
+  @action
   componentDidUpdate(event) {
     if (this.props.initialValue !== event.initialValue) {
       // Prevent accidentally saving new text when switching between sessions
@@ -39,6 +46,7 @@ export class MemoEditor extends React.Component<{
     }
   }
 
+  @action
   componentDidMount() {
     if (this.props.initialValue) {
       this.editorText = this.props.initialValue;
@@ -64,18 +72,22 @@ export class MemoEditor extends React.Component<{
     );
   };
 
+  @action
   onChange = (event) => {
     this.editorText = event.target.value;
   };
 
+  @action
   onFocus = () => {
     this.focus = true;
   };
 
+  @action
   onBlur = () => {
     this.focus = false;
   };
 
+  @action
   onSuggestionToggle = () => {
     this.didCopy = false;
     this.props.suggestionStore!.loadSuggestions(this.props.language);
@@ -88,13 +100,19 @@ export class MemoEditor extends React.Component<{
 
   onCopySuggestion = (s: Suggestion) => {
     return () => {
-      this.didCopy = true;
+      runInAction(() => {
+        this.didCopy = true;
+      });
       // this check is unreasonable so i disabled it
       // tslint:disable-next-line:prefer-conditional-expression
       if (this.editorText) {
-        this.editorText = this.editorText + "\n" + s.suggestion;
+        runInAction(() => {
+          this.editorText = this.editorText + "\n" + s.suggestion;
+        });
       } else {
-        this.editorText = this.editorText + s.suggestion;
+        runInAction(() => {
+          this.editorText = this.editorText + s.suggestion;
+        });
       }
     };
   };

@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import AuthService from "_common/services/AuthService";
@@ -25,6 +25,7 @@ export class ResetPasswordConfirm extends Component<any, any> {
     this.checkValidToken();
   }
 
+  @action
   checkValidToken = async () => {
     const postData = {
       token: this.token,
@@ -32,7 +33,9 @@ export class ResetPasswordConfirm extends Component<any, any> {
     };
     const json = await this.auth.validateDjangoToken(postData);
     if (json.is_valid) {
-      this.validToken = json.is_valid;
+      runInAction(() => {
+        this.validToken = json.is_valid as boolean;
+      });
     }
   };
 

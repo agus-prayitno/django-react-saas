@@ -2,7 +2,7 @@ import { Modal, Button } from "react-bootstrap";
 import React from "react";
 import { DatePicker } from "_common/components/DatePicker";
 import { UserProfile } from "_common/services/UserService";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import moment from "moment-timezone";
 import { observer } from "mobx-react";
 
@@ -36,22 +36,27 @@ export class ActivationDialog extends React.Component<ActivationProps> {
     return activationTime === this.activationTime;
   };
 
+  @action
   onImmediatelyClicked = () => {
     this.activationTime = Activation.IMMEDIATELY;
   };
 
+  @action
   onLaterClicked = () => {
     this.activationTime = Activation.LATER;
   };
 
+  @action
   updateActivationDay = (date) => {
     this.activationDay = date;
   };
 
+  @action
   updateActivationHour = (hour) => {
     this.activationHour = hour;
   };
 
+  @action
   updateActivationMinute = (minute) => {
     this.activationMinute = minute;
   };

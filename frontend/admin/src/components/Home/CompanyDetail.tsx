@@ -26,7 +26,13 @@ import {
   genderTranslated,
 } from "_common/services/UserService";
 import { observer, inject } from "mobx-react";
-import { makeObservable, observable, action, reaction } from "mobx";
+import {
+  makeObservable,
+  observable,
+  action,
+  reaction,
+  runInAction,
+} from "mobx";
 
 import companyDetailStyle from "./CompanyDetail.module.scss";
 
@@ -151,11 +157,14 @@ export default class CompanyDetail extends Component<
     );
     this.getCompany(this.props.match.params.uuid);
 
-    this.companyHistory = await this.props.company.getCompanyHistory(
+    const companyHistory = await this.props.company.getCompanyHistory(
       this.props.match.params.uuid,
     );
+    runInAction(() => {
+      this.companyHistory = companyHistory;
+    });
 
-    this.users = await this.props.company.getPaginatedUsersByCompany(
+    const users = await this.props.company.getPaginatedUsersByCompany(
       this.props.match.params.uuid,
       this.currentPage,
       {
@@ -163,7 +172,13 @@ export default class CompanyDetail extends Component<
         ordering: "email",
       },
     );
-    this.isHRUser = await this.props.user.isHRUser();
+    runInAction(() => {
+      this.users = users;
+    });
+    const isHRUser = await this.props.user.isHRUser();
+    runInAction(() => {
+      this.isHRUser = isHRUser;
+    });
   }
 
   /**
@@ -171,7 +186,7 @@ export default class CompanyDetail extends Component<
    */
   @action
   async search() {
-    this.users = await this.props.company.getPaginatedUsersByCompany(
+    const users = await this.props.company.getPaginatedUsersByCompany(
       this.props.match.params.uuid,
       this.currentPage,
       {
@@ -180,6 +195,9 @@ export default class CompanyDetail extends Component<
         search: this.searchText,
       },
     );
+    runInAction(() => {
+      this.users = users;
+    });
   }
 
   getOrdering = () => {
@@ -216,6 +234,7 @@ export default class CompanyDetail extends Component<
     }
   };
 
+  @action
   onSelectUser = (event, selectedUser) => {
     if (event.target.checked) {
       this.selectedUsers.push(selectedUser);
@@ -240,18 +259,22 @@ export default class CompanyDetail extends Component<
   /**
    * Event handler to show confirmation dialog before deleting
    */
+  @action
   onDeleteUser = () => {
     this.showDeleteDialog = true;
   };
 
+  @action
   onActivateUser = () => {
     this.showActivateDialog = true;
   };
 
+  @action
   onDeactivateUser = () => {
     this.showDeactivateDialog = true;
   };
 
+  @action
   onResendEmail = () => {
     this.showReactivationDialog = true;
   };
@@ -259,6 +282,7 @@ export default class CompanyDetail extends Component<
   /**
    * Event handler to delete the selected user
    */
+  @action
   handleDeleteClose = async () => {
     if (this.selectedUsers.length > 0) {
       try {
@@ -267,32 +291,36 @@ export default class CompanyDetail extends Component<
           this.props.match.params.uuid,
           this.selectedUsers,
         );
-        if (data) {
-          this.selectedUsers = this.selectedUsers.filter(
-            (v) => v.uuid !== data.uuid,
-          );
-          this.error = window.interpolate(
-            window.gettext(
-              "User %(first_name)s %(last_name)s could not be deleted",
-            ),
-            {
-              first_name: data.first_name,
-              last_name: data.last_name,
-            },
-            true,
-          );
-        }
+        runInAction(() => {
+          if (data) {
+            this.selectedUsers = this.selectedUsers.filter(
+              (v) => v.uuid !== data.uuid,
+            );
+            this.error = window.interpolate(
+              window.gettext(
+                "User %(first_name)s %(last_name)s could not be deleted",
+              ),
+              {
+                first_name: data.first_name,
+                last_name: data.last_name,
+              },
+              true,
+            );
+          }
 
-        this.users.results = this.users.results.filter(
-          (v) => !this.selectedUsers.includes(v),
-        );
-        this.deletedUsers = this.selectedUsers;
-        this.selectedUsers = [];
-        this.showDeleteDialog = false;
+          this.users.results = this.users.results.filter(
+            (v) => !this.selectedUsers.includes(v),
+          );
+          this.deletedUsers = this.selectedUsers;
+          this.selectedUsers = [];
+          this.showDeleteDialog = false;
+        });
         window.scrollTo(0, 0);
       } catch (e: any) {
-        this.error = e.message;
-        this.showDeleteDialog = false;
+        runInAction(() => {
+          this.error = e.message;
+          this.showDeleteDialog = false;
+        });
       }
     }
   };
@@ -325,25 +353,34 @@ export default class CompanyDetail extends Component<
         const json = await resp.json();
 
         if (resp.status === 400) {
-          this.error = json.details;
-        } else {
-          this.selectedUsers.forEach((user) => {
-            user.is_activated = "active";
+          runInAction(() => {
+            this.error = json.details;
           });
-          this.activatedUsers = this.selectedUsers;
-          this.selectedUsers = [];
+        } else {
+          runInAction(() => {
+            this.selectedUsers.forEach((user) => {
+              user.is_activated = "active";
+            });
+            this.activatedUsers = this.selectedUsers;
+            this.selectedUsers = [];
+          });
           this.getCompany(this.props.match.params.uuid);
         }
 
         window.scrollTo(0, 0);
-        this.showActivateDialog = false;
+        runInAction(() => {
+          this.showActivateDialog = false;
+        });
       } catch (e: any) {
-        this.error = e.message;
+        runInAction(() => {
+          this.error = e.message;
+        });
       }
     }
     return false;
   };
 
+  @action
   handleReactivationClose = () => {
     if (this.selectedUsers.length > 0) {
       try {
@@ -360,6 +397,7 @@ export default class CompanyDetail extends Component<
     }
   };
 
+  @action
   handleDeactivateClose = async () => {
     if (this.selectedUsers.length > 0) {
       try {
@@ -368,33 +406,36 @@ export default class CompanyDetail extends Component<
           this.props.match.params.uuid,
           this.selectedUsers,
         );
-        if (data) {
-          this.selectedUsers = this.selectedUsers.filter(
-            (v) => v.uuid !== data.uuid,
-          );
-          this.error = window.interpolate(
-            window.gettext(
-              "User %(first_name)s %(last_name)s could not be deactivated",
-            ),
-            {
-              first_name: data.first_name,
-              last_name: data.last_name,
-            },
-            true,
-          );
-        }
-        this.selectedUsers.forEach((user) => {
-          user.is_activated = "deactivated";
+        runInAction(() => {
+          if (data) {
+            this.selectedUsers = this.selectedUsers.filter(
+              (v) => v.uuid !== data.uuid,
+            );
+            this.error = window.interpolate(
+              window.gettext(
+                "User %(first_name)s %(last_name)s could not be deactivated",
+              ),
+              {
+                first_name: data.first_name,
+                last_name: data.last_name,
+              },
+              true,
+            );
+          }
+          this.selectedUsers.forEach((user) => {
+            user.is_activated = "deactivated";
+          });
+          this.deactivatedUsers = this.selectedUsers;
+          this.selectedUsers = [];
+          this.showDeactivateDialog = false;
         });
-
-        this.deactivatedUsers = this.selectedUsers;
-        this.selectedUsers = [];
-        this.showDeactivateDialog = false;
         this.getCompany(this.props.match.params.uuid);
         window.scrollTo(0, 0);
       } catch (e: any) {
-        this.error = e.message;
-        this.showDeactivateDialog = false;
+        runInAction(() => {
+          this.error = e.message;
+          this.showDeactivateDialog = false;
+        });
       }
     }
   };
@@ -417,6 +458,7 @@ export default class CompanyDetail extends Component<
     );
   };
 
+  @action
   onLicenceHistory = () => {
     this.showHistoryDialog = true;
   };
@@ -424,29 +466,39 @@ export default class CompanyDetail extends Component<
   /**
    * Retrieve a company
    */
+  @action
   async getCompany(uuid) {
     try {
       const company: Company = await this.props.company.get(uuid);
 
-      this.companyName.set(company.name);
-      this.userNumber.set(company.volume.toString());
-      this.usedLicences.set(company.used_licenses ? company.used_licenses : "");
-      this.fromDate.set(company.from_date);
-      this.toDate.set(company.to_date === null ? "" : company.to_date);
-      this.orderId.set(company.order_id ? company.order_id : "");
+      runInAction(() => {
+        this.companyName.set(company.name);
+        this.userNumber.set(company.volume.toString());
+        this.usedLicences.set(
+          company.used_licenses ? company.used_licenses : "",
+        );
+        this.fromDate.set(company.from_date);
+        this.toDate.set(company.to_date === null ? "" : company.to_date);
+        this.orderId.set(company.order_id ? company.order_id : "");
+      });
 
-      this.licenceClass =
-        this.usedLicences.get() > this.userNumber.get()
-          ? companyDetailStyle.warning
-          : "";
+      runInAction(() => {
+        this.licenceClass =
+          this.usedLicences.get() > this.userNumber.get()
+            ? companyDetailStyle.warning
+            : "";
+      });
     } catch (e: any) {
-      this.error = e.message;
+      runInAction(() => {
+        this.error = e.message;
+      });
     }
   }
 
   /**
    * Event handler for when text in the serach bar is updated
    */
+  @action
   onChangeText = (e) => {
     this.searchText = e.target.value;
     this.currentPage = 1;
@@ -455,6 +507,7 @@ export default class CompanyDetail extends Component<
   /**
    * Resets the search and search results
    */
+  @action
   onClearSearch = () => {
     this.searchText = "";
     this.currentPage = 1;
@@ -472,11 +525,13 @@ export default class CompanyDetail extends Component<
     );
   };
 
+  @action
   onSelectStatusFilter = (filterStatus) => {
     this.filterStatus = filterStatus;
     this.search();
   };
 
+  @action
   onSortColumnClick = (e, column) => {
     if (column !== this.sortColumn) {
       this.sortColumn = column;
@@ -497,6 +552,7 @@ export default class CompanyDetail extends Component<
     );
   };
 
+  @action
   onCsvDownloadClicked = async (e) => {
     await this.tokens.refreshToken();
     const http = new HttpFormDataService();
@@ -515,10 +571,13 @@ export default class CompanyDetail extends Component<
     if (text && response.status === 200) {
       download(text, "data.csv", "text/csv");
     } else {
-      this.error = response.statusText;
+      runInAction(() => {
+        this.error = response.statusText;
+      });
     }
   };
 
+  @action
   changePage = (page: number): void => {
     this.currentPage = page;
     this.search();
@@ -542,14 +601,17 @@ export default class CompanyDetail extends Component<
     return this.selectedUsers.length === this.users.results.length;
   }
 
+  @action
   selectAllUsers = (): void => {
     this.selectedUsers = [...this.users.results];
   };
 
+  @action
   clearSelectedUsers = (): void => {
     this.selectedUsers = [];
   };
 
+  @action
   onPageJump = (page: number) => {
     // Stay inside the pages that exist; anything that is not a number goes to page 1
     const lastPage = Math.max(this.users.pageCount, 1);
@@ -829,7 +891,9 @@ export default class CompanyDetail extends Component<
             count={this.users.pageCount}
             current={this.currentPage}
             onGotoPage={this.changePage}
-            showGotoPage={() => (this.showPageJumpDialog = true)}
+            showGotoPage={() =>
+              runInAction(() => (this.showPageJumpDialog = true))
+            }
           />
 
           <Table className={companyDetailStyle.userEditTable}>
@@ -947,45 +1011,51 @@ export default class CompanyDetail extends Component<
             count={this.users.pageCount}
             current={this.currentPage}
             onGotoPage={this.changePage}
-            showGotoPage={() => (this.showPageJumpDialog = true)}
+            showGotoPage={() =>
+              runInAction(() => (this.showPageJumpDialog = true))
+            }
           />
           <HistoryDialog
             show={this.showHistoryDialog}
             companyHistory={this.companyHistory}
-            onHide={() => (this.showHistoryDialog = false)}
+            onHide={() => runInAction(() => (this.showHistoryDialog = false))}
           />
 
           <DeleteDialog
             show={this.showDeleteDialog}
             selectedUsers={this.selectedUsers}
-            onHide={() => (this.showDeleteDialog = false)}
+            onHide={() => runInAction(() => (this.showDeleteDialog = false))}
             onDelete={this.handleDeleteClose}
           />
 
           <ActivationDialog
             show={this.showActivateDialog}
             selectedUsers={this.selectedUsers}
-            onHide={() => (this.showActivateDialog = false)}
+            onHide={() => runInAction(() => (this.showActivateDialog = false))}
             onActivate={this.handleActivateClose}
           />
 
           <ReactivationDialog
             show={this.showReactivationDialog}
             selectedUsers={this.selectedUsers}
-            onHide={() => (this.showReactivationDialog = false)}
+            onHide={() =>
+              runInAction(() => (this.showReactivationDialog = false))
+            }
             onReactivate={this.handleReactivationClose}
           />
 
           <DeactivateDialog
             show={this.showDeactivateDialog}
             selectedUsers={this.selectedUsers}
-            onHide={() => (this.showDeactivateDialog = false)}
+            onHide={() =>
+              runInAction(() => (this.showDeactivateDialog = false))
+            }
             onDeactivate={this.handleDeactivateClose}
           />
 
           <PageJumpDialog
             show={this.showPageJumpDialog}
-            onHide={() => (this.showPageJumpDialog = false)}
+            onHide={() => runInAction(() => (this.showPageJumpDialog = false))}
             onJump={this.onPageJump}
           />
         </Card.Body>

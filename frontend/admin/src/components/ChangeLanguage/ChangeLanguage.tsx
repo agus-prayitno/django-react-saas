@@ -1,7 +1,7 @@
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Container, Form } from "react-bootstrap";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import TranslationService from "_common/services/TranslationService";
 
 @inject("service")
@@ -21,10 +21,13 @@ export class ChangeLanguage extends Component<any, any> {
     this.getLanguageList();
   }
 
+  @action
   getLanguageList = async () => {
     const response = await this.languageService.getLanguages();
     const json = await response.json();
-    this.languageList = json;
+    runInAction(() => {
+      this.languageList = json;
+    });
   };
 
   getLanguageOptionList = () => {
@@ -49,6 +52,7 @@ export class ChangeLanguage extends Component<any, any> {
     this.languageService.changeLanguage(postData);
   };
 
+  @action
   onChangeLanguage = (e) => {
     this.language = e.target.value;
   };

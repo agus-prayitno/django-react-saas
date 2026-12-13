@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Form } from "react-bootstrap";
@@ -29,14 +29,17 @@ export class LoginForm extends Component<
     this.props.onLogin(this.email, this.password);
   };
 
+  @action
   onChangeEmployee = (e) => {
     this.employeeId = e.target.value;
   };
 
+  @action
   onChangeEmail = (e) => {
     this.email = e.target.value;
   };
 
+  @action
   onChangePassword = (e) => {
     this.password = e.target.value;
   };

@@ -1,4 +1,4 @@
-import { makeObservable, action, observable } from "mobx";
+import { makeObservable, action, observable, runInAction } from "mobx";
 import {
   ISuggestionService,
   Suggestion as SuggestionData,
@@ -15,6 +15,9 @@ export class SuggestionStore {
 
   @action
   async loadSuggestions(language: string) {
-    this.suggestions = await this.suggestionService.list(language);
+    const suggestions = await this.suggestionService.list(language);
+    runInAction(() => {
+      this.suggestions = suggestions;
+    });
   }
 }

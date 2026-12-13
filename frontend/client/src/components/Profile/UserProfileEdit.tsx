@@ -1,7 +1,13 @@
 import React, { Component } from "react";
 import { Alert, Button, Container, Figure, Form, Col } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { makeObservable, observable, IObservableValue } from "mobx";
+import {
+  makeObservable,
+  observable,
+  IObservableValue,
+  action,
+  runInAction,
+} from "mobx";
 import { inject, observer } from "mobx-react";
 import {
   IUserFormService,
@@ -128,6 +134,7 @@ export default class UserProfileEdit extends Component<
   /**
    * Initialize input form based on the existing data from backend API.
    */
+  @action
   initializeForm() {
     try {
       const profile: UserProfile = this.props.profile;
@@ -192,6 +199,7 @@ export default class UserProfileEdit extends Component<
    * @param property Observable property
    * @param eventOrValue Event
    */
+  @action
   onUpdateProperty = (property: IObservableValue<string>, eventOrValue) => {
     const form = this.form.current as any;
     form.classList.remove("was-validated");
@@ -259,6 +267,7 @@ export default class UserProfileEdit extends Component<
   /**
    * Event handler for handling submit events
    */
+  @action
   onSubmit = async (event) => {
     event.preventDefault();
 
@@ -276,12 +285,16 @@ export default class UserProfileEdit extends Component<
       if (!uuid) return;
       await this.userService.updateWithForm(uuid, userFormData);
     } catch (error: any) {
-      this.error = error.message;
-      this.waitingForResponse = false;
+      runInAction(() => {
+        this.error = error.message;
+        this.waitingForResponse = false;
+      });
       return;
     }
 
-    this.waitingForResponse = false;
+    runInAction(() => {
+      this.waitingForResponse = false;
+    });
 
     this.props.onSubmitted();
   };

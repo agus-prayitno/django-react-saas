@@ -1,4 +1,10 @@
-import { makeObservable, action, observable, reaction } from "mobx";
+import {
+  makeObservable,
+  action,
+  observable,
+  reaction,
+  runInAction,
+} from "mobx";
 import { inject, observer } from "mobx-react";
 import React, { Component } from "react";
 import {
@@ -75,6 +81,7 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Execute the search and update results
    */
+  @action
   async searchWithText(text: string, page: number = 1) {
     // Reset search results if empty string
     if (text === "") {
@@ -114,7 +121,9 @@ export class Search extends Component<SearchProperty, any> {
         response.result_count >= response.results.length
           ? response.results.length
           : response.result_count;
-      this.searchResult = response;
+      runInAction(() => {
+        this.searchResult = response;
+      });
     }
   }
 
@@ -139,6 +148,7 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Event handler for when text in the serach bar is updated
    */
+  @action
   onChangeText = (e) => {
     this.searchText = e.target.value;
     this.currentDepartment = "";
@@ -174,10 +184,12 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Opens the filter dialog
    */
+  @action
   onOpenFilter = () => {
     this.showFilter = true;
   };
 
+  @action
   onConfirmInvite = (profileId: number, event) => {
     this.inviteId = profileId;
   };

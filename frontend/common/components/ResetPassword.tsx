@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Form } from "react-bootstrap";
@@ -33,6 +33,7 @@ export class ResetPassword extends Component<
     this.auth = props.service.auth;
   }
 
+  @action
   resetPassword = async (event) => {
     event.preventDefault();
     const postData = {
@@ -45,11 +46,17 @@ export class ResetPassword extends Component<
       if (json.detail) {
         this.props.history.push("/reset_instructions");
       } else if (json.email) {
-        this.message = json.email;
+        runInAction(() => {
+          this.message = json.email as string;
+        });
       } else if (json.ip_message) {
-        this.message = json.ip_message;
+        runInAction(() => {
+          this.message = json.ip_message as string;
+        });
       } else if (json.company_error) {
-        this.message = json.company_error;
+        runInAction(() => {
+          this.message = json.company_error as string;
+        });
       }
 
       // Redirect goes here.
@@ -58,6 +65,7 @@ export class ResetPassword extends Component<
     }
   };
 
+  @action
   onChangeEmail = (e) => {
     this.email = e.target.value;
   };

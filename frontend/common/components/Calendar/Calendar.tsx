@@ -1,7 +1,7 @@
 import { Component } from "react";
 import { Modal, Button } from "react-bootstrap";
 import { DayPicker } from "@daypicker/react";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react";
 import style from "./Calendar.module.scss";
 import { RangeSelector } from "./RangeSelector";
@@ -37,6 +37,7 @@ export class Calendar extends Component<CalendarProps, any> {
     makeObservable(this);
   }
 
+  @action
   componentDidMount() {
     if (this.props.selectedDate) {
       this.date = this.props.selectedDate;
@@ -44,6 +45,7 @@ export class Calendar extends Component<CalendarProps, any> {
     }
   }
 
+  @action
   componentDidUpdate(prevProps: CalendarProps) {
     if (
       prevProps.selectedDate !== this.props.selectedDate &&
@@ -62,6 +64,7 @@ export class Calendar extends Component<CalendarProps, any> {
     this.onUpdateDate();
   };
 
+  @action
   onClose = () => {
     this.props.onClose();
   };
@@ -70,14 +73,17 @@ export class Calendar extends Component<CalendarProps, any> {
     this.props.onSave(this.date);
   };
 
+  @action
   onToggleSelectYear = () => {
     this.showSelect = TimeSelect.YEAR;
   };
 
+  @action
   onToggleSelectTime = () => {
     this.showSelect = TimeSelect.TIME;
   };
 
+  @action
   onToggleSelectDay = () => {
     this.showSelect = TimeSelect.DAY;
   };
@@ -97,6 +103,7 @@ export class Calendar extends Component<CalendarProps, any> {
     this.onUpdateDate();
   };
 
+  @action
   onUpdateDate = () => {
     this.date = new Date(this.date.getTime());
     this.displayedMonth = this.date;
@@ -153,7 +160,7 @@ export class Calendar extends Component<CalendarProps, any> {
             selected={this.date}
             onSelect={this.onChangeDate}
             month={this.displayedMonth}
-            onMonthChange={(month) => (this.displayedMonth = month)}
+            onMonthChange={action((month) => (this.displayedMonth = month))}
             classNames={{
               root: style.container,
               months: style.months,

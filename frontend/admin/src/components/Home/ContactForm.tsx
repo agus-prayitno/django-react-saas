@@ -1,6 +1,6 @@
 import { Component } from "react";
 import { inject, observer } from "mobx-react";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import ContactFormTemplate from "./contact-form/ContactFormTemplate";
 import ContactFormSuccess from "./contact-form/ContactFormSuccess";
 import { ROUTES } from "_common/Routes";
@@ -33,10 +33,12 @@ export default class ContactForm extends Component<
     this.userStatusLoaded = true;
   }
 
+  @action
   setContactContent = (e) => {
     this.contactContent = e.currentTarget.value;
   };
 
+  @action
   onSubmit = async (event) => {
     event.preventDefault();
     this.isWaitingForResponse = true;
@@ -48,10 +50,14 @@ export default class ContactForm extends Component<
       const response = await this.props.session.post(ROUTES.SEND_CONTACT, data);
       const json = await response.json();
       this.responseMessage = json.detail;
-      this.isWaitingForResponse = false;
-      this.inquirySent = true;
+      runInAction(() => {
+        this.isWaitingForResponse = false;
+        this.inquirySent = true;
+      });
     } catch (error: any) {
-      this.isWaitingForResponse = false;
+      runInAction(() => {
+        this.isWaitingForResponse = false;
+      });
     }
   };
 

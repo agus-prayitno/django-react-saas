@@ -9,7 +9,7 @@ import {
   FormCheck,
 } from "react-bootstrap";
 import { observer, inject } from "mobx-react";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { ICompanyService, Company } from "_common/services/CompanyService";
 import { DateInputGroup } from "_common/components/Form/DateInputGroup";
 import { IUserService } from "_common/services/UserService";
@@ -65,30 +65,39 @@ export default class CompanyEdit extends Component<any, any> {
     await this.getCurrentLanguage();
   }
 
+  @action
   async getCurrentLanguage() {
     const profile = await this.userService.getProfile();
     if (!profile) return;
-    this.activeLanguage = profile.profile.active_language;
+    runInAction(() => {
+      this.activeLanguage = profile.profile.active_language;
+    });
   }
 
   /**
    * Retreive a company
    */
+  @action
   async getCompany(uuid) {
     try {
       const company: Company = await this.companyService.get(uuid);
 
-      this.companyName.set(company.name);
-      this.users.set(company.volume.toString());
-      this.fromDate.set(company.from_date);
-      this.toDate.set(company.to_date === null ? "" : company.to_date);
-      this.orderId.set(company.order_id ? company.order_id : "");
-      this.skipUpdateMail.set(company.skip_update_mail);
+      runInAction(() => {
+        this.companyName.set(company.name);
+        this.users.set(company.volume.toString());
+        this.fromDate.set(company.from_date);
+        this.toDate.set(company.to_date === null ? "" : company.to_date);
+        this.orderId.set(company.order_id ? company.order_id : "");
+        this.skipUpdateMail.set(company.skip_update_mail);
+      });
     } catch (e: any) {
-      this.error = e.message;
+      runInAction(() => {
+        this.error = e.message;
+      });
     }
   }
 
+  @action
   onClear = async (e) => {
     if (this.editMode) {
       await this.getCompany(this.props.match.params.uuid);
@@ -101,7 +110,9 @@ export default class CompanyEdit extends Component<any, any> {
       this.skipUpdateMail.set(false);
     }
 
-    this.isValidForm = false;
+    runInAction(() => {
+      this.isValidForm = false;
+    });
   };
 
   onClearToDate = async (e) => {
@@ -111,6 +122,7 @@ export default class CompanyEdit extends Component<any, any> {
   /**
    * Event handler for creating a company
    */
+  @action
   onCreateCompany = async (event) => {
     event.preventDefault();
 
@@ -128,14 +140,17 @@ export default class CompanyEdit extends Component<any, any> {
 
       this.props.history.goBack();
     } catch (e: any) {
-      this.isWaitingForResponse = false;
-      this.error = e.message;
+      runInAction(() => {
+        this.isWaitingForResponse = false;
+        this.error = e.message;
+      });
     }
   };
 
   /**
    * Event handler for editing a company
    */
+  @action
   onEditCompany = async (event) => {
     event.preventDefault();
 
@@ -153,8 +168,10 @@ export default class CompanyEdit extends Component<any, any> {
 
       this.props.history.goBack();
     } catch (e: any) {
-      this.isWaitingForResponse = false;
-      this.error = e.message;
+      runInAction(() => {
+        this.isWaitingForResponse = false;
+        this.error = e.message;
+      });
     }
   };
 
@@ -163,6 +180,7 @@ export default class CompanyEdit extends Component<any, any> {
    * @param property Observable property
    * @param eventOrValue Event
    */
+  @action
   onUpdateProperty = (property, eventOrValue) => {
     if (eventOrValue.target !== undefined) {
       property.set(eventOrValue.target.value);
@@ -189,6 +207,7 @@ export default class CompanyEdit extends Component<any, any> {
     }
   };
 
+  @action
   toggleCheckbox = (event) => {
     const currentValue: boolean = this.skipUpdateMail.get();
     this.skipUpdateMail.set(!currentValue);

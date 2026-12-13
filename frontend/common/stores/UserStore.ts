@@ -1,4 +1,11 @@
-import { makeObservable, action, computed, observable, flow } from "mobx";
+import {
+  makeObservable,
+  action,
+  computed,
+  observable,
+  flow,
+  runInAction,
+} from "mobx";
 import {
   IUserService,
   RelationshipData,
@@ -155,7 +162,10 @@ export class UserStore {
   }
 
   @action loadProfile = async () => {
-    this.profile = (await this.userService.getProfile()) || undefined;
+    const profile = await this.userService.getProfile();
+    runInAction(() => {
+      this.profile = profile || undefined;
+    });
   };
 
   /**

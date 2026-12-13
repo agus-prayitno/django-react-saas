@@ -1,7 +1,7 @@
 import { Component } from "react";
 import { Row, Col, Card, Button, Alert } from "react-bootstrap";
 import { observer, inject } from "mobx-react";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { ICompanyService } from "_common/services/CompanyService";
 import { ROUTES } from "_common/Routes";
 import { HttpFormDataService } from "_common/services/HttpService";
@@ -88,17 +88,22 @@ export default class CSVUpload extends Component<any, any> {
     ev.preventDefault();
   }
 
+  @action
   onSubmit = async (event) => {
     await this.tokens.refreshToken();
 
-    this.error = "";
+    runInAction(() => {
+      this.error = "";
+    });
 
     const url = ROUTES.CSV_UPLOAD + this.props.match.params.uuid + "/";
     const file = this.uploadInput.files[0];
     const data = new FormData();
     data.append("file", file);
 
-    this.waitingForResponse = true;
+    runInAction(() => {
+      this.waitingForResponse = true;
+    });
 
     const http = new HttpFormDataService();
     const headers = new FormHeaders().createHeaders(true, this.tokens.token);
@@ -106,17 +111,19 @@ export default class CSVUpload extends Component<any, any> {
     const response = await http.post(url, data, headers);
     const json = await response.json();
 
-    this.userIds.replace([]);
+    runInAction(() => {
+      this.userIds.replace([]);
 
-    if (json.detail) {
-      this.error = json.detail;
-    } else if (json.file) {
-      this.error = json.file;
-    } else {
-      this.userIds.replace(json.user_ids);
-    }
+      if (json.detail) {
+        this.error = json.detail;
+      } else if (json.file) {
+        this.error = json.file;
+      } else {
+        this.userIds.replace(json.user_ids);
+      }
 
-    this.waitingForResponse = false;
+      this.waitingForResponse = false;
+    });
   };
 
   updateActivationDay = (date) => {
@@ -139,6 +146,7 @@ export default class CSVUpload extends Component<any, any> {
     this.activationTime = activationTime;
   };
 
+  @action
   async handleActivation(e) {
     if (this.userIds.length > 0) {
       const users: any[] = [];
@@ -169,13 +177,19 @@ export default class CSVUpload extends Component<any, any> {
         const json = await resp.json();
 
         if (resp.status === 400) {
-          this.error = json.details;
+          runInAction(() => {
+            this.error = json.details;
+          });
         } else {
-          this.activationDone = true;
-          this.userIds.replace([]);
+          runInAction(() => {
+            this.activationDone = true;
+            this.userIds.replace([]);
+          });
         }
       } catch (e: any) {
-        this.error = window.gettext("Error: you don't have enough licenses.");
+        runInAction(() => {
+          this.error = window.gettext("Error: you don't have enough licenses.");
+        });
       }
     }
     return false;

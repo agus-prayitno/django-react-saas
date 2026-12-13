@@ -3,7 +3,7 @@ import { Button, Col, Row, Card } from "react-bootstrap";
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 import { ICompanyService, Company } from "_common/services/CompanyService";
 import { inject, observer } from "mobx-react";
-import { makeObservable, observable, action } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { Link } from "react-router-dom";
 /* tslint:disable:jsx-no-lambda */
 @inject("service")
@@ -28,7 +28,10 @@ export default class CompanyList extends Component<any, any> {
 
   @action
   async componentDidMount() {
-    this.companies = await this.companyService.getCompanies();
+    const companies = await this.companyService.getCompanies();
+    runInAction(() => {
+      this.companies = companies;
+    });
   }
 
   render() {

@@ -1,7 +1,7 @@
 import style from "../AuthPage.module.scss";
 import { Component } from "react";
 import { Button, Form } from "react-bootstrap";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { inject, observer } from "mobx-react";
 import AuthService from "_common/services/AuthService";
 import { ITokenService } from "_common/services/TokenService";
@@ -33,14 +33,17 @@ export class ResetPasswordValid extends Component<any, any> {
     }
   }
 
+  @action
   onChangePassword = (e) => {
     this.password = e.target.value;
   };
 
+  @action
   onChangeConfirmPassword = (e) => {
     this.passwordConfirm = e.target.value;
   };
 
+  @action
   resetPassword = async (event) => {
     event.preventDefault();
     const postData = {
@@ -63,15 +66,25 @@ export class ResetPasswordValid extends Component<any, any> {
         this.props.history.push("/");
       }
     } else if (json.password) {
-      this.message = json.password;
+      runInAction(() => {
+        this.message = json.password as string;
+      });
     } else if (json.userid) {
-      this.message = json.userid;
+      runInAction(() => {
+        this.message = json.userid as string;
+      });
     } else if (json.password_confirm) {
-      this.message = json.password_confirm;
+      runInAction(() => {
+        this.message = json.password_confirm as string;
+      });
     } else if (json.token) {
-      this.message = json.token;
+      runInAction(() => {
+        this.message = json.token as string;
+      });
     } else if (json.non_field_errors) {
-      this.message = json.non_field_errors;
+      runInAction(() => {
+        this.message = json.non_field_errors as string;
+      });
     }
   };
 

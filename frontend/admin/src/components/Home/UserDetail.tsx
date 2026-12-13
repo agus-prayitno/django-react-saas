@@ -2,7 +2,13 @@ import React, { Component } from "react";
 import { Row, Form, Col, Button, Alert, Dropdown, Card } from "react-bootstrap";
 import SafeAnchor from "react-bootstrap/SafeAnchor";
 import { observer, inject } from "mobx-react";
-import { makeObservable, observable, action, IObservableValue } from "mobx";
+import {
+  makeObservable,
+  observable,
+  action,
+  IObservableValue,
+  runInAction,
+} from "mobx";
 import { UserProfile, createUserFormData } from "_common/services/UserService";
 import ImageUpload from "./image-upload/ImageUpload";
 import { HttpFormDataService } from "_common/services/HttpService";
@@ -190,21 +196,27 @@ export default class UserDetail extends Component<
         this.props.match.params.uuid,
       )) as UserProfile;
 
-      this.employeeNumber.set(user.employee_id ? user.employee_id : "");
-      this.firstName.set(user.first_name ? user.first_name : "");
-      this.lastName.set(user.last_name ? user.last_name : "");
-      this.hiraganaFirst.set(user.first_name_kana ? user.first_name_kana : "");
-      this.hiraganaLast.set(user.last_name_kana ? user.last_name_kana : "");
-      this.gender.set(user.gender ? user.gender : "");
-      this.email.set(user.email ? user.email : "");
-      this.birthday.set(user.birth_date ? user.birth_date : "");
-      this.position.set(user.job_title ? user.job_title : "");
-      this.department.set(user.department ? user.department : "");
-      this.hireDate.set(user.hiring_date ? user.hiring_date : "");
-      this.memo.set(user.memo ? user.memo : "");
-      this.language.set(user.language ? user.language : "");
-      this.hrUser.set(user.hr_user ? user.hr_user : false);
-      this.dashboardUser.set(user.dashboard_user ? user.dashboard_user : false);
+      runInAction(() => {
+        this.employeeNumber.set(user.employee_id ? user.employee_id : "");
+        this.firstName.set(user.first_name ? user.first_name : "");
+        this.lastName.set(user.last_name ? user.last_name : "");
+        this.hiraganaFirst.set(
+          user.first_name_kana ? user.first_name_kana : "",
+        );
+        this.hiraganaLast.set(user.last_name_kana ? user.last_name_kana : "");
+        this.gender.set(user.gender ? user.gender : "");
+        this.email.set(user.email ? user.email : "");
+        this.birthday.set(user.birth_date ? user.birth_date : "");
+        this.position.set(user.job_title ? user.job_title : "");
+        this.department.set(user.department ? user.department : "");
+        this.hireDate.set(user.hiring_date ? user.hiring_date : "");
+        this.memo.set(user.memo ? user.memo : "");
+        this.language.set(user.language ? user.language : "");
+        this.hrUser.set(user.hr_user ? user.hr_user : false);
+        this.dashboardUser.set(
+          user.dashboard_user ? user.dashboard_user : false,
+        );
+      });
       this.uuid = user.uuid;
     }
     if (this.props.match.params.companyId) {
@@ -218,10 +230,13 @@ export default class UserDetail extends Component<
     await this.getCurrentLanguage();
   }
 
+  @action
   async getCurrentLanguage() {
     const profile = await this.userService.getProfile();
     if (!profile) return;
-    this.activeLanguage = profile.profile.active_language;
+    runInAction(() => {
+      this.activeLanguage = profile.profile.active_language;
+    });
   }
 
   /**
@@ -229,6 +244,7 @@ export default class UserDetail extends Component<
    * @param eventKey The eventKey of the <DropDown> react-bootstrap component
    * @param event The onSelect event object
    */
+  @action
   onSelectLanguage = async (eventKey, event) => {
     event.preventDefault();
     this.language.set(eventKey);
@@ -239,6 +255,7 @@ export default class UserDetail extends Component<
    * @param eventKey The eventKey of the <DropDown> react-bootstrap component
    * @param event The onSelect event object
    */
+  @action
   onSelectGender = async (eventKey, event) => {
     event.preventDefault();
     this.gender.set(eventKey);
@@ -249,6 +266,7 @@ export default class UserDetail extends Component<
    * @param property Observable property
    * @param event Event
    */
+  @action
   onUpdateProperty = (property, eventOrValue) => {
     if (eventOrValue.target !== undefined) {
       property.set(eventOrValue.target.value);
@@ -302,6 +320,7 @@ export default class UserDetail extends Component<
   /**
    * Event handler for handling submit events
    */
+  @action
   onSubmit = async (event) => {
     if (!this.formValidationPasses(event)) {
       return;
@@ -345,16 +364,21 @@ export default class UserDetail extends Component<
       }
       await this.props.history.goBack();
     } catch (e: any) {
-      this.error = e.message;
+      runInAction(() => {
+        this.error = e.message;
+      });
     }
 
-    this.waitingForResponse = false;
+    runInAction(() => {
+      this.waitingForResponse = false;
+    });
   };
 
   /**
    * Event handler to set if user is HR user
    */
 
+  @action
   onHRUserSelected = async (event) => {
     this.hrUser.set(event.target.checked);
   };
@@ -363,6 +387,7 @@ export default class UserDetail extends Component<
    * Event handler to set if user has access to dashboard
    */
 
+  @action
   onDashboardUserSelected = async (event) => {
     this.dashboardUser.set(event.target.checked);
   };

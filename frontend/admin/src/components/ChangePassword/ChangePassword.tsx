@@ -1,7 +1,7 @@
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Container, Form } from "react-bootstrap";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import AuthService from "_common/services/AuthService";
 
 @inject("service")
@@ -22,6 +22,7 @@ export class ChangePassword extends Component<any, any> {
     this.auth = props.service.auth;
   }
 
+  @action
   changePassword = async (event) => {
     event.preventDefault();
     const postData = {
@@ -33,20 +34,25 @@ export class ChangePassword extends Component<any, any> {
     try {
       const response = await this.auth.changePassword(postData);
       const json = await response.json();
-      this.message = json.detail;
+      runInAction(() => {
+        this.message = json.detail;
+      });
     } catch (error: any) {
       // Not Implemented
     }
   };
 
+  @action
   onChangeOldPassword = (e) => {
     this.oldPassword = e.target.value;
   };
 
+  @action
   onChangePassword = (e) => {
     this.password = e.target.value;
   };
 
+  @action
   onChangeConfirmPassword = (e) => {
     this.passwordConfirm = e.target.value;
   };

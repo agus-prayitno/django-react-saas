@@ -11,7 +11,7 @@ import {
 } from "_common/services/UserService";
 import style from "./ProfileSidebar.module.scss";
 import { Titles } from "./Titles";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { LoadingScreen } from "_common/components/LoadingScreen";
 import { Photo } from "./Photo";
 
@@ -49,13 +49,17 @@ export class ProfileSidebar extends Component<
     }
   }
 
+  @action
   updateProfile = async () => {
     this.isLoading = true;
     this.isSelf = typeof this.props.profile !== "string";
-    this.profile = this.isSelf
+    const profile = this.isSelf
       ? (this.props.profile as UserProfile)
       : await this.userService.get(this.props.profile as string);
-    this.isLoading = false;
+    runInAction(() => {
+      this.profile = profile;
+      this.isLoading = false;
+    });
   };
 
   render() {

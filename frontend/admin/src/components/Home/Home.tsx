@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Link, Route, Switch } from "react-router-dom";
@@ -43,9 +43,12 @@ export class Home extends Component<
     this.tokens = props.service.tokens;
   }
 
+  @action
   async componentDidMount() {
     this.profile = await this.props.user.getProfile();
-    this.userStatusLoaded = true;
+    runInAction(() => {
+      this.userStatusLoaded = true;
+    });
     if (!(this.profile.profile.hr_user || this.profile.profile.demo_admin)) {
       this.props.userStore.logout();
       this.props.history.push("/");

@@ -2,7 +2,7 @@ import { Component } from "react";
 import style from "../AuthPage.module.scss";
 import { Form, Button } from "react-bootstrap";
 import { inject, observer } from "mobx-react";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import AuthService from "_common/services/AuthService";
 
 @inject("service")
@@ -20,6 +20,7 @@ export class ResetPasswordInvalid extends Component<any, any> {
     this.auth = props.service.auth;
   }
 
+  @action
   resendPassword = async (event) => {
     event.preventDefault();
     const postData = {
@@ -31,7 +32,9 @@ export class ResetPasswordInvalid extends Component<any, any> {
     if (json.detail) {
       this.props.history.push("/reset_instructions");
     } else if (json.email) {
-      this.message = json.email;
+      runInAction(() => {
+        this.message = json.email as string;
+      });
     }
   };
 

@@ -1,7 +1,7 @@
 import { Component } from "react";
 import { Image as BootstrapImage } from "react-bootstrap";
 import { observer } from "mobx-react";
-import { observable } from "mobx";
+import { observable, runInAction } from "mobx";
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 
 @observer
@@ -16,7 +16,9 @@ export default class Image extends Component<
     const reader = new FileReader();
 
     reader.onload = (event: ProgressEvent) => {
-      this.imageURI.set(event.target ? (event.target as any).result : "");
+      runInAction(() => {
+        this.imageURI.set(event.target ? (event.target as any).result : "");
+      });
     };
 
     reader.readAsDataURL(this.props.image);

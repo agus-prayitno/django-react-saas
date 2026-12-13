@@ -1,7 +1,7 @@
 import { observer } from "mobx-react";
 import React, { Component } from "react";
 import { IInputGroupShellPropsType, InputGroupShell } from "./InputGroupShell";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import {
   createLocalDateFromString,
   formatDateToString,
@@ -33,6 +33,7 @@ export class DateInputGroup extends Component<IDateInputGroupPropsType, any> {
   // tslint:disable-next-line: no-empty
   onChange = () => {};
 
+  @action
   onToggleCalendar = () => {
     this.showCalendar = !this.showCalendar;
   };

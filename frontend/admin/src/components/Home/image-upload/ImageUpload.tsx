@@ -1,6 +1,6 @@
 import { Component } from "react";
 import { observer } from "mobx-react";
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action, runInAction } from "mobx";
 import Input from "./Input";
 import Image from "./Image";
 import { rotate90, rotate180, rotate270 } from "./ImageUpload.module.scss";
@@ -33,10 +33,12 @@ export default class ImageUpload extends Component<
   @observable image = observable.box<File | any>(undefined);
   @observable rotation = "";
 
+  @action
   removeImage = () => {
     this.image.set(undefined);
   };
 
+  @action
   onFileSelected = async (e) => {
     this.image.set(Array.from(e.target.files)[0] as File);
 
@@ -53,19 +55,27 @@ export default class ImageUpload extends Component<
     this.getOrientation(file, (orientation) => {
       switch (orientation) {
         case DEGREE_270: {
-          this.rotation = rotate270;
+          runInAction(() => {
+            this.rotation = rotate270;
+          });
           break;
         }
         case DEGREE_180: {
-          this.rotation = rotate180;
+          runInAction(() => {
+            this.rotation = rotate180;
+          });
           break;
         }
         case DEGREE_090: {
-          this.rotation = rotate90;
+          runInAction(() => {
+            this.rotation = rotate90;
+          });
           break;
         }
         default: {
-          this.rotation = "";
+          runInAction(() => {
+            this.rotation = "";
+          });
           break;
         }
       }

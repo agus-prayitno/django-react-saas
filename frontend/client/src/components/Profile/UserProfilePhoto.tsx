@@ -8,7 +8,13 @@ import {
   Form,
   Row,
 } from "react-bootstrap";
-import { makeObservable, observable, IObservableValue } from "mobx";
+import {
+  makeObservable,
+  observable,
+  IObservableValue,
+  action,
+  runInAction,
+} from "mobx";
 import { inject, observer } from "mobx-react";
 import {
   IUserService,
@@ -88,26 +94,35 @@ export default class UserProfilePhoto extends Component<
   /**
    * Initialize input form based on the existing data from backend API.
    */
+  @action
   async initializeForm() {
     try {
       const response = await (this.userService as IUserService).getProfile();
       if (!response) return;
       const profile: UserProfile = response.profile;
       this.uuid.set(profile.uuid);
-      this.lastName.set(profile.last_name !== null ? profile.last_name : "");
-      this.firstName.set(profile.first_name !== null ? profile.first_name : "");
+      runInAction(() => {
+        this.lastName.set(profile.last_name !== null ? profile.last_name : "");
+        this.firstName.set(
+          profile.first_name !== null ? profile.first_name : "",
+        );
+      });
 
       // this is temporary measure until Profile API issue is solved
       const user: UserProfile = await (this.userService as IUserService).get(
         profile.uuid,
       );
-      this.photoThumbnail.set(
-        user.registration_photo_thumbnail2 !== null
-          ? user.registration_photo_thumbnail2
-          : "",
-      );
+      runInAction(() => {
+        this.photoThumbnail.set(
+          user.registration_photo_thumbnail2 !== null
+            ? user.registration_photo_thumbnail2
+            : "",
+        );
+      });
     } catch (error: any) {
-      this.errorString = error.message;
+      runInAction(() => {
+        this.errorString = error.message;
+      });
     }
   }
 
@@ -130,6 +145,7 @@ export default class UserProfilePhoto extends Component<
   /**
    * Event handler for handling submit events
    */
+  @action
   onSubmit = async (event) => {
     event.preventDefault();
     this.waitingForResponse = true;
@@ -139,10 +155,14 @@ export default class UserProfilePhoto extends Component<
       if (!uuid) return;
       await this.userService.updateWithForm(uuid, this.imageFormData.get());
     } catch (error: any) {
-      this.errorString = error.message;
+      runInAction(() => {
+        this.errorString = error.message;
+      });
       return;
     } finally {
-      this.waitingForResponse = false;
+      runInAction(() => {
+        this.waitingForResponse = false;
+      });
     }
 
     this.props.onSubmitted();
@@ -152,13 +172,16 @@ export default class UserProfilePhoto extends Component<
    * Event handler to listen to changes on image data
    */
   onImageSelected = (formData: FormData) => {
-    this.errorString = "";
-    this.imageFormData.set(formData);
+    runInAction(() => {
+      this.errorString = "";
+      this.imageFormData.set(formData);
+    });
   };
 
   /**
    * Event handler to listen to error on image data form
    */
+  @action
   onImageDataError = (error) => {
     this.errorString = error.message;
   };
@@ -173,8 +196,10 @@ export default class UserProfilePhoto extends Component<
         updatedFormData.append(key, value);
       }
     }
-    this.imageFormData.set(updatedFormData);
-    this.errorString = "";
+    runInAction(() => {
+      this.imageFormData.set(updatedFormData);
+      this.errorString = "";
+    });
   };
 
   renderPhoto(): JSX.Element {

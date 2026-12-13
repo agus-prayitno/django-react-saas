@@ -1,5 +1,12 @@
 import React from "react";
-import { makeObservable, reaction, IReactionDisposer, observable } from "mobx";
+import {
+  makeObservable,
+  reaction,
+  IReactionDisposer,
+  observable,
+  action,
+  runInAction,
+} from "mobx";
 import { inject, observer } from "mobx-react";
 
 import { IUserService, SearchResult } from "_common/services/UserService";
@@ -204,6 +211,7 @@ export class DashboardView extends React.Component<IPropsType> {
     );
   }
 
+  @action
   onChangeText = (event: React.FormEvent<HTMLInputElement>): void => {
     this.searchText = event.currentTarget.value;
     if (!this.searchText) {
@@ -211,11 +219,13 @@ export class DashboardView extends React.Component<IPropsType> {
     }
   };
 
+  @action
   onClearSearch = (event: React.MouseEvent<HTMLButtonElement>): void => {
     this.searchText = "";
     this.searchResult = null;
   };
 
+  @action
   searchWithText = async (text: string, page: number = 1): Promise<void> => {
     if (!text) {
       return;
@@ -224,44 +234,52 @@ export class DashboardView extends React.Component<IPropsType> {
     const userService = this.props.user!;
     const department = this.currentFilter ? this.currentFilter : undefined;
     const rv = await userService.search(text, department, page);
-    if (page > 1) {
-      this.searchResult = {
-        departments: this.searchResult!.departments,
-        result_count: this.searchResult!.result_count,
-        results: this.searchResult!.results.concat(rv.results),
-      };
-    } else {
-      this.perPage =
-        rv.result_count >= rv.results.length
-          ? rv.results.length
-          : rv.result_count;
-      this.searchResult = rv;
-    }
+    runInAction(() => {
+      if (page > 1) {
+        this.searchResult = {
+          departments: this.searchResult!.departments,
+          result_count: this.searchResult!.result_count,
+          results: this.searchResult!.results.concat(rv.results),
+        };
+      } else {
+        this.perPage =
+          rv.result_count >= rv.results.length
+            ? rv.results.length
+            : rv.result_count;
+        this.searchResult = rv;
+      }
+    });
   };
 
+  @action
   fetchMore = () => {
     this.currentPage += 1;
     this.searchWithText(this.searchText, this.currentPage);
   };
 
+  @action
   openProfile = (userId: string): void => {
     this.currentUserId = userId;
     this.showUser = true;
   };
 
+  @action
   closeProfile = (): void => {
     this.currentUserId = "";
     this.showUser = false;
   };
 
+  @action
   onOpenFilter = (event: React.MouseEvent<HTMLButtonElement>): void => {
     this.showFilter = true;
   };
 
+  @action
   onCloseFilter = (): void => {
     this.showFilter = false;
   };
 
+  @action
   onFilterChange = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
 

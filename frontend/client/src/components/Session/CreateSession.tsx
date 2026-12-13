@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Modal } from "react-bootstrap";
@@ -44,6 +44,7 @@ export class CreateSession extends Component<
     };
   }
 
+  @action
   onCloseShowRated = () => {
     this.showRatedSuccessfully = false;
 
@@ -55,19 +56,23 @@ export class CreateSession extends Component<
     this.props.onRated();
   };
 
+  @action
   onRate = () => {
     this.props.onRate(this.rating);
     this.showRatedSuccessfully = true;
   };
 
+  @action
   onConfirmRemoveRating = () => {
     this.showConfirmRemove = true;
   };
 
+  @action
   onCloseConfirmRemove = () => {
     this.showConfirmRemove = false;
   };
 
+  @action
   onRemoveRating = async () => {
     this.showConfirmRemove = false;
 

@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react";
 import React, { Component } from "react";
 import style from "./Duration.module.scss";
@@ -44,6 +44,7 @@ export class RangeSelector extends Component<
     }
   };
 
+  @action
   onChangeValue = (value: any, e) => {
     this.selected = value;
     this.props.onChange(this.selected);

@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react";
 import { Component } from "react";
 import { Button, Modal } from "react-bootstrap";
@@ -28,6 +28,7 @@ export class Duration extends Component<
     this.duration = duration;
   };
 
+  @action
   onClose = () => {
     this.props.onClose();
   };

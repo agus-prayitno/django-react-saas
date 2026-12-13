@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, action } from "mobx";
 import { observer } from "mobx-react";
 import React from "react";
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
@@ -14,7 +14,9 @@ export class DurationField extends React.Component<{
 }> {
   @observable showDuration = false;
 
+  @action
   onShowDuration = () => (this.showDuration = true);
+  @action
   onCloseDuration = () => (this.showDuration = false);
 
   onSaveDuration = (length: number) => {
