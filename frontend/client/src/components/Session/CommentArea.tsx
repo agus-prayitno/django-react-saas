@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { action, makeObservable, observable } from "mobx";
 import { observer, inject } from "mobx-react";
 import React, { Component } from "react";
 import { Editor, EditorState, ContentState } from "draft-js";
@@ -187,7 +187,11 @@ class TemaNotification extends React.Component<{
 }> {
   @observable isReplying = false;
 
-  onReply = () => (this.isReplying = true);
+  @action
+  onReply = () => {
+    this.isReplying = true;
+  };
+  @action
   onSend = (text: string) => {
     this.isReplying = false;
     this.props.onSend(text);
@@ -251,21 +255,25 @@ class Comment extends React.Component<{
     ContentState.createFromText(this.props.comment.comment),
   );
 
+  @action
   onChange = (editorState: EditorState) => {
     this.isEditingComment = true;
     this.editorState = editorState;
   };
 
+  @action
   onFocus = () => {
     this.focus = true;
   };
 
+  @action
   onBlur = () => {
     if (!this.isEditingComment) {
       this.focus = false;
     }
   };
 
+  @action
   onEdit = () => {
     this.props.onEdit(
       this.props.comment.uuid,
@@ -280,13 +288,16 @@ class Comment extends React.Component<{
   };
 
   onSendReply = (id: string) => {
-    return (text: string) => {
+    return action((text: string) => {
       this.isReplying = false;
       this.props.onReply(id, text);
-    };
+    });
   };
 
-  onReplyClicked = () => (this.isReplying = true);
+  @action
+  onReplyClicked = () => {
+    this.isReplying = true;
+  };
 
   getPlaceholderText = () => {
     return this.props.temaComment
@@ -442,18 +453,22 @@ class InputEditor extends React.Component<{
         : window.gettext("COMMENT.PLACEHOLDER");
   }
 
+  @action
   onChange = (editorState: EditorState) => {
     this.editorState = editorState;
   };
 
+  @action
   onFocus = () => {
     this.focus = true;
   };
 
+  @action
   onBlur = () => {
     this.focus = false;
   };
 
+  @action
   send = () => {
     this.props.onSend(this.editorState.getCurrentContent().getPlainText());
     this.editorState = EditorState.createWithContent(

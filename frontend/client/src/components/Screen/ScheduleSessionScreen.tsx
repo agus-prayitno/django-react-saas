@@ -20,7 +20,7 @@ import { ViewStore } from "_common/stores/ViewStore";
 import { UserStore } from "_common/stores/UserStore";
 import { compareRatingsByDate, Rating } from "_common/services/RatingService";
 import { LoadingScreen } from "_common/components/LoadingScreen";
-import { makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { Redirect } from "react-router";
 import { NavigationBar } from "./NavigationBar";
 
@@ -56,9 +56,10 @@ export class ScheduleSessionScreen extends React.Component<PropTypes> {
     const uuid = this.props.match.params.uuid;
     this.props.userStore.loadRatingListForUuid(uuid);
     this.props.userStore.loadUserProfile(uuid);
-    this.showModalConfirm = Boolean(
-      this.props.history.location.state?.redirected,
-    );
+    const redirected = Boolean(this.props.history.location.state?.redirected);
+    runInAction(() => {
+      this.showModalConfirm = redirected;
+    });
   }
 
   getSessionNumber(ratings: Rating[], sessionId?: string) {
@@ -101,6 +102,7 @@ export class ScheduleSessionScreen extends React.Component<PropTypes> {
     this.props.history.goBack();
   };
 
+  @action
   onCloseRedirectModal = () => {
     this.props.history.push(this.props.location.pathname);
     this.showModalConfirm = false;

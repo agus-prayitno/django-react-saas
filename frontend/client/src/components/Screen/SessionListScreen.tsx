@@ -6,7 +6,7 @@ import { inject, observer } from "mobx-react";
 import SessionList from "../Session/SessionList";
 import { UserStore } from "_common/stores/UserStore";
 import style from "./HomeScreen.module.scss";
-import { makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, runInAction } from "mobx";
 import { Redirect } from "react-router";
 import { Button, Modal } from "react-bootstrap";
 import { NavigationBar } from "../Screen/NavigationBar";
@@ -36,12 +36,14 @@ export class SessionListScreen extends Component<PropType> {
 
   componentDidMount() {
     this.props.userStore.loadRatingListForUuid(this.props.match.params.uuid);
-    this.showModalConfirm = Boolean(
-      this.props.history.location.state?.redirected,
-    );
+    const redirected = Boolean(this.props.history.location.state?.redirected);
+    runInAction(() => {
+      this.showModalConfirm = redirected;
+    });
     this.props.userStore.loadUserProfile(this.props.match.params.uuid);
   }
 
+  @action
   onCloseRedirectModal = () => {
     this.props.history.push(this.props.location.pathname);
     this.showModalConfirm = false;
