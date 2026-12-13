@@ -1,4 +1,4 @@
-$color-primary: #595FA5;
+$color-primary: #595fa5;
 
 .header {
   background-color: $color-primary;
@@ -15,7 +15,11 @@ $color-primary: #595FA5;
   position: relative;
 
   .fadeTop {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255,255,255, 0) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
     position: absolute;
     top: 0;
     left: 0;
@@ -26,7 +30,11 @@ $color-primary: #595FA5;
   }
 
   .fadeBottom {
-    background: linear-gradient(0deg, rgba(255, 255, 255, 0.8) 0%, rgba(255,255,255, 0) 100%);
+    background: linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
     position: absolute;
     bottom: 0;
     left: 0;
@@ -46,10 +54,10 @@ $color-primary: #595FA5;
     justify-content: center;
 
     div {
-	height: 100%;
-	overflow: hidden;
-	overflow-y: scroll;
-	min-width: 30%;
+      height: 100%;
+      overflow: hidden;
+      overflow-y: scroll;
+      min-width: 30%;
     }
 
     span {

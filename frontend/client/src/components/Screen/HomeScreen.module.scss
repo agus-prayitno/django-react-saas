@@ -1,8 +1,8 @@
 @import "../../index.scss";
 
 .body {
-	display: flex;
-	flex-grow: 1;
+  display: flex;
+  flex-grow: 1;
   @media only screen and (min-width: $desktop-width) {
   }
 }
@@ -66,7 +66,7 @@
 }
 
 .container {
-	min-height: 100vh;
+  min-height: 100vh;
   @media screen and (min-width: $desktop-width) {
   }
 }
@@ -79,7 +79,7 @@ footer {
     align-items: center;
     flex: none;
     margin: 0 10px 0 10px;
-    border-top: 1px solid #D6D6D6;
+    border-top: 1px solid #d6d6d6;
     font-size: 0.7rem;
 
     /* XXX: Leave a little bit of space to trigger infinite scrolling */

@@ -37,14 +37,16 @@
       line-height: 1.5rem;
     }
 
-    .date, .sessionTime {
+    .date,
+    .sessionTime {
       font-size: 22px;
       min-width: 70px;
       font-weight: 500;
       color: #333;
     }
 
-    .day, .length {
+    .day,
+    .length {
       font-size: 18px;
       padding: 0 10px;
     }
@@ -60,8 +62,8 @@
       color: #9c9c9c;
       padding: 0 2px;
 
-      &[data-rating=true] {
-        color: #FFA030;
+      &[data-rating="true"] {
+        color: #ffa030;
       }
     }
   }

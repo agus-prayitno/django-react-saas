@@ -1,30 +1,30 @@
 .companyDetailsTable {
-    width: 40%;
+  width: 40%;
 }
 
 .userEditTable {
-    th {
-        cursor: pointer;
-    }   
-    
-    th.noHover {
-        cursor: default;
-    }
+  th {
+    cursor: pointer;
+  }
 
-    th,
-    td {
-        white-space: break-word;
-    }
+  th.noHover {
+    cursor: default;
+  }
+
+  th,
+  td {
+    white-space: break-word;
+  }
 }
 
 .formGridStatusFilter {
-    display: inline-block;
+  display: inline-block;
 }
 
-.buttonDiv Button{
-    margin-right:4px;
+.buttonDiv Button {
+  margin-right: 4px;
 }
 
 .warning {
-    color: red;
+  color: red;
 }

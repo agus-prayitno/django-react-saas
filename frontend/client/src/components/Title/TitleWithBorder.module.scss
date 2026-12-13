@@ -11,10 +11,10 @@ h5.titleWithBorder {
   display: block;
 
   span {
-      border-bottom: 4px solid $border-color;
-      display: inline-block;
-      font-size: 1rem;
-      padding: 5px;
+    border-bottom: 4px solid $border-color;
+    display: inline-block;
+    font-size: 1rem;
+    padding: 5px;
   }
 
   &.noGutters {

@@ -1,23 +1,23 @@
 @import "../../index.scss";
 
 .rating {
-		> div {
-				display: flex;
+  > div {
+    display: flex;
 
-				> button {
-						background: none;
-						border: none;
-						
-						flex: 1;
-						cursor: pointer;
+    > button {
+      background: none;
+      border: none;
 
-						&[data-rating=true] {
-								color: #FFA030;
-						}
+      flex: 1;
+      cursor: pointer;
 
-						&:focus {
-								outline: none;
-						}
-				}
-		}
+      &[data-rating="true"] {
+        color: #ffa030;
+      }
+
+      &:focus {
+        outline: none;
+      }
+    }
+  }
 }

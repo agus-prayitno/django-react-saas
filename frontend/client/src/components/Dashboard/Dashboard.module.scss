@@ -69,9 +69,9 @@ $count-view-text-color: #ffffff;
 }
 
 .data-view-wrapper {
-		@media only screen and (min-width: $desktop-width) {
-			width: 49%;
-		}
+  @media only screen and (min-width: $desktop-width) {
+    width: 49%;
+  }
 }
 
 // overwrite margin between cards
@@ -88,9 +88,9 @@ $count-view-text-color: #ffffff;
     align-items: center;
     border-radius: 50%;
   }
-   .data-view {
-      margin: 0;
-   }
+  .data-view {
+    margin: 0;
+  }
 }
 
 .empty-view .shell {
@@ -109,7 +109,7 @@ $count-view-text-color: #ffffff;
   }
 }
 
-@mixin theme-by ($text-color, $bg-color, $tb-text-color, $tb-bg-color) {
+@mixin theme-by($text-color, $bg-color, $tb-text-color, $tb-bg-color) {
   background-color: $bg-color;
   color: $text-color;
 
@@ -130,15 +130,30 @@ $count-view-text-color: #ffffff;
 }
 
 .data-view.statistic-view {
-  @include theme-by($statistic-view-text-color, $statistic-view-bg-color, $statistic-view-text-color, $statistic-view-bg-color);
+  @include theme-by(
+    $statistic-view-text-color,
+    $statistic-view-bg-color,
+    $statistic-view-text-color,
+    $statistic-view-bg-color
+  );
 }
 
 .data-view.rating-view {
-  @include theme-by($rating-view-text-color, $rating-view-bg-color, $rating-view-text-color, $rating-view-bg-color);
+  @include theme-by(
+    $rating-view-text-color,
+    $rating-view-bg-color,
+    $rating-view-text-color,
+    $rating-view-bg-color
+  );
 }
 
 .data-view.count-view {
-  @include theme-by($count-view-text-color, $count-view-bg-color, $count-view-text-color, $count-view-bg-color);
+  @include theme-by(
+    $count-view-text-color,
+    $count-view-bg-color,
+    $count-view-text-color,
+    $count-view-bg-color
+  );
 }
 
 .data-view.statistic-view {
