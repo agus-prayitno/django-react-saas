@@ -69,7 +69,7 @@ class Company(SoftDeleteModel):
 
     def pre_save(sender, instance, **kwargs):
         if instance.id:
-            volume = Company.objects.get(id=instance.id).volume
+            volume = Company.all_objects.get(id=instance.id).volume
             return volume
         else:
             return instance.volume

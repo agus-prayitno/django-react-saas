@@ -68,10 +68,9 @@ class SoftDeleteQuerySetTests(BaseTestCase):
 
         self.assertEqual(AuthUser.all_objects.get(pk=user.pk).email, original)
 
-    @unittest.expectedFailure
     def test_undelete_restores_a_soft_deleted_company(self):
-        # BUG: Company.pre_save looks the row up with Company.objects, which
-        # hides deleted rows, so undelete raises Company.DoesNotExist.
+        # Company.pre_save must look the row up with all_objects, or saving a
+        # soft deleted company raises Company.DoesNotExist.
         company = self.make_company("Back")
         Company.objects.filter(pk=company.pk).delete()
 
