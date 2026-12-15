@@ -2,7 +2,6 @@ import uuid as uuid
 
 from django.db import models
 from django.db import (router, transaction)
-from django.db.models.signals import pre_save
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError
 from simple_history.models import HistoricalRecords
@@ -67,18 +66,9 @@ class Company(SoftDeleteModel):
     def __str__(self):
         return self.name
 
-    def pre_save(sender, instance, **kwargs):
-        if instance.id:
-            volume = Company.all_objects.get(id=instance.id).volume
-            return volume
-        else:
-            return instance.volume
-
 class CompanyIpList(models.Model):
     company = models.ForeignKey(Company, on_delete=models.SET_NULL, related_name='ip_list', null=True)
     ip_address = models.CharField(_('Ip _address'), max_length=15, validators=[ip_validator] )
 
     class Meta:
         unique_together = ['company', 'ip_address']
-
-pre_save.connect(Company.pre_save, Company, dispatch_uid="api.models.Company")
