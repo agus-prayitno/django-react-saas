@@ -118,6 +118,10 @@ class CompanyUsers(BulkDestroyModelMixin, RetrieveAPIView):
     def delete(self, request, *args, **kwargs):
         return self.bulk_destroy(request, *args, **kwargs)
 
+    def allow_bulk_destroy(self, qs, filtered):
+        # the filter backends always return a new queryset, so ask for the uuid filter itself
+        return bool(self.request.query_params.get('uuid'))
+
     # we cant delete our own user
     def allow_delete_current_user(self, filtered):
         return self.request.user not in filtered
@@ -475,7 +479,7 @@ class ChangeStatus(UpdateAPIView):
 
     serializer_class = UpdateProfileStatus
     queryset = Hierarchy.objects.all()
-    permission_classes = (RelationshipPermission,)
+    permission_classes = (IsAuthenticated, RelationshipPermission)
 
     # TO-DO This get object is implemented because we are sending user_id as pk on Hierarchy detail instead of sending
     # Hierarchy pk(the normal way). We can store it on the frontend after creating a Hierarchy, not sure why we are
@@ -569,7 +573,7 @@ class CreateHierarchyRequest(CreateAPIView):
     """
     serializer_class = RequestSerializer
     queryset = Hierarchy.objects.all()
-    permission_classes = (HierarchyPermission,)
+    permission_classes = (IsAuthenticated, HierarchyPermission)
 
     def post(self, request, *args, **kwargs):
 
@@ -666,13 +670,12 @@ class UserSearch(generics.GenericAPIView):
 
     def get_queryset(self):
         user = self.request.user
+        # annotate first: post() filters on full_name even when the result is empty
+        qs = AuthUser.objects.annotate(full_name=Concat('last_name', 'first_name')).annotate(
+            full_name_kana=Concat("first_name_kana", "last_name_kana"))
         if user.company_id:
-            return AuthUser.objects.annotate(full_name=Concat('last_name', 'first_name')).annotate(
-                full_name_kana=Concat("first_name_kana","last_name_kana")).filter(company_id=user.company_id,
-                                                                                   is_activated=USER_STATUS_ACTIVE).exclude(
-                pk=user.pk)
-        else:
-            return AuthUser.objects.none()
+            return qs.filter(company_id=user.company_id, is_activated=USER_STATUS_ACTIVE).exclude(pk=user.pk)
+        return qs.none()
 
     def post(self, request, *args, **kwargs):
         """
@@ -1005,6 +1008,9 @@ class CompanyBulkDestroyAPIView(BulkDestroyModelMixin):
     filterset_class = CompanyIdFilter
     permission_classes = (CompanyDetailPermission, IsAuthenticated)
 
+    def allow_bulk_destroy(self, qs, filtered):
+        return bool(self.request.query_params.get('uuid'))
+
     # we cant delete our own company
     def allow_delete_current_company(self, filtered):
         return self.request.user.company not in filtered
@@ -1012,6 +1018,10 @@ class CompanyBulkDestroyAPIView(BulkDestroyModelMixin):
     def bulk_destroy(self, request, *args, **kwargs):
         qs = self.get_queryset()
         filtered = self.filter_queryset(qs)
+        # CompanyDetailPermission only has an object check, so run it for every
+        # company before anything is deleted (one refusal stops the whole request)
+        for obj in filtered:
+            self.check_object_permissions(request, obj)
         if not self.allow_bulk_destroy(qs, filtered):
             return Response(status=status.HTTP_400_BAD_REQUEST)
         if not self.allow_delete_current_company(filtered):
