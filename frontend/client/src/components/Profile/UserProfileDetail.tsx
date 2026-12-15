@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Col, Container, Figure, Row } from "react-bootstrap";
@@ -24,7 +24,11 @@ export class UserProfileDetail extends Component<
   @observable user: UserProfile | null = null;
 
   async componentDidMount() {
-    this.user = await this.props.user!.get(this.props.uuid);
+    const user = await this.props.user!.get(this.props.uuid);
+    // Code after the await runs outside any action, so wrap the change.
+    runInAction(() => {
+      this.user = user;
+    });
   }
 
   renderPhoto(): JSX.Element {
