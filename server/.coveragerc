@@ -1,0 +1,9 @@
+[run]
+source = app
+omit =
+    */migrations/*
+    */tests/*
+    app/manage.py
+
+[report]
+show_missing = True
