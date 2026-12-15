@@ -1,5 +1,6 @@
 import inspect
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -120,7 +121,8 @@ class GetUserOrEmptyMixing(GenericAPIView):
         filter_kwargs = {self.lookup_field: self.kwargs[lookup_url_kwarg]}
         try:
             obj = queryset.filter(**filter_kwargs).first()
-        except:
+        except (DjangoValidationError, ValueError):
+            # A malformed identifier (for example a bad UUID) means there is no such object.
             obj = None
         self.check_object_permissions(self.request, obj)
         return obj

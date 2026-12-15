@@ -75,6 +75,11 @@ class CommentBaseTestCase(BaseTestCase):
         response = self.client.post(self.path , data=payload)
         self.assertEqual(403, response.status_code, "Intruder not present in session cant create")
 
+    def test_cant_create_memo_with_a_malformed_session_id(self):
+        self.login(self.users[0].email, 'test1234')
+        response = self.client.post(self.path, data={"memo": "Memo1", "session": "not-a-uuid"})
+        self.assertEqual(403, response.status_code, "A malformed session id is refused, not a server error")
+
     def test_user_can_update_memo(self):
         self.login(self.users[0].email, 'test1234')
         payload = {"memo": "Memo1",

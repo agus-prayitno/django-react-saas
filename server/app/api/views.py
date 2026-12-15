@@ -960,25 +960,28 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
 
     def bulk_update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
+        # Only reading the "users" param can mean it is missing or malformed. Errors from the
+        # serializer and the update below must keep their own message.
         try:
             post_data = self.request.data.pop("users")
             user_uuid = str(self.request.user.uuid)
             current_user = next(filter(lambda x: x['uuid'] == user_uuid, post_data), None)
-            if current_user and current_user["is_activated"] == "deactivated":
-                post_data.remove(current_user)
-                serializer = self.get_serializer(
-                    self.filter_queryset(self.get_queryset()),
-                    data=post_data,
-                    many=True,
-                    partial=partial,
-                )
-                serializer.is_valid(raise_exception=True)
-                self.perform_bulk_update(serializer)
-                data = {'first_name': str(request.user.first_name), 'last_name': str(request.user.last_name),
-                        'uuid': str(request.user.uuid)}
-                return Response(data, status=status.HTTP_403_FORBIDDEN)
-        except:
+        except (KeyError, TypeError, AttributeError):
             raise ValidationError(_("Users param is required please consult documentation"))
+
+        if current_user and current_user.get("is_activated") == "deactivated":
+            post_data.remove(current_user)
+            serializer = self.get_serializer(
+                self.filter_queryset(self.get_queryset()),
+                data=post_data,
+                many=True,
+                partial=partial,
+            )
+            serializer.is_valid(raise_exception=True)
+            self.perform_bulk_update(serializer)
+            data = {'first_name': str(request.user.first_name), 'last_name': str(request.user.last_name),
+                    'uuid': str(request.user.uuid)}
+            return Response(data, status=status.HTTP_403_FORBIDDEN)
 
         serializer = self.get_serializer(
             self.filter_queryset(self.get_queryset()),
@@ -1334,7 +1337,7 @@ class StatisticsData(DashboardData):
             try:
                 uuid.UUID(user_id)
                 manager = self.user_queryset.filter(uuid=user_id)
-            except:
+            except ValueError:
                 manager = self.user_queryset.none()
 
             if manager.exists() == False:

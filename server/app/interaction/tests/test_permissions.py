@@ -1,5 +1,6 @@
 import datetime
 from types import SimpleNamespace
+from unittest import mock
 
 from django.contrib.auth.models import Group
 
@@ -72,6 +73,12 @@ class CommentPermissionTests(PermissionTestBase):
     def test_creating_in_a_malformed_session_is_refused(self):
         request = self.request(self.sub, {"session": "nonsense"})
         self.assertFalse(self.permission.has_permission(request, self.view("create")))
+
+    def test_an_unexpected_lookup_error_is_not_swallowed(self):
+        request = self.request(self.sub, {"session": str(self.session.uuid)})
+        with mock.patch.object(Session.objects, "get", side_effect=RuntimeError("database down")):
+            with self.assertRaises(RuntimeError):
+                self.permission.has_permission(request, self.view("create"))
 
     def test_creating_with_no_session_in_the_data_is_refused(self):
         request = self.request(self.sub, {"comment": "hello"})

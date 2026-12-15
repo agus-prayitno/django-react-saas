@@ -125,6 +125,25 @@ class ActivateUsersTests(ActivationTestCase):
         self.assertEqual("deactivated", self.dashboard.is_activated)
         self.assertEqual("emails/user_deactivation_email.html", send_mail.call_args.kwargs["template"])
 
+    def test_a_malformed_users_param_is_a_validation_error(self):
+        self.login(self.hr.email, "test1234")
+        response = self.activate({"company": str(self.company.uuid), "users": "oops"})
+        self.assertEqual(400, response.status_code)
+
+    @patch("users.tasks.MailAdapter.send_mail")
+    def test_a_real_error_keeps_its_own_message_when_the_caller_is_in_the_list(self, send_mail):
+        # The caller's own entry is set aside, then the rest fails: that failure must not be reported
+        # as a missing users param.
+        self.login(self.hr.email, "test1234")
+        ghost = {"uuid": "00000000-0000-0000-0000-000000000000", "is_activated": "deactivated"}
+        body = {"company": str(self.company.uuid),
+                "users": [{"uuid": str(self.hr.uuid), "is_activated": "deactivated"}, ghost]}
+        response = self.activate(body)
+
+        self.assertEqual(400, response.status_code, response.data)
+        self.assertIn("does not exist", str(response.data))
+        self.assertNotIn("Users param is required", str(response.data))
+
     def test_missing_users_param_is_a_validation_error(self):
         self.login(self.hr.email, "test1234")
         response = self.activate({"company": str(self.company.uuid)})

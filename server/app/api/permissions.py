@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from rest_framework import permissions
 from rest_framework.exceptions import NotFound, APIException
@@ -365,8 +366,9 @@ class SessionMemoPermission(permissions.BasePermission):
                 session = Session.objects.get(uuid=request.data["session"])
                 if (session.manager_id.uuid == request.user.uuid) or (session.subordinate_id.uuid == request.user.uuid):
                     return True
-            except:
+            except (Session.DoesNotExist, DjangoValidationError, ValueError):
                 return False
+            return False
         else:
             return True
 

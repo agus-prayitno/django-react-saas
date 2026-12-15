@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import permissions
 
 from users.models import Session
@@ -28,7 +29,7 @@ class CommentPermission(permissions.BasePermission):
             if bool(request.data):
                 try:
                     session = Session.objects.get(uuid=request.data.get("session"))
-                except:
+                except (Session.DoesNotExist, DjangoValidationError, ValueError):
                     return False
                 return self.part_of_the_session(session, request)
             else:

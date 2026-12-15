@@ -1,6 +1,7 @@
 import csv
 
 from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.utils.encoding import force_str
 from django.utils.translation import gettext_lazy as _, get_language
@@ -89,7 +90,7 @@ class CsvParser(BaseParser):
 
         try:
             validate_email(row["email"])
-        except:
+        except DjangoValidationError:
             raise ValidationError(_("E-mail is invalid for row {csv_row}").format(csv_row=csv_row))
 
         if "dashboard_user" in row and (row["dashboard_user"] not in role_valid_values):
