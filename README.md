@@ -88,10 +88,10 @@ bash scripts/test-node.sh
 
 It checks the pinned Node and npm versions, installs with `npm ci`, runs frontend tests, lint, formatting, type and browser compatibility checks, builds both apps, and verifies their local artifacts. The artifacts are written to `frontend/client/build` and `frontend/admin/build`. This workflow does not require AWS credentials or a cloud deployment target.
 
-To run API tests, start the server stack and use:
+To run all server tests (the api, users and interaction apps), start the server stack and use:
 
 ```bash
-docker compose -f docker-compose.server.yml exec api uv run python app/manage.py test --settings=api.tests.settings api
+docker compose -f docker-compose.server.yml exec api uv run python app/manage.py test --settings=api.tests.settings --noinput api users interaction
 ```
 
 The frontend checks can also be run individually from `frontend/`:

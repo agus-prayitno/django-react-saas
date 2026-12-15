@@ -14,5 +14,5 @@ To run server checks inside the API container:
 
 ```bash
 docker compose -f docker-compose.server.yml exec api uv run python app/manage.py check
-docker compose -f docker-compose.server.yml exec api uv run python app/manage.py test --settings=api.tests.settings api
+docker compose -f docker-compose.server.yml exec api uv run python app/manage.py test --settings=api.tests.settings --noinput api users interaction
 ```
