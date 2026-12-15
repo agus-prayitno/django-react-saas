@@ -4,6 +4,7 @@ from django.db.models import Q
 from rest_framework import permissions
 from rest_framework.exceptions import NotFound, APIException
 
+from api.models import Company
 from users.models import Hierarchy, Session
 
 MANAGER_FIELD = 'manager_id'
@@ -373,6 +374,11 @@ class SessionMemoPermission(permissions.BasePermission):
             return True
 
 class CompanyIpListPermission(permissions.BasePermission):
+    @staticmethod
+    def _company_of(obj):
+        # IpDetail hands over an ip row (obj.company), CompanyIpDetail hands over the company itself
+        return obj if isinstance(obj, Company) else obj.company
+
     def has_ip_view_permission(self, request, obj):
         if request.user.is_anonymous:
             return False
@@ -382,7 +388,7 @@ class CompanyIpListPermission(permissions.BasePermission):
             return True
         elif user.groups.filter(name='hr_user').exists():
 
-            if obj.company and user.company == obj.company:
+            if self._company_of(obj) and user.company == self._company_of(obj):
                 return True
         else:
             return False
@@ -395,7 +401,7 @@ class CompanyIpListPermission(permissions.BasePermission):
         if user.groups.filter(name='demo_admin').exists():
             return True
         elif user.groups.filter(name='hr_user').exists():
-            if obj.company and user.company == obj.company:
+            if self._company_of(obj) and user.company == self._company_of(obj):
                 return True
         else:
             return False

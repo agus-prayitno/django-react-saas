@@ -77,7 +77,7 @@ class CompanyUsers(BulkDestroyModelMixin, RetrieveAPIView):
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     ordering = 'employee_id'
     filterset_class = UserIdFilter
-    permission_classes = (CompanyUsersPermission, IsAuthenticated)
+    permission_classes = (IsAuthenticated, CompanyUsersPermission)
     pagination_class = CompanyUsersResultsSetPagination
     search_fields = ('first_name', 'last_name', 'email', 'department', 'employee_id')
 
@@ -150,7 +150,7 @@ class AuthUserCreate(CreateAPIView):
 
     queryset = AuthUser.objects.all()
     parser_classes = (MultiPartParser, JSONParser,)
-    permission_classes = (UserCreatePermission, IsAuthenticated,)
+    permission_classes = (IsAuthenticated, UserCreatePermission)
 
     def get_serializer_class(self):
         if self.request.user.groups.filter(name="demo_admin").exists():
@@ -165,7 +165,7 @@ class AuthUserDetail(RetrieveUpdateAPIView):
     """Class Based View API for retrieving/updating/deleting specific user data"""
     lookup_field = "uuid"
     queryset = AuthUser.objects.all()
-    permission_classes = (UserDetailPermission, IsAuthenticated,)
+    permission_classes = (IsAuthenticated, UserDetailPermission)
     lookup_field = 'uuid'
 
     def get_serializer_class(self):
@@ -334,7 +334,7 @@ class CompanyView(ListCreateAPIView):
 
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
-    permission_classes = (CompanyPermission, IsAuthenticated,)
+    permission_classes = (IsAuthenticated, CompanyPermission)
 
 
 class CompanyDetailView(RetrieveUpdateDestroyAPIView):
@@ -342,7 +342,7 @@ class CompanyDetailView(RetrieveUpdateDestroyAPIView):
     lookup_field = "uuid"
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
-    permission_classes = (CompanyDetailPermission,)
+    permission_classes = (IsAuthenticated, CompanyDetailPermission)
 
 
 class PasswordResetView(GenericAPIView):
@@ -774,7 +774,7 @@ class SessionList(generics.ListCreateAPIView):
     SESSION_RESPONSE_FIELD = 'sessions'
 
     serializer_class = SessionSerializer
-    permission_classes = (SessionPermissionList, IsAuthenticated)
+    permission_classes = (IsAuthenticated, SessionPermissionList)
     queryset = Session.objects.all()
     filter_backends = (DjangoFilterBackend, OrderingFilter)
     filterset_class = SessionFilter
@@ -821,7 +821,7 @@ class SessionList(generics.ListCreateAPIView):
 class SessionDetail(RetrieveUpdateDestroyAPIView):
     """Class Based View API for retrieving/updating/deleting session data"""
 
-    permission_classes = (SessionPermissionDetail, IsAuthenticated)
+    permission_classes = (IsAuthenticated, SessionPermissionDetail)
     lookup_field = 'uuid'
     queryset = Session.objects.all()
     serializer_class = SessionUpdateSerializer
@@ -1006,7 +1006,7 @@ class CompanyBulkDestroyAPIView(BulkDestroyModelMixin):
     serializer_class = CompanyBulkDeleteSerializer
     filter_backends = (DjangoFilterBackend,)
     filterset_class = CompanyIdFilter
-    permission_classes = (CompanyDetailPermission, IsAuthenticated)
+    permission_classes = (IsAuthenticated, CompanyDetailPermission)
 
     def allow_bulk_destroy(self, qs, filtered):
         return bool(self.request.query_params.get('uuid'))
@@ -1091,7 +1091,7 @@ class DashboardData(generics.GenericAPIView):
     LASTNAME_RESPONSE_FIELD = 'lastName'
     FIRSTNAME_RESPONSE_FIELD = 'firstName'
     serializer_class = DashboardDataSerializer
-    permission_classes = (DashboardDefaultPermission, IsAuthenticated)
+    permission_classes = (IsAuthenticated, DashboardDefaultPermission)
 
     queryset = Session.objects.all()
     user_queryset = AuthUser.objects.all()
@@ -1323,7 +1323,7 @@ class StatisticsData(DashboardData):
        source_name: null if the data is whole company data, otherwise name of the specified user
     """
     RATING_RESPONSE_FIELD = 'rating'
-    permission_classes = (StatisticsDataPermission, IsAuthenticated)
+    permission_classes = (IsAuthenticated, StatisticsDataPermission)
 
     def get(self, request, *args, **kwargs):
         """
@@ -1583,7 +1583,7 @@ class Contact(APIView):
 
 class CompanyHistory(RetrieveAPIView):
     queryset = Company.objects.all()
-    permission_classes = (CompanyDetailPermission, IsAuthenticated)
+    permission_classes = (IsAuthenticated, CompanyDetailPermission)
     serializer_class = CompanyHistoryInner
     lookup_field = "uuid"
 
@@ -1613,7 +1613,7 @@ class DjangoTokenVerify(APIView):
 
 class SessionMemoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
     queryset = SessionMemo.objects.all()
-    permission_classes = (SessionMemoPermission,)
+    permission_classes = (IsAuthenticated, SessionMemoPermission)
     serializer_class = SessionMemoSerializer
     lookup_field = "session"
 
@@ -1678,7 +1678,7 @@ class Timezones(APIView):
 class IpList(CreateAPIView):
     queryset = CompanyIpList.objects.all()
     serializer_class = CompanyIpListSerializer
-    permission_classes = (IpCreatePermission, IsAuthenticated,)
+    permission_classes = (IsAuthenticated, IpCreatePermission)
 
     def get_serializer_context(self):
 
@@ -1697,7 +1697,7 @@ class IpList(CreateAPIView):
 class IpDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = CompanyIpList.objects.all()
     serializer_class = CompanyIpListSerializer
-    permission_classes = (CompanyIpListPermission, IsAuthenticated,)
+    permission_classes = (IsAuthenticated, CompanyIpListPermission)
 
     def get_serializer_context(self):
         return {
@@ -1720,7 +1720,7 @@ class CompanyIpDetail(RetrieveAPIView):
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     ordering = 'id'
     # filterset_class = CompanyIdFilter
-    permission_classes = (CompanyIpListPermission, IsAuthenticated)
+    permission_classes = (IsAuthenticated, CompanyIpListPermission)
     pagination_class = CompanyIpResultsSetPagination
     search_fields = ('ip_address',)
     serializer_class = CompanyIpListSerializer

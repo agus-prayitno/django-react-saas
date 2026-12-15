@@ -505,3 +505,23 @@ class CompanyIpPermissionTests(PermissionTestCase):
 
     def test_reading_the_collection_is_not_restricted_here(self):
         self.assertTrue(self.create_permission.has_permission(make_request(self.plain, 'GET'), None))
+
+
+class CompanyIpPermissionOnACompanyTests(PermissionTestCase):
+    """CompanyIpDetail checks the permission against the company itself, not an ip row."""
+    permission = perms.CompanyIpListPermission()
+
+    def check(self, user, company):
+        return self.permission.has_object_permission(make_request(user, 'GET'), None, company)
+
+    def test_hr_can_view_their_own_company(self):
+        self.assertTrue(self.check(self.hr, self.company))
+
+    def test_hr_cannot_view_another_company(self):
+        self.assertFalse(self.check(self.hr, self.other_company))
+
+    def test_admin_can_view_any_company(self):
+        self.assertTrue(self.check(self.admin, self.other_company))
+
+    def test_plain_user_cannot_view_a_company(self):
+        self.assertFalse(self.check(self.plain, self.company))

@@ -584,3 +584,54 @@ class SmallEndpointTests(ViewTestCase):
 
     def test_ip_check_needs_a_login(self):
         self.assertEqual(self.client.post('/api/v1/ip_check/').status_code, 401)
+
+
+class AnonymousAccessTests(ViewTestCase):
+    """Every endpoint that is not meant to be public answers 401 without a token, never 500."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.raise_request_exception = False
+
+    def test_endpoints_refuse_anonymous_callers_with_401(self):
+        calls = (
+            ('post', '/api/v1/session/'),
+            ('get', '/api/v1/session/'),
+            ('get', f'/api/v1/graph/stats/{self.plain.uuid}/'),
+            ('get', '/api/v1/graph/stats/'),
+            ('post', '/api/v1/session_memo/'),
+            ('get', f'/api/v1/session_memo/{uuid.uuid4()}/'),
+            ('get', f'/api/v1/company/{self.company.uuid}/'),
+            ('post', '/api/v1/request/'),
+            ('patch', f'/api/v1/request/{self.manager.id}/'),
+        )
+        for method, path in calls:
+            with self.subTest(method=method, path=path):
+                self.assertEqual(getattr(self.client, method)(path, {}, format='json').status_code, 401)
+
+
+class CompanyIpDetailTests(ViewTestCase):
+
+    def path(self, company):
+        return f'/api/v1/company/{company.uuid}/ip/'
+
+    def test_hr_can_list_the_ip_addresses_of_their_own_company(self):
+        hr = self.make_user('hr@views.test', self.company, 'hr_user')
+        CompanyIpList.objects.create(company=self.company, ip_address='127.0.0.1')
+        self.login_as(hr)
+        response = self.client.get(self.path(self.company))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([row['ip_address'] for row in response.data['results']], ['127.0.0.1'])
+
+    def test_hr_cannot_list_the_ip_addresses_of_another_company(self):
+        hr = self.make_user('hr@views.test', self.company, 'hr_user')
+        self.login_as(hr)
+        self.assertEqual(self.client.get(self.path(self.other_company)).status_code, 403)
+
+    def test_plain_user_cannot_list_ip_addresses(self):
+        self.login_as(self.plain)
+        self.assertEqual(self.client.get(self.path(self.company)).status_code, 403)
+
+    def test_admin_can_list_ip_addresses_of_any_company(self):
+        self.login_as(self.admin)
+        self.assertEqual(self.client.get(self.path(self.other_company)).status_code, 200)
