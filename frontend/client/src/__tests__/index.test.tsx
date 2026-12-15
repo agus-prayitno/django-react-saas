@@ -1,5 +1,6 @@
 export {};
 
+const mockApp = () => null;
 const mockRender = jest.fn();
 const mockCreateRoot = jest.fn((_el: Element) => ({ render: mockRender }));
 const mockSentryInit = jest.fn();
@@ -24,7 +25,7 @@ jest.mock("_common/utils/django_gettext", () => ({
 }));
 jest.mock("../components/App", () => ({
   __esModule: true,
-  default: () => null,
+  default: mockApp,
 }));
 jest.mock("../serviceWorker", () => ({
   unregister: () => mockUnregister(),
@@ -63,6 +64,7 @@ describe("client entry point", () => {
     expect(mockCreateRoot).toHaveBeenCalledTimes(1);
     expect(mockCreateRoot).toHaveBeenCalledWith(root);
     expect(mockRender).toHaveBeenCalledTimes(1);
+    expect(mockRender.mock.calls[0][0].type).toBe(mockApp);
   });
 
   it("sets up gettext on the window", () => {
