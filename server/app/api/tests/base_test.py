@@ -16,9 +16,11 @@ class BaseTestCase(APITestCase):
         super().setUpClass()
         call_command('seed_demo_roles', verbosity=0)
 
-    def setUp(self):
-        super().setUp()
+    def _pre_setup(self):
+        super()._pre_setup()
         # Code under test may switch the active language; put it back after each test.
+        # Django runs this hook before every test, even when a subclass overrides setUp
+        # without calling super().setUp(), so the reset covers every subclass.
         self.addCleanup(activate, get_language())
 
     @classmethod
