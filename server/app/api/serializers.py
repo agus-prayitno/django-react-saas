@@ -34,11 +34,10 @@ from django_celery_beat.models import PeriodicTask, CrontabSchedule, IntervalSch
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError, NotFound,PermissionDenied
 from rest_framework.fields import SkipField
-from rest_framework.serializers import ListSerializer
 from rest_framework.settings import api_settings
 from rest_framework.utils import html
 
-from api.mixins import BulkSerializerMixin
+from api.mixins import BulkSerializerMixin, BulkListSerializer as MixinBulkListSerializer
 from api.parser import CsvParser
 from api.utils import MailAdapter, user_pk_to_url_str
 from api.utils import TokenGenerator
@@ -909,36 +908,8 @@ class AuthUserEmailSerialiezer(serializers.ModelSerializer):
         fields = ("email",)
 
 
-class BulkListSerializer(ListSerializer):
-    update_lookup_field = 'uuid'
-
-    def update(self, queryset, all_validated_data):
-        id_attr = getattr(self.child.Meta, 'update_lookup_field', 'uuid')
-
-        all_validated_data_by_id = {
-            i.pop(id_attr): i
-            for i in all_validated_data
-        }
-
-        if not all((bool(i) and not inspect.isclass(i)
-                    for i in all_validated_data_by_id.keys())):
-            raise ValidationError('')
-
-        objects_to_update = queryset.filter(**{
-            '{}__in'.format(id_attr): all_validated_data_by_id.keys(),
-        })
-
-        if len(all_validated_data_by_id) != objects_to_update.count():
-            raise ValidationError(_('Could not find all objects to update.'))
-
-        updated_objects = []
-
-        for obj in objects_to_update:
-            obj_id = getattr(obj, id_attr)
-            obj_validated_data = all_validated_data_by_id.get(obj_id)
-            updated_objects.append(self.child.update(obj, obj_validated_data))
-
-        return updated_objects
+class BulkListSerializer(MixinBulkListSerializer):
+    """The shared bulk update from api.mixins, plus a per item validation that looks up each instance."""
 
     def to_internal_value(self, data):
         ret = []
@@ -1099,13 +1070,6 @@ class TimeZoneSerializer(serializers.Serializer):
     timezone = serializers.CharField(max_length=100)
     closest_city = serializers.CharField(max_length=40)
     gmt = serializers.CharField(max_length=100)
-
-class SessionMemoSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = SessionMemo
-        fields = "__all__"
-        read_only_fields = ["user", "session"]
-
 
 class SessionMemoSerializer(serializers.ModelSerializer):
     session = serializers.SlugRelatedField(queryset=Session.objects.all(), slug_field="uuid")
