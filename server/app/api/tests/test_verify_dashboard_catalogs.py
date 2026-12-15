@@ -15,6 +15,17 @@ class FakeCatalog:
         return message + "!" if message in self.translated else message
 
 
+MO_FILES = [
+    checker.LOCALE_DIR / language / "LC_MESSAGES" / "djangojs.mo"
+    for language in ("ja", "zh")
+]
+
+
+@unittest.skipUnless(
+    all(path.exists() for path in MO_FILES),
+    "compiled djangojs.mo catalogs are missing (they are gitignored and built "
+    "by the Dockerfile); run msgfmt or rebuild the image",
+)
 class RealCatalogTests(unittest.TestCase):
 
     def test_shipped_ja_and_zh_catalogs_cover_every_dashboard_message(self):

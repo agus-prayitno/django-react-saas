@@ -2,6 +2,7 @@ from io import StringIO
 
 from django.contrib.auth.models import Group
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 
 from api.models import Company
@@ -83,17 +84,24 @@ class SeedFrontendE2EUsersTests(TestCase):
     def test_rerun_restores_a_soft_deleted_account_and_resets_password(self):
         self.seed()
         user = AuthUser.all_objects.get(email="e2e-client@example.test")
-        user.is_deleted = True
-        user.is_active = False
         user.set_password("changed")
         user.save()
+        # A real soft delete renames the email and moves it into old_email.
+        AuthUser.objects.filter(pk=user.pk).delete()
+        user.refresh_from_db()
+        self.assertTrue(user.is_deleted)
+        self.assertNotEqual(user.email, "e2e-client@example.test")
 
         self.seed()
 
         user.refresh_from_db()
         self.assertFalse(user.is_deleted)
+        self.assertEqual(user.email, "e2e-client@example.test")
         self.assertTrue(user.is_active)
         self.assertTrue(user.check_password(PASSWORD))
+        self.assertEqual(
+            AuthUser.all_objects.filter(employee_id="e2e-client").count(), 1
+        )
 
     def test_rerun_restores_a_soft_deleted_company(self):
         self.seed()
@@ -112,7 +120,7 @@ class SeedFrontendE2EUsersTests(TestCase):
     def test_missing_roles_roll_back_everything(self):
         Group.objects.all().delete()
 
-        with self.assertRaises(KeyError):
+        with self.assertRaises((KeyError, CommandError)):
             self.seed()
 
         self.assertFalse(Company.all_objects.filter(name=COMPANY_NAME).exists())

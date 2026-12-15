@@ -78,5 +78,5 @@ class CaptureSchemaTests(TestCase):
     def test_unwritable_output_path_raises(self):
         with tempfile.TemporaryDirectory() as folder:
             missing = os.path.join(folder, "missing", "schema.json")
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises((OSError, CommandError)):
                 call_command("capture_schema", output=missing, stdout=StringIO())

@@ -8,7 +8,7 @@ class SoftDeleteQuerySet(models.QuerySet):
       with SafeDelete work so hard delete wont work anymore
     """
     # Set by SoftDeleteUserManager.get_queryset. Only querysets built from
-    # all_objects may call only_deleted.
+    # all_objects may call only_deleted. In qs1 | qs2 the flag comes from qs1.
     deleted_also = False
 
     def _clone(self):

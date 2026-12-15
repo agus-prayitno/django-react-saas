@@ -15,10 +15,4 @@ class SoftDeleteUserManager(UserManager):
         return queryset.filter(is_deleted=False)
 
     def only_deleted(self):
-        if self.deleted_also:
-            return self.exclude(is_deleted=False)
-        raise ValueError('only_deleted can only be called with all_objects')
-
-
-
-
+        return self.get_queryset().only_deleted()

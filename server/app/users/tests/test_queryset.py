@@ -1,4 +1,5 @@
 import datetime
+import pickle
 
 from api.models import Company
 from api.tests.base_test import BaseTestCase
@@ -136,3 +137,10 @@ class SoftDeleteQuerySetTests(BaseTestCase):
         queryset = Company.all_objects.filter(name="Dead").order_by("pk").only_deleted()
 
         self.assertEqual(list(queryset.values_list("pk", flat=True)), [dead.pk])
+
+    def test_queryset_keeps_the_all_objects_flag_through_values_and_pickle(self):
+        queryset = Company.all_objects.all()
+
+        self.assertTrue(queryset.values("pk").deleted_also)
+        self.assertTrue(pickle.loads(pickle.dumps(queryset)).deleted_also)
+        self.assertFalse(Company.objects.all().deleted_also)

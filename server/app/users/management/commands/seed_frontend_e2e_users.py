@@ -3,6 +3,7 @@ from datetime import date
 from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
 
 from api.models import Company
 from users.models import AuthUser
@@ -31,9 +32,17 @@ class Command(BaseCommand):
             ("e2e-client@example.test", "Frontend", "Client", "dashboard_user"),
         )
         for email, first_name, last_name, role_name in accounts:
+            # A soft deleted account has its email renamed and the original
+            # moved to old_email, so match both to restore the same row.
+            existing = AuthUser.all_objects.filter(
+                Q(email=email) | Q(old_email=email)
+            ).first()
+            lookup = {"pk": existing.pk} if existing else {"email": email}
             user, _ = AuthUser.all_objects.update_or_create(
-                email=email,
+                **lookup,
                 defaults={
+                    "email": email,
+                    "old_email": "",
                     "username": email,
                     "first_name": first_name,
                     "last_name": last_name,
