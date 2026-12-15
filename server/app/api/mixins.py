@@ -114,6 +114,18 @@ class BulkDestroyModelMixin(GenericAPIView):
             self.check_object_permissions(request, obj)
             self.perform_destroy(obj)
 
+class FilterRequiredBulkDestroyMixin(BulkDestroyModelMixin):
+    """Bulk destroy that refuses to run unless the request names what to delete.
+
+    The filter backends always hand back a new queryset, so the base class check
+    (`qs is not filtered`) cannot tell a filtered request from an empty one.
+    """
+    required_filter_param = 'uuid'
+
+    def allow_bulk_destroy(self, qs, filtered):
+        return bool(self.request.query_params.get(self.required_filter_param))
+
+
 class GetUserOrEmptyMixing(GenericAPIView):
     def get_object(self):
         queryset = self.filter_queryset(self.get_queryset())

@@ -25,7 +25,7 @@ class ViewTestCase(BaseTestCase):
 
     def setUp(self):
         today = datetime.date.today()
-        base = {'from_date': today, 'to_date': today.replace(year=today.year + 1), 'volume': 20}
+        base = {'from_date': today, 'to_date': today + datetime.timedelta(days=365), 'volume': 20}
         self.company = Company.objects.create(name='Views Company', enable_login_uuid=False, **base)
         self.other_company = Company.objects.create(name='Views Other', enable_login_uuid=False, **base)
         self.admin = self.make_user('admin@views.test', self.company, 'demo_admin')
@@ -332,7 +332,6 @@ class HierarchyRequestTests(ViewTestCase):
         self.assertFalse(Hierarchy.objects.exists())
 
     def test_requesting_needs_a_login(self):
-        self.client.raise_request_exception = False
         self.assertEqual(self.client.post(self.path, {'manager': self.manager.id}).status_code, 401)
 
 
@@ -398,7 +397,6 @@ class ChangeStatusTests(ViewTestCase):
         self.assertIn('integrity', str(response.data['detail']).lower())
 
     def test_changing_status_needs_a_login(self):
-        self.client.raise_request_exception = False
         response = self.client.patch(f'/api/v1/request/{self.manager.id}/', {'status': 'approved'})
         self.assertEqual(response.status_code, 401)
 
@@ -467,7 +465,6 @@ class ProfileDetailTests(ViewTestCase):
 class UserSearchEdgeTests(ViewTestCase):
 
     def test_user_without_a_company_finds_nobody(self):
-        self.client.raise_request_exception = False
         loner = self.make_user('loner@views.test', None)
         self.login_as(loner)
         response = self.client.post('/api/v1/search/user/', {'text': 'views'}, format='json')
@@ -502,6 +499,11 @@ class CompanyBulkDeleteTests(ViewTestCase):
         response = self.client.delete(f'{self.path}?uuid={self.other_company.uuid}')
         self.assertEqual(response.status_code, 403)
         self.assertTrue(Company.objects.filter(pk=self.other_company.pk).exists())
+
+    def test_deleting_without_a_filter_is_refused_before_any_permission_check(self):
+        hr = self.make_user('hr2@views.test', self.company, 'hr_user')
+        self.login_as(hr)
+        self.assertEqual(self.client.delete(self.path).status_code, 400)
 
     def test_non_admin_cannot_delete_a_company(self):
         hr = self.make_user('hr@views.test', self.company, 'hr_user')
@@ -589,10 +591,6 @@ class SmallEndpointTests(ViewTestCase):
 class AnonymousAccessTests(ViewTestCase):
     """Every endpoint that is not meant to be public answers 401 without a token, never 500."""
 
-    def setUp(self):
-        super().setUp()
-        self.client.raise_request_exception = False
-
     def test_endpoints_refuse_anonymous_callers_with_401(self):
         calls = (
             ('post', '/api/v1/session/'),
@@ -635,3 +633,37 @@ class CompanyIpDetailTests(ViewTestCase):
     def test_admin_can_list_ip_addresses_of_any_company(self):
         self.login_as(self.admin)
         self.assertEqual(self.client.get(self.path(self.other_company)).status_code, 200)
+
+
+class MalformedInputTests(ViewTestCase):
+    """Bad ids and bad filters are client errors, not crashes."""
+
+    def test_bulk_deletes_and_reactivate_reject_a_malformed_uuid_filter(self):
+        self.login_as(self.admin)
+        for method, path in (
+            ('delete', '/api/v1/company/delete/?uuid=nope'),
+            ('delete', f'/api/v1/company/{self.company.uuid}/users/?uuid=nope'),
+            ('delete', f'/api/v1/company/{self.company.uuid}/users/?uuid=,'),
+            ('get', '/api/v1/reactivate_users/?uuid=nope'),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(getattr(self.client, method)(path).status_code, 400)
+        self.assertTrue(Company.objects.filter(pk=self.other_company.pk).exists())
+
+    def test_request_to_an_unknown_user_is_a_404(self):
+        self.login_as(self.plain)
+        for field in ('manager', 'subordinate'):
+            with self.subTest(field=field):
+                response = self.client.post('/api/v1/request/', {field: 999999})
+                self.assertEqual(response.status_code, 404)
+        self.assertFalse(Hierarchy.objects.exists())
+
+    def test_request_to_a_malformed_user_id_is_a_404(self):
+        self.login_as(self.plain)
+        self.assertEqual(self.client.post('/api/v1/request/', {'manager': 'abc'}).status_code, 404)
+
+    def test_status_change_and_resend_for_an_unknown_user_are_404(self):
+        self.login_as(self.plain)
+        self.assertEqual(self.client.patch('/api/v1/request/999999/', {'status': 'approved'}).status_code, 404)
+        self.assertEqual(self.client.patch('/api/v1/resend_invite/999999/').status_code, 404)
+        self.assertEqual(mail.outbox, [])

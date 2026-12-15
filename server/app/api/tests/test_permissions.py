@@ -3,10 +3,11 @@ import uuid
 from types import SimpleNamespace
 
 from django.contrib.auth.models import AnonymousUser, Group
+from django.core.management import call_command
 
 from api import permissions as perms
 from api.models import Company
-from users.models import AuthUser, Hierarchy, Session
+from users.models import Hierarchy, Session
 from .base_test import BaseTestCase
 
 
@@ -24,10 +25,11 @@ class PermissionTestCase(BaseTestCase):
     """Builds two companies and one user per role, then checks each permission class on its own."""
 
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
+        # the role groups must exist before users join them
+        call_command('seed_demo_roles', verbosity=0)
         today = datetime.date.today()
-        payload = {'from_date': today, 'to_date': today.replace(year=today.year + 1), 'volume': 100}
+        payload = {'from_date': today, 'to_date': today + datetime.timedelta(days=365), 'volume': 100}
         cls.company = Company.objects.create(name='Perm Company', enable_login_uuid=False, **payload)
         cls.other_company = Company.objects.create(name='Other Perm Company', enable_login_uuid=False, **payload)
         cls.admin = cls.make_user('Admin', 'Perm', cls.company, 'demo_admin')
@@ -49,14 +51,6 @@ class PermissionTestCase(BaseTestCase):
         if group:
             user.groups.add(Group.objects.get(name=group))
         return user
-
-    @classmethod
-    def tearDownClass(cls):
-        Session.objects.all().delete()
-        Hierarchy.objects.all().delete()
-        AuthUser.objects.all().hard_delete()
-        Company.objects.all().hard_delete()
-        super().tearDownClass()
 
 
 class SessionPermissionListTests(PermissionTestCase):
@@ -312,6 +306,12 @@ class HierarchyPermissionTests(PermissionTestCase):
         request = make_request(self.plain, 'POST', {'subordinate': self.outsider.pk})
         self.assertFalse(self.permission.has_permission(request, None))
 
+    def test_request_to_an_unknown_user_is_left_to_the_view(self):
+        for field in ('manager', 'subordinate'):
+            with self.subTest(field=field):
+                request = make_request(self.plain, 'POST', {field: 999999})
+                self.assertTrue(self.permission.has_permission(request, None))
+
     def test_request_naming_nobody_is_left_to_the_view(self):
         self.assertTrue(self.permission.has_permission(make_request(self.plain, 'POST', {}), None))
 
@@ -417,8 +417,8 @@ class SessionMemoPermissionTests(PermissionTestCase):
     permission = perms.SessionMemoPermission()
 
     @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
+    def setUpTestData(cls):
+        super().setUpTestData()
         cls.session = Session.objects.create(manager_id=cls.manager, subordinate_id=cls.sub,
                                              date='2019-03-03')
 

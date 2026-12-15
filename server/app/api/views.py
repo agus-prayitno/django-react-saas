@@ -11,14 +11,15 @@ from django.contrib.auth import get_user_model
 from django.utils.timezone import localtime
 
 from api.filters import CompanyIdFilter, UserIdFilter, SessionFilter
-from api.mixins import BulkUpdateModelMixin, BulkDestroyModelMixin, GetUserOrEmptyMixing
+from api.mixins import BulkUpdateModelMixin, FilterRequiredBulkDestroyMixin, GetUserOrEmptyMixing
 from api.parser import CsvParser
 from api.utils import MailAdapter
 from babel.dates import get_timezone_location, get_timezone_gmt, get_timezone
 from django.conf import settings
 from django.contrib.auth.admin import sensitive_post_parameters_m
+from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponse, HttpRequest
+from django.http import HttpResponse, HttpRequest, Http404
 from django.shortcuts import get_object_or_404
 from django.shortcuts import render
 from django.template.defaultfilters import date
@@ -59,6 +60,14 @@ from .serializers import LoginSerializer, CompanySerializer, PasswordResetSerial
     AdminAuthUserSerializer, SessionMemoSerializer, TimeZoneSerializer, UnlockPasswordResetSerializer, LoginWithEmpIdSerializer, CompanyIpListSerializer,check_ip
 
 
+def get_user_or_404(pk):
+    """A user by primary key; an unknown or malformed id is a 404, not a crash."""
+    try:
+        return get_object_or_404(AuthUser, pk=pk)
+    except (ValueError, TypeError):
+        raise Http404
+
+
 class CompanyUsersResultsSetPagination(PageNumberPagination):
     page_size = 10
     max_page_size = 100
@@ -71,7 +80,7 @@ class CompanyIpResultsSetPagination(PageNumberPagination):
     page_query_param = 'page_number'
     page_size_query_param = 'results_per_page'
 
-class CompanyUsers(BulkDestroyModelMixin, RetrieveAPIView):
+class CompanyUsers(FilterRequiredBulkDestroyMixin, RetrieveAPIView):
     """Class Based View API for retrieving list of users of a specific company"""
     lookup_field = 'uuid'
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
@@ -117,10 +126,6 @@ class CompanyUsers(BulkDestroyModelMixin, RetrieveAPIView):
 
     def delete(self, request, *args, **kwargs):
         return self.bulk_destroy(request, *args, **kwargs)
-
-    def allow_bulk_destroy(self, qs, filtered):
-        # the filter backends always return a new queryset, so ask for the uuid filter itself
-        return bool(self.request.query_params.get('uuid'))
 
     # we cant delete our own user
     def allow_delete_current_user(self, filtered):
@@ -489,7 +494,7 @@ class ChangeStatus(UpdateAPIView):
     # This also makes us do a complex query for the relationship instead of just searching it by id
     def get_object(self):
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
-        post_user = AuthUser.objects.get(pk=self.kwargs[lookup_url_kwarg])
+        post_user = get_user_or_404(self.kwargs[lookup_url_kwarg])
         try:
             obj = Hierarchy.objects.exclude(status="rejected").get(Q(manager=self.request.user, subordinate=post_user) |
                                                                    Q(manager=post_user, subordinate=self.request.user))
@@ -583,13 +588,13 @@ class CreateHierarchyRequest(CreateAPIView):
             # You are requesting to be someone's subordinate
             mail_type = 'subordinate'
             requestor = request.user
-            requestee = AuthUser.objects.get(id=request.data['manager'])
+            requestee = get_user_or_404(request.data['manager'])
             serializer = self.get_serializer(data=request.data, fields=["manager"])
         elif "subordinate" in request.data:
             # You are requesting to be someone's manager
             mail_type = 'manager'
             requestor = request.user
-            requestee = AuthUser.objects.get(id=request.data['subordinate'])
+            requestee = get_user_or_404(request.data['subordinate'])
             serializer = self.get_serializer(data=request.data, fields=["subordinate"])
         else:
             raise ValidationError({"detail": _("Manager or subordinate param required")})
@@ -611,7 +616,7 @@ class CreateHierarchyRequest(CreateAPIView):
 
 class ResendInvite(APIView):
     def get_object(self, pk):
-        post_user = AuthUser.objects.get(pk=pk)
+        post_user = get_user_or_404(pk)
         try:
             obj = Hierarchy.objects.exclude(status="rejected").get(Q(manager=self.request.user, subordinate=post_user) |
                                                                    Q(manager=post_user, subordinate=self.request.user))
@@ -746,6 +751,7 @@ class TranslationData(JSONCatalog, RetrieveAPIView):
         Return a dictionary with catalog and data formats for that language
     """
 
+    # public on purpose: the login screen loads its translations before anyone has a token
     permission_classes = ()
 
     def get(self, request, *args, **kwargs):
@@ -1001,15 +1007,12 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
         return self.partial_bulk_update(request, *args, **kwargs)
 
 
-class CompanyBulkDestroyAPIView(BulkDestroyModelMixin):
+class CompanyBulkDestroyAPIView(FilterRequiredBulkDestroyMixin):
     queryset = Company.objects.all()
     serializer_class = CompanyBulkDeleteSerializer
     filter_backends = (DjangoFilterBackend,)
     filterset_class = CompanyIdFilter
     permission_classes = (IsAuthenticated, CompanyDetailPermission)
-
-    def allow_bulk_destroy(self, qs, filtered):
-        return bool(self.request.query_params.get('uuid'))
 
     # we cant delete our own company
     def allow_delete_current_company(self, filtered):
@@ -1018,15 +1021,16 @@ class CompanyBulkDestroyAPIView(BulkDestroyModelMixin):
     def bulk_destroy(self, request, *args, **kwargs):
         qs = self.get_queryset()
         filtered = self.filter_queryset(qs)
+        if not self.allow_bulk_destroy(qs, filtered):
+            return Response(status=status.HTTP_400_BAD_REQUEST)
         # CompanyDetailPermission only has an object check, so run it for every
         # company before anything is deleted (one refusal stops the whole request)
         for obj in filtered:
             self.check_object_permissions(request, obj)
-        if not self.allow_bulk_destroy(qs, filtered):
-            return Response(status=status.HTTP_400_BAD_REQUEST)
         if not self.allow_delete_current_company(filtered):
             return Response(status=status.HTTP_400_BAD_REQUEST)
-        self.perform_bulk_destroy(request, filtered)
+        with transaction.atomic():
+            self.perform_bulk_destroy(request, filtered)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def perform_bulk_destroy(self, request, objects):
@@ -1050,7 +1054,8 @@ class ReactivateUsers(GenericAPIView):
         return not filtered.exclude(company=self.request.user.company).exists()
 
     def allow_send_email(self, qs, filtered):
-        return qs is not filtered
+        # the filter backend always returns a new queryset, so ask for the uuid filter itself
+        return bool(self.request.query_params.get('uuid'))
 
     def allow_reactivate_current_user(self, qs):
         return self.request.user not in qs

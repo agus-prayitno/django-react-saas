@@ -1,5 +1,8 @@
+import uuid
+
 from django.contrib.auth import get_user_model
 from django_filters.rest_framework import FilterSet, Filter, filters
+from rest_framework.exceptions import ValidationError
 
 from users.models import Session
 from .models import Company
@@ -11,6 +14,11 @@ class ListFilter(Filter):
             return qs
         self.lookup_expr = 'in'
         values = value.split(',')
+        for item in values:
+            try:
+                uuid.UUID(item)
+            except ValueError:
+                raise ValidationError({self.field_name: [f'"{item}" is not a valid UUID.']})
         return super(ListFilter, self).filter(qs, values)
 
 

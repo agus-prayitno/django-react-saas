@@ -248,24 +248,30 @@ class CompanyDetailPermission(permissions.BasePermission):
 
 class HierarchyPermission(permissions.BasePermission):
 
+    @staticmethod
+    def _find_user(pk):
+        try:
+            return get_user_model().objects.filter(pk=pk).first()
+        except (ValueError, TypeError):
+            return None
+
     def has_hierarchy_create_permission(self, request, view):
         user = request.user
         company = user.company
         request_manager = request.data.get('manager', None)
         request_subordinate = request.data.get('subordinate', None)
         if request_manager:
-            manager_company = get_user_model().objects.get(pk=request_manager).company
-            if not manager_company == company:
-                return False
-            else:
+            manager = self._find_user(request_manager)
+            # an unknown user is left to the view, which answers 404
+            if manager is None:
                 return True
+            return manager.company == company
 
         elif request_subordinate:
-            subordinate_company = get_user_model().objects.get(pk=request_subordinate).company
-            if not company == subordinate_company:
-                return False
-            else:
+            subordinate = self._find_user(request_subordinate)
+            if subordinate is None:
                 return True
+            return subordinate.company == company
         else:
             return True
 
