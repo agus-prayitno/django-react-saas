@@ -162,5 +162,5 @@ class CsvParser(BaseParser):
         for counter, row in enumerate(rows):
             row_data = dict(zip(header_field, row))
             row_data = self.validate_required_fields(row_data, counter)
-            data.append({k: v for k, v in row_data.items() if (v is not "" and v is not None)})
+            data.append({k: v for k, v in row_data.items() if (v != "" and v is not None)})
         return data
