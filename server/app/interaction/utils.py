@@ -16,10 +16,9 @@ class TagList(list):
 
     def __getitem__(self, item):
         result = list.__getitem__(self, item)
-        try:
+        if isinstance(item, slice):
             return TagList(result)
-        except TypeError:
-            return result
+        return result
 
     def __str__(self):
         if self.pretty_print:

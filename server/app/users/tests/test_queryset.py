@@ -69,14 +69,21 @@ class SoftDeleteQuerySetTests(BaseTestCase):
         self.assertEqual(AuthUser.all_objects.get(pk=user.pk).email, original)
 
     def test_undelete_restores_a_soft_deleted_company(self):
-        # Company.pre_save must look the row up with all_objects, or saving a
-        # soft deleted company raises Company.DoesNotExist.
+        # Saving a soft deleted company must not need a lookup through the
+        # default manager, which hides deleted rows.
         company = self.make_company("Back")
         Company.objects.filter(pk=company.pk).delete()
 
         Company.all_objects.filter(pk=company.pk).undelete()
 
         self.assertTrue(Company.objects.filter(pk=company.pk).exists())
+
+    def test_company_can_be_saved_with_an_explicit_id_that_has_no_row(self):
+        company = Company(id=987654, name="Fixture", from_date=self.today, volume=5)
+
+        company.save()
+
+        self.assertEqual(Company.all_objects.get(pk=987654).name, "Fixture")
 
     def test_undelete_refuses_a_sliced_queryset(self):
         with self.assertRaises(AssertionError):

@@ -1,5 +1,4 @@
 import json
-import unittest
 from unittest import mock
 
 from django.test import SimpleTestCase
@@ -28,11 +27,18 @@ class TagListTests(SimpleTestCase):
         self.assertIsInstance(result, TagList)
         self.assertEqual(list(result), ["b", "c"])
 
-    @unittest.expectedFailure
     def test_index_returns_the_tag_itself(self):
-        # BUG: TagList("alpha") succeeds (a string is iterable), so indexing a
-        # tag returns TagList(['a','l','p','h','a']) instead of "alpha".
-        self.assertEqual(TagList(["alpha", "beta"])[0], "alpha")
+        tag = TagList(["alpha", "beta"])[0]
+
+        self.assertEqual(tag, "alpha")
+        self.assertNotIsInstance(tag, TagList)
+
+    def test_negative_index_returns_the_tag_itself(self):
+        self.assertEqual(TagList(["alpha", "beta"])[-1], "beta")
+
+    def test_index_out_of_range_still_raises(self):
+        with self.assertRaises(IndexError):
+            TagList(["alpha"])[3]
 
 
 class TagListSerializerFieldTests(SimpleTestCase):
