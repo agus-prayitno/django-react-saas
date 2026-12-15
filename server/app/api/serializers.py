@@ -3,6 +3,7 @@ import datetime
 import hashlib
 import inspect
 import io
+import ipaddress
 import json
 import string
 import uuid
@@ -18,6 +19,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group
 from django.contrib.sites.shortcuts import get_current_site
+from django.core.exceptions import MultipleObjectsReturned, ObjectDoesNotExist
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import InMemoryUploadedFile
 
@@ -289,6 +291,7 @@ class HrAuthUserSerializer(LowAuthUserSerializer):
         return data
 
     def create(self, validated_data):
+        lang = get_language()
         try:
             groups = []
             if "hr_user" in validated_data:
@@ -298,7 +301,6 @@ class HrAuthUserSerializer(LowAuthUserSerializer):
 
             user = AuthUser.objects.create_user(**validated_data)
             user.set_unusable_password()
-            lang = get_language()
             if user.language:
                 activate(user.language)
             else:
@@ -308,13 +310,16 @@ class HrAuthUserSerializer(LowAuthUserSerializer):
                     user.groups.add(items["object"])
                 # if items["object"].name == "hr_user":
                 #     send_hr_mail(user.email)
-            activate(lang)
 
             return user
-        except :
+        except IntegrityError:
+            # The only database rule a valid request can break here is the unique employee ID per company.
             raise ValidationError({"detail": _("Employee ID is already being used within the company")})
+        finally:
+            activate(lang)
 
     def update(self, instance, validated_data):
+        lang = get_language()
         try:
             groups = []
             if "hr_user" in validated_data:
@@ -325,7 +330,6 @@ class HrAuthUserSerializer(LowAuthUserSerializer):
                 validated_data['employee_id'] = None
             for k, v in validated_data.items():
                 setattr(instance, k, v)
-            lang = get_language()
             if instance.language:
                 activate(instance.language)
             else:
@@ -347,10 +351,11 @@ class HrAuthUserSerializer(LowAuthUserSerializer):
                     elif items["object"] not in current_groups and items["value"]:
                         instance.groups.add(items["object"])
             instance.save()
-            activate(lang)
             return instance
-        except :
+        except IntegrityError:
             raise ValidationError({"detail": _("Employee ID is already being used within the company")})
+        finally:
+            activate(lang)
 
     class Meta:
         fields = (
@@ -435,7 +440,7 @@ class PasswordResetSerializer(serializers.Serializer):
     def validate_email(self, value):
         try:
             self.user = get_user_model().objects.get(email__iexact=value.lower())
-        except:
+        except (ObjectDoesNotExist, MultipleObjectsReturned):
             raise ValidationError(_("The e-mail address is not assigned to any user account"))
         if not self.user.is_activated == USER_STATUS_ACTIVE:
             raise ValidationError(_("User is not activated, cannot reset password"))
@@ -489,7 +494,7 @@ class UnlockPasswordResetSerializer(serializers.Serializer):
     def validate_email(self, value):
         try:
             self.user = get_user_model().objects.get(email__iexact=value.lower())
-        except:
+        except (ObjectDoesNotExist, MultipleObjectsReturned):
             raise ValidationError(_("The e-mail address is not assigned to any user account"))
         if not self.user.is_activated == USER_STATUS_ACTIVE:
             raise ValidationError(_("User is not activated, cannot reset password"))
@@ -550,7 +555,7 @@ class DjangoTokenSerializer(serializers.Serializer):
     def validate_userid(self, attrs):
         try:
             self.user = get_user_model().objects.get(uuid=uuid.UUID(attrs))
-        except:
+        except (ValueError, ObjectDoesNotExist):
             raise ValidationError(_("UUid invalid, user not found"))
         if not self.user.is_activated == USER_STATUS_ACTIVE:
             raise ValidationError(_("User is not activated, cannot reset password"))
@@ -1140,12 +1145,30 @@ class CompanyIpListSerializer(serializers.ModelSerializer):
         model = CompanyIpList
         fields = ('id','company','company_id', 'ip_address',)
 
+def _normalize_ip(value):
+    """Return a comparable form of an IP text, so IPv6 spellings of one address match.
+
+    "2001:DB8:0:0:0:0:0:1" and "2001:db8::1" give the same result, and an IPv4 mapped
+    address such as "::ffff:10.0.0.1" matches "10.0.0.1". Text that is not an IP
+    address is returned as is, so it only matches an identical entry.
+    """
+    text = (value or '').strip()
+    try:
+        address = ipaddress.ip_address(text)
+    except ValueError:
+        return text
+    if address.version == 6 and address.ipv4_mapped:
+        return str(address.ipv4_mapped)
+    return str(address)
+
+
 def check_ip(self, company_id,request):
     if company_id:
         company_ip_list = CompanyIpList.objects.filter(company_id=company_id).values_list('ip_address', flat=True)
         x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
         ip = x_forwarded_for.split(',')[0] if x_forwarded_for else request.META.get('REMOTE_ADDR')
-        if len(company_ip_list) != 0 and not ip in company_ip_list:
+        allowed = {_normalize_ip(item) for item in company_ip_list}
+        if len(allowed) != 0 and _normalize_ip(ip) not in allowed:
             return False
     return True
 

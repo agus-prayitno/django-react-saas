@@ -10,7 +10,7 @@ import piexif
 from django.conf import settings
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db.utils import Error
+from django.db.utils import Error, IntegrityError
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.utils.translation import get_language
 from PIL import Image
@@ -277,6 +277,18 @@ class PasswordResetRequestTests(BaseTestCase):
         with self.assertRaises(ValidationError):
             self.serializer().validate_email("nobody@example.test")
 
+    def test_rejects_an_email_that_matches_several_users(self):
+        for cls in (sers.PasswordResetSerializer, sers.UnlockPasswordResetSerializer):
+            with self.subTest(serializer=cls.__name__):
+                with mock.patch.object(sers.AuthUser.objects, "get", side_effect=AuthUser.MultipleObjectsReturned):
+                    with self.assertRaises(ValidationError):
+                        self.serializer(cls).validate_email("dup@example.test")
+
+    def test_an_unexpected_lookup_error_is_not_reported_as_an_unknown_email(self):
+        with mock.patch.object(sers.AuthUser.objects, "get", side_effect=RuntimeError("database down")):
+            with self.assertRaises(RuntimeError):
+                self.serializer().validate_email("someone@example.test")
+
     def test_rejects_a_user_who_is_not_active(self):
         other = self.create_user("Nia", "Nonactive", self.company)
         other.is_activated = "not_yet_active"
@@ -344,6 +356,35 @@ class CheckIpTests(BaseTestCase):
         CompanyIpList.objects.create(company=self.company, ip_address="10.0.0.1")
         request = self.request(REMOTE_ADDR="9.9.9.9", HTTP_X_FORWARDED_FOR="10.0.0.1, 172.16.0.1")
         self.assertTrue(sers.check_ip(None, self.company.id, request))
+
+    def test_matches_ipv6_however_it_is_spelled(self):
+        CompanyIpList.objects.create(company=self.company, ip_address="2001:db8::1")
+        for spelling in ("2001:DB8::1", "2001:db8:0:0:0:0:0:1", "2001:0db8:0000:0000:0000:0000:0000:0001"):
+            with self.subTest(spelling=spelling):
+                self.assertTrue(sers.check_ip(None, self.company.id, self.request(REMOTE_ADDR=spelling)))
+
+    def test_whitelist_entry_can_be_spelled_long_while_the_caller_uses_short(self):
+        CompanyIpList.objects.create(company=self.company, ip_address="2001:0DB8:0:0:0:0:0:1")
+        self.assertTrue(sers.check_ip(None, self.company.id, self.request(REMOTE_ADDR="2001:db8::1")))
+
+    def test_blocks_a_different_ipv6_address(self):
+        CompanyIpList.objects.create(company=self.company, ip_address="2001:db8::1")
+        self.assertFalse(sers.check_ip(None, self.company.id, self.request(REMOTE_ADDR="2001:db8::2")))
+
+    def test_an_ipv4_mapped_ipv6_caller_matches_the_ipv4_entry(self):
+        CompanyIpList.objects.create(company=self.company, ip_address="10.0.0.1")
+        self.assertTrue(sers.check_ip(None, self.company.id, self.request(REMOTE_ADDR="::ffff:10.0.0.1")))
+
+    def test_a_forwarded_ipv6_address_with_spaces_is_matched(self):
+        CompanyIpList.objects.create(company=self.company, ip_address="2001:db8::1")
+        request = self.request(REMOTE_ADDR="9.9.9.9", HTTP_X_FORWARDED_FOR=" 2001:DB8::1 , 172.16.0.1")
+        self.assertTrue(sers.check_ip(None, self.company.id, request))
+
+    def test_a_caller_with_no_address_is_blocked_when_a_whitelist_exists(self):
+        CompanyIpList.objects.create(company=self.company, ip_address="10.0.0.1")
+        request = RequestFactory().get("/")
+        request.META.pop("REMOTE_ADDR", None)
+        self.assertFalse(sers.check_ip(None, self.company.id, request))
 
     def test_whitelist_of_another_company_does_not_apply(self):
         other = Company.objects.create(name="Other", from_date=datetime.date.today(), volume=1)
@@ -797,11 +838,16 @@ class UserSerializerTests(BaseTestCase):
         self.assertFalse(user.has_usable_password())
         self.assertEqual(set(user.groups.values_list("name", flat=True)), {"hr_user"})
 
-    def test_create_reports_a_failure_as_a_validation_error(self):
-        with mock.patch.object(sers.AuthUser.objects, "create_user", side_effect=Exception("boom")):
+    def test_create_reports_a_duplicate_employee_id_as_a_validation_error(self):
+        with mock.patch.object(sers.AuthUser.objects, "create_user", side_effect=IntegrityError("duplicate")):
             with self.assertRaises(ValidationError) as ctx:
                 sers.HrAuthUserSerializer().create({"email": "a@example.test"})
         self.assertIn("detail", ctx.exception.detail)
+
+    def test_create_does_not_hide_unexpected_errors(self):
+        with mock.patch.object(sers.AuthUser.objects, "create_user", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                sers.HrAuthUserSerializer().create({"email": "a@example.test"})
 
     def test_update_changes_fields_and_clears_a_blank_employee_id(self):
         sers.HrAuthUserSerializer().update(self.user, {"department": "Ops", "employee_id": ""})
@@ -858,11 +904,37 @@ class UserSerializerTests(BaseTestCase):
         mail.assert_not_called()
         self.assertEqual(set(self.user.groups.values_list("name", flat=True)), {"dashboard_user"})
 
-    def test_update_reports_a_failure_as_a_validation_error(self):
-        instance = mock.MagicMock()
-        instance.save.side_effect = Exception("boom")
+    def test_update_reports_a_duplicate_employee_id_as_a_validation_error(self):
+        instance = mock.MagicMock(language="")
+        instance.save.side_effect = IntegrityError("duplicate")
         with self.assertRaises(ValidationError):
             sers.HrAuthUserSerializer().update(instance, {"department": "Ops"})
+
+    def test_update_does_not_hide_unexpected_errors(self):
+        instance = mock.MagicMock(language="")
+        instance.save.side_effect = RuntimeError("boom")
+        with self.assertRaises(RuntimeError):
+            sers.HrAuthUserSerializer().update(instance, {"department": "Ops"})
+
+    def test_update_puts_the_active_language_back_after_a_failure(self):
+        original = get_language()
+        other = next(code for code, _name in settings.LANGUAGES if code != original)
+        self.user.language = other
+        self.user.save = mock.Mock(side_effect=IntegrityError("duplicate"))
+        with self.assertRaises(ValidationError):
+            sers.HrAuthUserSerializer().update(self.user, {"department": "Ops"})
+        self.assertEqual(get_language(), original)
+
+    def test_create_puts_the_active_language_back_after_a_failure(self):
+        original = get_language()
+        other = next(code for code, _name in settings.LANGUAGES if code != original)
+        user = mock.MagicMock(language=other)
+        user.groups.add.side_effect = RuntimeError("boom")
+        data = {"email": "a@example.test", "hr_user": self.group_data("hr_user", True)}
+        with mock.patch.object(sers.AuthUser.objects, "create_user", return_value=user):
+            with self.assertRaises(RuntimeError):
+                sers.HrAuthUserSerializer().create(data)
+        self.assertEqual(get_language(), original)
 
     # AdminAuthUserSerializer
     def admin_serializer(self, instance=None):
