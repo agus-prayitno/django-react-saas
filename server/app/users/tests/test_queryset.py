@@ -46,6 +46,16 @@ class SoftDeleteQuerySetTests(BaseTestCase):
         with self.assertRaises(TypeError):
             Company.objects.values("name").delete()
 
+    def test_undelete_is_refused_after_values(self):
+        company = self.make_company("Valued")
+        with self.assertRaises(TypeError):
+            Company.all_objects.filter(pk=company.pk).values("name").undelete()
+
+    def test_hard_delete_is_refused_after_values(self):
+        company = self.make_company("Valued")
+        with self.assertRaises(TypeError):
+            Company.objects.filter(pk=company.pk).values("name").hard_delete()
+
     def test_undelete_restores_soft_deleted_rows(self):
         company = self.make_company("Home")
         user = self.create_user("Una", "Delete", company)

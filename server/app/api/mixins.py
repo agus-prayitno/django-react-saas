@@ -22,6 +22,9 @@ class BulkListSerializer(ListSerializer):
         if not all((bool(i) and not inspect.isclass(i)
                     for i in all_validated_data_by_id.keys())):
             raise ValidationError('')
+        # A PUT or PATCH keeps the identifier as the client sent it (a string), while the objects
+        # carry a UUID. Compare both as strings so every object finds its data.
+        all_validated_data_by_id = {str(key): value for key, value in all_validated_data_by_id.items()}
         objects_to_update = queryset.filter(**{
             '{}__in'.format(id_attr): all_validated_data_by_id.keys(),
         })
@@ -33,7 +36,7 @@ class BulkListSerializer(ListSerializer):
 
         for obj in objects_to_update:
             obj_id = getattr(obj, id_attr)
-            obj_validated_data = all_validated_data_by_id.get(obj_id)
+            obj_validated_data = all_validated_data_by_id.get(str(obj_id))
             updated_objects.append(self.child.update(obj, obj_validated_data))
 
         return updated_objects

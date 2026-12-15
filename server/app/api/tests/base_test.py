@@ -1,5 +1,6 @@
 from rest_framework.test import APITestCase
 from django.core.management import call_command
+from django.utils.translation import activate, get_language
 
 from api.serializers import LowAuthUserSerializer
 from users.models import AuthUser
@@ -14,6 +15,11 @@ class BaseTestCase(APITestCase):
     def setUpClass(cls):
         super().setUpClass()
         call_command('seed_demo_roles', verbosity=0)
+
+    def setUp(self):
+        super().setUp()
+        # Code under test may switch the active language; put it back after each test.
+        self.addCleanup(activate, get_language())
 
     @classmethod
     def assign(cls, template, first_name, last_name):

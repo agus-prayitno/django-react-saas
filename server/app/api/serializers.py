@@ -147,7 +147,7 @@ class AuthUserPhotoSerializer(serializers.ModelSerializer):
 
         _add_missing_thumbnails(validated_data)
         try:
-            user = AuthUser.objects.update_or_create(
+            user, _created = AuthUser.objects.update_or_create(
                 email='',
                 defaults={
                     'registration_photo': validated_data['registration_photo'],
@@ -163,14 +163,18 @@ class AuthUserPhotoSerializer(serializers.ModelSerializer):
         if 'registration_photo' in validated_data:
             _add_missing_thumbnails(validated_data)
         try:
-            user = instance.update(**validated_data)
+            for key, value in validated_data.items():
+                setattr(instance, key, value)
+            instance.save()
         except Error as error:
             raise serializers.ValidationError(f"Could not save the photo. ({error.__cause__})")
-        return user
+        return instance
 
     class Meta:
         model = AuthUser
         fields = ('registration_photo', 'registration_photo_thumbnail1', 'registration_photo_thumbnail2')
+        # A photo upload without a photo is a client error (400), not a crash inside create().
+        extra_kwargs = {'registration_photo': {'required': True, 'allow_null': False}}
 
 
 class AuthGroupSerializer(serializers.ModelSerializer):
@@ -985,14 +989,15 @@ class TaskBulkListSerializer(BulkListSerializer):
             '{}__in'.format(id_attr): all_validated_data_by_id.keys(),
         })
 
+        # Check this first: with no matching users there is no company user to read below.
+        if len(all_validated_data_by_id) != objects_to_update.count():
+            raise ValidationError({"details": gettext('Could not find all objects to update.')})
+
         company_user = objects_to_update.first()
         # check if all users are activated if not place different in list which will make the set.count different than 1
         lista = set([x["is_activated"] for x in all_validated_data])
         if USER_STATUS_ACTIVE in lista and len(lista) == 1:
             company_user.company.validate_remaining_licences(objects_to_update.count())
-
-        if len(all_validated_data_by_id) != objects_to_update.count():
-            raise ValidationError({"details": gettext('Could not find all objects to update.')})
 
         all_validated_data_by_id_for_email = copy.deepcopy(all_validated_data_by_id)
         for items in objects_to_update:
@@ -1036,7 +1041,8 @@ class UserActivationSerializer(serializers.ModelSerializer, BulkSerializerMixin)
     uuid = serializers.UUIDField()
 
     def validate(self, data):
-        if self.context["request"].user.uuid == uuid:
+        # Skip the logged in user's own entry, so nobody can change their own activation.
+        if self.context["request"].user.uuid == data.get("uuid"):
             return {}
         return data
 

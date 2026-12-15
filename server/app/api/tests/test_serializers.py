@@ -1,5 +1,8 @@
 import datetime
 import io
+import json
+import tempfile
+import unittest
 from types import SimpleNamespace
 from unittest import mock
 
@@ -8,7 +11,8 @@ from django.conf import settings
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.utils import Error
-from django.test import RequestFactory, SimpleTestCase
+from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.utils.translation import get_language
 from PIL import Image
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -16,7 +20,8 @@ from api import serializers as sers
 from api.models import Company, CompanyIpList
 from api.tests.base_test import BaseTestCase
 from api.utils import TokenGenerator, user_pk_to_url_str
-from users.models import Hierarchy, Session, USER_STATUS_ACTIVE
+from django_celery_beat.models import PeriodicTask
+from users.models import AuthUser, Hierarchy, Session, USER_STATUS_ACTIVE
 
 
 def png_bytes(size=(40, 20), color="red"):
@@ -603,3 +608,485 @@ class BulkListSerializerTests(BaseTestCase):
         missing = [{"uuid": "00000000-0000-0000-0000-000000000000", "name": "x", "volume": 1}]
         with self.assertRaises(ValidationError):
             serializer.update(Company.objects.all(), missing)
+
+
+class PhotoSerializerTests(BaseTestCase):
+    def setUp(self):
+        super().setUp()
+        media = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(override_settings(MEDIA_ROOT=media))
+        self.company = Company.objects.create(name="Acme", from_date=datetime.date.today(), volume=10)
+        payload = self.assign(self.temp, "Pia", "Photo")
+        self.user = AuthUser.objects.create_user(is_activated="active", company=self.company, **payload)
+
+    def photo(self):
+        return {"registration_photo": SimpleUploadedFile("me.png", png_bytes(), "image/png")}
+
+    def test_create_without_a_photo_returns_nothing(self):
+        self.assertIsNone(sers.AuthUserPhotoSerializer().create({}))
+
+    def test_create_stores_the_photo_and_both_thumbnails(self):
+        user = sers.AuthUserPhotoSerializer().create(self.photo())
+        self.assertIsInstance(user, AuthUser)
+        self.assertTrue(user.registration_photo.name)
+        self.assertTrue(user.registration_photo_thumbnail1.name)
+        self.assertTrue(user.registration_photo_thumbnail2.name)
+
+    def test_create_turns_a_database_error_into_a_validation_error(self):
+        # The database is the boundary here, so the failure is simulated.
+        with mock.patch.object(sers.AuthUser.objects, "update_or_create", side_effect=Error("boom")):
+            with self.assertRaises(ValidationError) as ctx:
+                sers.AuthUserPhotoSerializer().create(self.photo())
+        self.assertIn("Could not save the photo", str(ctx.exception.detail[0]))
+
+    def test_update_saves_the_photo_and_thumbnails_and_returns_the_user(self):
+        result = sers.AuthUserPhotoSerializer().update(self.user, self.photo())
+        self.assertIs(result, self.user)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.registration_photo.name)
+        self.assertTrue(self.user.registration_photo_thumbnail1.name)
+        self.assertTrue(self.user.registration_photo_thumbnail2.name)
+
+    def test_update_without_a_photo_still_saves_the_other_fields(self):
+        thumb = SimpleUploadedFile("t.png", png_bytes(), "image/png")
+        result = sers.AuthUserPhotoSerializer().update(self.user, {"registration_photo_thumbnail2": thumb})
+        self.assertIs(result, self.user)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.registration_photo_thumbnail2.name)
+
+    def test_update_turns_a_database_error_into_a_validation_error(self):
+        self.user.save = mock.Mock(side_effect=Error("boom"))
+        with self.assertRaises(ValidationError):
+            sers.AuthUserPhotoSerializer().update(self.user, self.photo())
+
+    def test_the_upload_endpoint_answers_with_the_stored_photo_addresses(self):
+        self.login(self.user.email, "test1234")
+        response = self.client.post("/api/v1/auth_user/photos/", self.photo(), format="multipart")
+        self.assertEqual(response.status_code, 201, response.data)
+        for field in ("registration_photo", "registration_photo_thumbnail1", "registration_photo_thumbnail2"):
+            with self.subTest(field=field):
+                self.assertTrue(response.data[field])
+
+    def test_the_upload_endpoint_rejects_a_request_without_a_photo(self):
+        self.login(self.user.email, "test1234")
+        response = self.client.post("/api/v1/auth_user/photos/", {}, format="multipart")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("registration_photo", response.data)
+
+
+class UserSerializerTests(BaseTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        today = datetime.date.today()
+        cls.company = Company.objects.create(name="Acme", from_date=today, volume=10)
+        cls.other_company = Company.objects.create(name="Other", from_date=today, volume=10)
+        cls.admin = cls.make_user("Ada", "Admin", cls.company)
+        cls.user = cls.make_user("Uli", "User", cls.company)
+
+    @classmethod
+    def make_user(cls, first_name, last_name, company):
+        payload = cls.assign(cls.temp, first_name, last_name)
+        return AuthUser.objects.create_user(is_activated="active", company=company, **payload)
+
+    def ctx(self, user=None):
+        return {"request": SimpleNamespace(user=user or self.admin)}
+
+    def group_data(self, name, value):
+        return {"object": Group.objects.get(name=name), "value": value}
+
+    # LowAuthUserSerializer
+    def test_active_language_uses_the_user_language_when_it_is_configured(self):
+        self.user.language = settings.LANGUAGES[0][0]
+        data = sers.LowAuthUserSerializer(self.user).data
+        self.assertEqual(data["active_language"], settings.LANGUAGES[0][0])
+
+    def test_active_language_falls_back_to_the_current_language(self):
+        self.user.language = "xx"
+        data = sers.LowAuthUserSerializer(self.user).data
+        self.assertEqual(data["active_language"], get_language())
+
+    def test_representation_lists_each_group_of_the_user_as_true(self):
+        self.user.groups.add(Group.objects.get(name="hr_user"))
+        data = sers.LowAuthUserSerializer(self.user).data
+        self.assertIs(data["hr_user"], True)
+        self.assertNotIn("dashboard_user", data)
+
+    def test_update_saves_changes_and_turns_a_blank_employee_id_into_null(self):
+        serializer = sers.LowAuthUserSerializer()
+        serializer.update(self.user, {"department": "Ops", "employee_id": ""})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.department, "Ops")
+        self.assertIsNone(self.user.employee_id)
+
+    def test_update_adds_thumbnails_when_a_photo_is_sent(self):
+        media = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(override_settings(MEDIA_ROOT=media))
+        data = {"registration_photo": SimpleUploadedFile("me.png", png_bytes(), "image/png")}
+        sers.LowAuthUserSerializer().update(self.user, data)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.registration_photo_thumbnail1.name)
+        self.assertTrue(self.user.registration_photo_thumbnail2.name)
+
+    # HrAuthUserSerializer
+    def test_email_check_rejects_an_address_in_use_regardless_of_case(self):
+        with self.assertRaises(ValidationError):
+            sers.HrAuthUserSerializer().validate_email(self.user.email.upper())
+
+    def test_email_check_accepts_a_new_address(self):
+        self.assertEqual(sers.HrAuthUserSerializer().validate_email("new@example.test"), "new@example.test")
+
+    def test_email_check_is_skipped_when_updating(self):
+        serializer = sers.HrAuthUserSerializer(self.user)
+        self.assertEqual(serializer.validate_email(self.user.email), self.user.email)
+
+    def test_email_check_rejects_an_address_that_matches_many_users(self):
+        with mock.patch.object(sers.AuthUser.objects, "get", side_effect=AuthUser.MultipleObjectsReturned):
+            with self.assertRaises(ValidationError):
+                sers.HrAuthUserSerializer().validate_email("dup@example.test")
+
+    def test_group_flags_become_the_group_and_a_value(self):
+        serializer = sers.HrAuthUserSerializer()
+        hr = serializer.validate_hr_user(True)
+        dash = serializer.validate_dashboard_user(False)
+        self.assertEqual((hr["object"].name, hr["value"]), ("hr_user", True))
+        self.assertEqual((dash["object"].name, dash["value"]), ("dashboard_user", False))
+        self.assertIs(serializer.validate_hr_user(False)["value"], False)
+        self.assertIs(serializer.validate_dashboard_user(True)["value"], True)
+
+    def test_validate_copies_the_email_into_the_username(self):
+        data = sers.HrAuthUserSerializer(context=self.ctx()).validate({"email": "x@example.test"})
+        self.assertEqual(data["username"], "x@example.test")
+
+    def test_validate_defaults_the_company_to_the_one_of_the_requester(self):
+        data = sers.HrAuthUserSerializer(context=self.ctx()).validate({})
+        self.assertEqual(data["company"], self.admin.company)
+
+    def test_validate_keeps_a_company_that_was_sent(self):
+        data = sers.HrAuthUserSerializer(context=self.ctx()).validate({"company": self.other_company})
+        self.assertEqual(data["company"], self.other_company)
+
+    def test_validate_blocks_changing_hr_access_of_the_logged_in_account(self):
+        data = {"email": self.admin.email, "hr_user": self.group_data("hr_user", False)}
+        with self.assertRaises(ValidationError):
+            sers.HrAuthUserSerializer(context=self.ctx()).validate(data)
+
+    def test_validate_blocks_changing_dashboard_access_of_the_logged_in_account(self):
+        data = {"email": self.admin.email, "dashboard_user": self.group_data("dashboard_user", True)}
+        with self.assertRaises(ValidationError):
+            sers.HrAuthUserSerializer(context=self.ctx()).validate(data)
+
+    def test_validate_allows_changing_access_of_another_account(self):
+        data = {"email": self.user.email, "hr_user": self.group_data("hr_user", True)}
+        result = sers.HrAuthUserSerializer(context=self.ctx()).validate(data)
+        self.assertIn("hr_user", result)
+
+    def test_validate_adds_thumbnails_when_a_photo_is_sent(self):
+        data = {"registration_photo": SimpleUploadedFile("me.png", png_bytes(), "image/png")}
+        result = sers.HrAuthUserSerializer(context=self.ctx()).validate(data)
+        self.assertIn("registration_photo_thumbnail1", result)
+        self.assertIn("registration_photo_thumbnail2", result)
+
+    def test_create_makes_a_user_without_a_usable_password_and_adds_chosen_groups(self):
+        data = {
+            "email": "fresh@example.test", "username": "fresh@example.test", "company": self.company,
+            "first_name": "Fay", "last_name": "Fresh",
+            "hr_user": self.group_data("hr_user", True),
+            "dashboard_user": self.group_data("dashboard_user", False),
+        }
+        user = sers.HrAuthUserSerializer().create(data)
+        self.assertFalse(user.has_usable_password())
+        self.assertEqual(set(user.groups.values_list("name", flat=True)), {"hr_user"})
+
+    def test_create_reports_a_failure_as_a_validation_error(self):
+        with mock.patch.object(sers.AuthUser.objects, "create_user", side_effect=Exception("boom")):
+            with self.assertRaises(ValidationError) as ctx:
+                sers.HrAuthUserSerializer().create({"email": "a@example.test"})
+        self.assertIn("detail", ctx.exception.detail)
+
+    def test_update_changes_fields_and_clears_a_blank_employee_id(self):
+        sers.HrAuthUserSerializer().update(self.user, {"department": "Ops", "employee_id": ""})
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.department, "Ops")
+        self.assertIsNone(self.user.employee_id)
+
+    def test_update_grants_hr_access_and_mails_an_active_user(self):
+        with mock.patch("users.tasks.MailAdapter.send_mail") as mail:
+            sers.HrAuthUserSerializer().update(self.user, {"hr_user": self.group_data("hr_user", True)})
+        mail.assert_called_once()
+        self.assertEqual(mail.call_args.kwargs["email"], self.user.email)
+        self.assertEqual(mail.call_args.kwargs["template"], "emails/user_hr_email.html")
+        self.assertTrue(self.user.groups.filter(name="hr_user").exists())
+
+    def test_update_grants_hr_access_without_mail_for_a_user_not_yet_active(self):
+        self.user.is_activated = "not_yet_active"
+        with mock.patch("users.tasks.MailAdapter.send_mail") as mail:
+            sers.HrAuthUserSerializer().update(self.user, {"hr_user": self.group_data("hr_user", True)})
+        mail.assert_not_called()
+        self.assertTrue(self.user.groups.filter(name="hr_user").exists())
+
+    def test_update_removes_hr_access_and_mails_an_active_user(self):
+        self.user.groups.add(Group.objects.get(name="hr_user"))
+        with mock.patch("users.tasks.MailAdapter.send_mail") as mail:
+            sers.HrAuthUserSerializer().update(self.user, {"hr_user": self.group_data("hr_user", False)})
+        mail.assert_called_once()
+        self.assertEqual(mail.call_args.kwargs["email"], self.user.email)
+        self.assertEqual(mail.call_args.kwargs["template"], "emails/user_hr_removed_email.html")
+        self.assertFalse(self.user.groups.filter(name="hr_user").exists())
+
+    def test_update_removes_hr_access_without_mail_for_a_user_not_yet_active(self):
+        self.user.groups.add(Group.objects.get(name="hr_user"))
+        self.user.is_activated = "not_yet_active"
+        with mock.patch("users.tasks.MailAdapter.send_mail") as mail:
+            sers.HrAuthUserSerializer().update(self.user, {"hr_user": self.group_data("hr_user", False)})
+        mail.assert_not_called()
+        self.assertFalse(self.user.groups.filter(name="hr_user").exists())
+
+    def test_update_adds_and_removes_dashboard_access(self):
+        serializer = sers.HrAuthUserSerializer()
+        serializer.update(self.user, {"dashboard_user": self.group_data("dashboard_user", True)})
+        self.assertTrue(self.user.groups.filter(name="dashboard_user").exists())
+        serializer.update(self.user, {"dashboard_user": self.group_data("dashboard_user", False)})
+        self.assertFalse(self.user.groups.filter(name="dashboard_user").exists())
+
+    def test_update_keeps_groups_that_already_match(self):
+        self.user.groups.add(Group.objects.get(name="dashboard_user"))
+        with mock.patch("users.tasks.MailAdapter.send_mail") as mail:
+            sers.HrAuthUserSerializer().update(self.user, {
+                "dashboard_user": self.group_data("dashboard_user", True),
+                "hr_user": self.group_data("hr_user", False),
+            })
+        mail.assert_not_called()
+        self.assertEqual(set(self.user.groups.values_list("name", flat=True)), {"dashboard_user"})
+
+    def test_update_reports_a_failure_as_a_validation_error(self):
+        instance = mock.MagicMock()
+        instance.save.side_effect = Exception("boom")
+        with self.assertRaises(ValidationError):
+            sers.HrAuthUserSerializer().update(instance, {"department": "Ops"})
+
+    # AdminAuthUserSerializer
+    def admin_serializer(self, instance=None):
+        return sers.AdminAuthUserSerializer(instance, context=self.ctx())
+
+    def test_admin_rejects_an_employee_id_already_used_in_the_company(self):
+        self.user.employee_id = "E1"
+        self.user.save()
+        with self.assertRaises(ValidationError) as ctx:
+            self.admin_serializer().validate({"employee_id": "E1", "company": self.company})
+        self.assertIn("employee_id", ctx.exception.detail)
+
+    def test_admin_allows_the_same_employee_id_in_another_company(self):
+        self.user.employee_id = "E1"
+        self.user.save()
+        attrs = self.admin_serializer().validate({"employee_id": "E1", "company": self.other_company})
+        self.assertEqual(attrs["employee_id"], "E1")
+
+    def test_admin_allows_a_user_to_keep_their_own_employee_id(self):
+        self.user.employee_id = "E1"
+        self.user.save()
+        attrs = self.admin_serializer(self.user).validate({"employee_id": "E1"})
+        self.assertEqual(attrs["employee_id"], "E1")
+
+    def test_admin_rejects_taking_the_employee_id_of_a_colleague_on_update(self):
+        self.user.employee_id = "E1"
+        self.user.save()
+        self.admin.employee_id = "E2"
+        self.admin.save()
+        with self.assertRaises(ValidationError):
+            self.admin_serializer(self.admin).validate({"employee_id": "E1"})
+
+
+class PasswordResetSaveTests(BaseTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        today = datetime.date.today()
+        cls.company = Company.objects.create(name="Acme", from_date=today, volume=10,
+                                             to_date=today.replace(year=today.year + 1))
+        cls.user = cls.create_user("Rita", "Request", cls.company)
+
+    def send(self, cls=sers.PasswordResetSerializer, bounceback="client", language="en"):
+        self.user.language = language
+        self.user.save()
+        request = RequestFactory().post("/")
+        request.data = {"bounceback_url": bounceback}
+        serializer = cls(data={"email": self.user.email}, context={"request": request})
+        self.assertTrue(serializer.is_valid(), serializer.errors)
+        with mock.patch.object(sers, "MailAdapter") as adapter:
+            serializer.save()
+        return adapter.return_value.send_mail.call_args.kwargs
+
+    def test_reset_mail_goes_to_the_user_with_a_link_to_the_client_app(self):
+        sent = self.send()
+        self.assertEqual(sent["email"], self.user.email)
+        self.assertEqual(sent["template"], "emails/lost_password_email.html")
+        self.assertTrue(sent["context"]["password_reset_url"].startswith(settings.FRONTEND_URL + "/reset_confirm/"))
+
+    def test_reset_mail_links_to_the_admin_app_when_asked(self):
+        sent = self.send(bounceback="admin")
+        self.assertTrue(sent["context"]["password_reset_url"].startswith(settings.HR_ADMIN_URL + "/reset_confirm/"))
+
+    def test_reset_link_carries_the_language_of_the_user(self):
+        sent = self.send(language="en")
+        self.assertTrue(sent["context"]["password_reset_url"].endswith("?language=en"))
+
+    def test_reset_link_has_no_language_when_the_user_has_none(self):
+        sent = self.send(language="")
+        self.assertNotIn("language=", sent["context"]["password_reset_url"])
+
+    def test_reset_replaces_the_old_password(self):
+        self.send()
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.check_password("test1234"))
+
+    def test_unlock_mail_links_to_the_admin_app_when_asked(self):
+        sent = self.send(sers.UnlockPasswordResetSerializer, bounceback="admin")
+        self.assertEqual(sent["template"], "emails/password_reset_email.html")
+        self.assertTrue(sent["context"]["password_reset_url"].startswith(settings.HR_ADMIN_URL + "/reset_confirm/"))
+
+    def test_unlock_mail_links_to_the_client_app_by_default(self):
+        sent = self.send(sers.UnlockPasswordResetSerializer, language="")
+        self.assertTrue(sent["context"]["password_reset_url"].startswith(settings.FRONTEND_URL + "/reset_confirm/"))
+
+
+class ProfileAndSessionExtraTests(BaseTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.company = Company.objects.create(name="Acme", from_date=datetime.date.today(), volume=10)
+        cls.manager = cls.create_user("Mia", "Manager", cls.company)
+        cls.sub = cls.create_user("Sam", "Sub", cls.company)
+
+    def link(self, status="sent", requester=None):
+        return Hierarchy.objects.create(manager=self.manager, subordinate=self.sub, status=status,
+                                        requester=requester or self.sub)
+
+    def test_language_serializer_passes_the_value_through(self):
+        self.assertEqual(sers.LanguageSerializer().validated_language("ja"), "ja")
+
+    def test_status_and_requester_are_read_for_a_subordinate_listing(self):
+        self.link(status="approved", requester=self.manager)
+        context = {"role": "subordinate", "request": SimpleNamespace(user=self.manager)}
+        serializer = sers.ManagerSubProfileSerializer(context=context)
+        self.assertEqual(serializer.get_status(self.sub), "approved")
+        self.assertEqual(serializer.get_requester_id(self.sub), self.manager.pk)
+
+    def test_status_and_requester_are_read_for_a_manager_listing(self):
+        self.link(status="sent", requester=self.sub)
+        context = {"role": "manager", "request": SimpleNamespace(user=self.sub)}
+        serializer = sers.ManagerSubProfileSerializer(context=context)
+        self.assertEqual(serializer.get_status(self.manager), "sent")
+        self.assertEqual(serializer.get_requester_id(self.manager), self.sub.pk)
+
+    def test_rejected_links_are_ignored_when_reading_status(self):
+        self.link(status="rejected")
+        context = {"role": "subordinate", "request": SimpleNamespace(user=self.manager)}
+        with self.assertRaises(Hierarchy.DoesNotExist):
+            sers.ManagerSubProfileSerializer(context=context).get_status(self.sub)
+
+    def test_session_update_works_for_a_manager_with_a_configured_language(self):
+        self.manager.language = settings.LANGUAGES[0][0]
+        session = Session.objects.create(subordinate_id=self.sub, manager_id=self.manager,
+                                         date="2030-01-01T10:00:00Z", length=30)
+        data = {"subordinate_id": self.sub, "manager_id": self.manager, "subordinate_rating": 3,
+                "date": datetime.datetime(2030, 2, 2, 9, 0, tzinfo=datetime.timezone.utc), "length": 45}
+        serializer = sers.SessionUpdateSerializer(context={"request": RequestFactory().get("/")})
+        with mock.patch.object(sers, "MailAdapter") as adapter:
+            serializer.update(session, data)
+        adapter.return_value.send_mail.assert_called_once()
+        self.assertEqual(adapter.return_value.send_mail.call_args.kwargs["email"], self.manager.email)
+        session.refresh_from_db()
+        self.assertEqual((session.subordinate_rating, session.length), (3, 45))
+
+
+class TaskBulkSerializerTests(BaseTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        today = datetime.date.today()
+        cls.company = Company.objects.create(name="Acme", from_date=today, volume=10,
+                                             to_date=today.replace(year=today.year + 1))
+        cls.admin = cls.make_user("Ada", "Admin", cls.company)
+        cls.pending = cls.make_user("Pia", "Pending", cls.company)
+        cls.pending.is_activated = "not_yet_active"
+        cls.pending.save()
+
+    @classmethod
+    def make_user(cls, first_name, last_name, company):
+        payload = cls.assign(cls.temp, first_name, last_name)
+        return AuthUser.objects.create_user(is_activated="active", company=company, **payload)
+
+    def serializer(self, **context):
+        return sers.UserActivationSerializer(many=True, context=context)
+
+    def item(self, user, status="active"):
+        return {"uuid": user.uuid, "is_activated": status}
+
+    def test_blank_items_are_dropped_before_updating(self):
+        serializer = self.serializer(activation_date=datetime.datetime(2031, 1, 2, 3, 4, tzinfo=datetime.timezone.utc))
+        result = serializer.update(AuthUser.objects.all(), [{}, self.item(self.pending)])
+        self.assertIn("user_response", result)
+        self.pending.refresh_from_db()
+        self.assertEqual(self.pending.is_activated, "active")
+
+    def test_an_empty_identifier_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            self.serializer().update(AuthUser.objects.all(), [{"uuid": "", "is_activated": "active"}])
+
+    def test_a_listed_user_that_does_not_exist_is_reported(self):
+        ghost = {"uuid": "00000000-0000-0000-0000-000000000000", "is_activated": "active"}
+        with self.assertRaises(ValidationError) as ctx:
+            self.serializer().update(AuthUser.objects.all(), [self.item(self.pending), ghost])
+        self.assertIn("details", ctx.exception.detail)
+
+    def test_asking_only_for_unknown_users_is_a_validation_error_not_a_crash(self):
+        ghost = {"uuid": "00000000-0000-0000-0000-000000000000", "is_activated": "active"}
+        with self.assertRaises(ValidationError) as ctx:
+            self.serializer().update(AuthUser.objects.all(), [ghost])
+        self.assertIn("details", ctx.exception.detail)
+
+    def test_a_list_left_empty_after_dropping_blank_items_changes_nobody(self):
+        with mock.patch("users.tasks.MailAdapter.send_mail") as mail:
+            result = self.serializer().update(AuthUser.objects.all(), [{}])
+        self.assertIn("user_response", result)
+        mail.assert_not_called()
+        self.pending.refresh_from_db()
+        self.assertEqual(self.pending.is_activated, "not_yet_active")
+
+    def test_a_scheduled_activation_runs_now_and_schedules_the_emails(self):
+        when = datetime.datetime(2031, 1, 2, 3, 4, tzinfo=datetime.timezone.utc)
+        serializer = self.serializer(activation_date=when)
+        result = serializer.update(AuthUser.objects.all(), [self.item(self.pending)])
+        self.assertIn("user_response", result)
+        self.assertEqual(result["email_response"], "Email scheduled for sending")
+        self.pending.refresh_from_db()
+        self.assertEqual(self.pending.is_activated, "active")
+        scheduled = PeriodicTask.objects.get(task="users.tasks.send_emails")
+        self.assertTrue(scheduled.one_off)
+        self.assertEqual(scheduled.crontab.hour, "3")
+        self.assertEqual(scheduled.crontab.minute, "4")
+        self.assertEqual(scheduled.expires, when + datetime.timedelta(days=30))
+        previous = json.loads(scheduled.args)[0][str(self.pending.uuid)]["previous_is_activated"]
+        self.assertEqual(previous, "not_yet_active")
+
+    def test_scheduling_the_same_time_twice_does_not_report_a_second_email(self):
+        when = datetime.datetime(2031, 1, 2, 3, 4, tzinfo=datetime.timezone.utc)
+        self.serializer(activation_date=when).update(AuthUser.objects.all(), [self.item(self.pending)])
+        again = self.serializer(activation_date=when).update(AuthUser.objects.all(), [self.item(self.pending)])
+        self.assertNotIn("email_response", again)
+        self.assertEqual(PeriodicTask.objects.filter(task="users.tasks.send_emails").count(), 1)
+
+    def test_a_user_cannot_change_their_own_activation(self):
+        request = SimpleNamespace(user=self.admin)
+        serializer = sers.UserActivationSerializer(context={"request": request})
+        self.assertEqual(serializer.validate({"uuid": self.admin.uuid, "is_activated": "active"}), {})
+
+    def test_another_users_activation_passes_validation_unchanged(self):
+        request = SimpleNamespace(user=self.admin)
+        serializer = sers.UserActivationSerializer(context={"request": request})
+        data = {"uuid": self.pending.uuid, "is_activated": "active"}
+        self.assertEqual(serializer.validate(data), data)
+
+
+class BulkListSerializerExtraTests(BaseTestCase):
+    def test_update_rejects_an_empty_identifier(self):
+        serializer = sers.CompanyBulkDeleteSerializer(many=True)
+        with self.assertRaises(ValidationError):
+            serializer.update(Company.objects.all(), [{"uuid": "", "name": "x"}])

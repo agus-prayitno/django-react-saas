@@ -8,16 +8,18 @@ from simple_history.models import HistoricalRecords
 
 from api.utils import SafeDeleteHelper
 from users.managers import SoftDeleteUserManager
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_ipv4_address,validate_ipv6_address
 
 def ip_validator(ip):
+    # Django's own validators raise Django's ValidationError, so that is the one to catch and raise.
     try:
         validate_ipv4_address(ip)
-    except ValidationError:
+    except DjangoValidationError:
         try:
             validate_ipv6_address(ip)
-        except ValidationError:
-            raise ValidationError(_('Enter a valid IPv4 or IPv6 address.'), code='invalid')
+        except DjangoValidationError:
+            raise DjangoValidationError(_('Enter a valid IPv4 or IPv6 address.'), code='invalid')
 
 class SoftDeleteModel(models.Model):
     is_deleted = models.BooleanField(default=False)
@@ -68,7 +70,8 @@ class Company(SoftDeleteModel):
 
 class CompanyIpList(models.Model):
     company = models.ForeignKey(Company, on_delete=models.SET_NULL, related_name='ip_list', null=True)
-    ip_address = models.CharField(_('Ip _address'), max_length=15, validators=[ip_validator] )
+    # 45 characters is the standard upper bound for the text form of an IPv6 address.
+    ip_address = models.CharField(_('Ip _address'), max_length=45, validators=[ip_validator] )
 
     class Meta:
         unique_together = ['company', 'ip_address']

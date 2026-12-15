@@ -103,6 +103,19 @@ class ActivateUsersTests(ActivationTestCase):
         self.assertEqual(401, response.status_code)
 
     @patch("users.tasks.MailAdapter.send_mail")
+    def test_hr_cannot_deactivate_their_own_account(self, send_mail):
+        # The view skips the caller's own entry, applies the rest and answers 403 with the caller's identity.
+        self.login(self.hr.email, "test1234")
+        response = self.activate(self.payload([self.hr, self.dashboard], status="deactivated"))
+
+        self.assertEqual(403, response.status_code, response.data)
+        self.assertEqual(str(self.hr.uuid), response.data["uuid"])
+        self.hr.refresh_from_db()
+        self.dashboard.refresh_from_db()
+        self.assertEqual("active", self.hr.is_activated)
+        self.assertEqual("deactivated", self.dashboard.is_activated)
+
+    @patch("users.tasks.MailAdapter.send_mail")
     def test_deactivation_sends_deactivation_mail(self, send_mail):
         self.login(self.hr.email, "test1234")
         response = self.activate(self.payload([self.dashboard], status="deactivated"))

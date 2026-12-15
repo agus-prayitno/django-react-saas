@@ -138,6 +138,18 @@ class IpListTestCase(IpBaseTestCase):
         self.assertEqual(201, response.status_code, 'Successful ip create should give 201 Http status.')
         self.assertEqual(payload["ip_address"], response.data['ip_address'], 'Successful ip create should give correct ip data.')
 
+    def test_create_ipv6_address_admin_user(self):
+        super().login(self.__class__.users['admin'].email, 'test1234')
+
+        payload = {
+            "company": self.__class__.company.uuid,
+            "ip_address": "2001:db8::1"
+        }
+        response = self.client.post(self.path, payload)
+
+        self.assertEqual(201, response.status_code, response.data)
+        self.assertEqual(payload["ip_address"], response.data['ip_address'])
+
     def test_create_ip_address_hr_user(self):
         # given login user
         super().login(self.__class__.users['hr'].email, 'test1234')
