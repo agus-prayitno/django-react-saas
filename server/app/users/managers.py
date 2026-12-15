@@ -8,9 +8,11 @@ class SoftDeleteUserManager(UserManager):
         super(SoftDeleteUserManager, self).__init__(*args, **kwargs)
 
     def get_queryset(self):
+        queryset = SoftDeleteQuerySet(self.model)
+        queryset.deleted_also = self.deleted_also
         if self.deleted_also:
-            return SoftDeleteQuerySet(self.model)
-        return SoftDeleteQuerySet(self.model).filter(is_deleted=False)
+            return queryset
+        return queryset.filter(is_deleted=False)
 
     def only_deleted(self):
         if self.deleted_also:

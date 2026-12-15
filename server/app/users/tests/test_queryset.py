@@ -1,5 +1,4 @@
 import datetime
-import unittest
 
 from api.models import Company
 from api.tests.base_test import BaseTestCase
@@ -115,11 +114,8 @@ class SoftDeleteQuerySetTests(BaseTestCase):
         with self.assertRaises(ValueError):
             Company.objects.only_deleted()
 
-    @unittest.expectedFailure
     def test_queryset_only_deleted_lists_just_deleted_rows(self):
-        # BUG: SoftDeleteQuerySet.only_deleted reads self.deleted_also, but
-        # that attribute only exists on the manager, so this raises
-        # AttributeError instead of returning rows or a ValueError.
+        # The queryset must know it came from all_objects, even after chaining.
         live = self.make_company("Live")
         dead = self.make_company("Dead")
         Company.objects.filter(pk=dead.pk).delete()
@@ -128,3 +124,15 @@ class SoftDeleteQuerySetTests(BaseTestCase):
 
         self.assertIn(dead.pk, pks)
         self.assertNotIn(live.pk, pks)
+
+    def test_queryset_only_deleted_needs_all_objects(self):
+        with self.assertRaises(ValueError):
+            Company.objects.all().only_deleted()
+
+    def test_queryset_only_deleted_survives_chained_calls(self):
+        dead = self.make_company("Dead")
+        Company.objects.filter(pk=dead.pk).delete()
+
+        queryset = Company.all_objects.filter(name="Dead").order_by("pk").only_deleted()
+
+        self.assertEqual(list(queryset.values_list("pk", flat=True)), [dead.pk])

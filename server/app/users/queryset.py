@@ -7,6 +7,15 @@ class SoftDeleteQuerySet(models.QuerySet):
       I removed all implementation from queryset delete and replaced it
       with SafeDelete work so hard delete wont work anymore
     """
+    # Set by SoftDeleteUserManager.get_queryset. Only querysets built from
+    # all_objects may call only_deleted.
+    deleted_also = False
+
+    def _clone(self):
+        clone = super()._clone()
+        clone.deleted_also = self.deleted_also
+        return clone
+
     def delete(self, using=None):
 
         using = using or "default"
