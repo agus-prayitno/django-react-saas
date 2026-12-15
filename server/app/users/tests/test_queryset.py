@@ -1,0 +1,131 @@
+import datetime
+import unittest
+
+from api.models import Company
+from api.tests.base_test import BaseTestCase
+from users.models import AuthUser
+
+
+class SoftDeleteQuerySetTests(BaseTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.today = datetime.date.today()
+
+    def make_company(self, name):
+        return Company.objects.create(name=name, from_date=self.today, volume=10)
+
+    def test_queryset_delete_soft_deletes_matching_rows(self):
+        keep = self.make_company("Keep")
+        gone = self.make_company("Gone")
+
+        Company.objects.filter(pk=gone.pk).delete()
+
+        self.assertFalse(Company.objects.filter(pk=gone.pk).exists())
+        self.assertTrue(Company.all_objects.get(pk=gone.pk).is_deleted)
+        self.assertFalse(Company.all_objects.get(pk=keep.pk).is_deleted)
+
+    def test_queryset_delete_reports_how_many_rows_it_deleted(self):
+        self.make_company("A")
+        self.make_company("B")
+
+        total, per_model = Company.objects.filter(name__in=["A", "B"]).delete()
+
+        self.assertEqual(total, 2)
+        self.assertEqual(per_model, {"company": 2})
+
+    def test_delete_on_an_empty_queryset_does_nothing(self):
+        self.assertIsNone(Company.objects.none().delete())
+
+    def test_delete_refuses_a_sliced_queryset(self):
+        self.make_company("A")
+        with self.assertRaises(AssertionError):
+            Company.objects.all()[:1].delete()
+
+    def test_delete_refuses_values_querysets(self):
+        self.make_company("A")
+        with self.assertRaises(TypeError):
+            Company.objects.values("name").delete()
+
+    def test_undelete_restores_soft_deleted_rows(self):
+        company = self.make_company("Home")
+        user = self.create_user("Una", "Delete", company)
+        AuthUser.objects.filter(pk=user.pk).delete()
+        self.assertFalse(AuthUser.objects.filter(pk=user.pk).exists())
+
+        AuthUser.all_objects.filter(pk=user.pk).undelete()
+
+        self.assertTrue(AuthUser.objects.filter(pk=user.pk).exists())
+        self.assertFalse(AuthUser.all_objects.get(pk=user.pk).is_deleted)
+
+    def test_undelete_brings_back_the_original_email(self):
+        company = self.make_company("Home")
+        user = self.create_user("Una", "Mail", company)
+        original = user.email
+        AuthUser.objects.filter(pk=user.pk).delete()
+        self.assertNotEqual(AuthUser.all_objects.get(pk=user.pk).email, original)
+
+        AuthUser.all_objects.filter(pk=user.pk).undelete()
+
+        self.assertEqual(AuthUser.all_objects.get(pk=user.pk).email, original)
+
+    @unittest.expectedFailure
+    def test_undelete_restores_a_soft_deleted_company(self):
+        # BUG: Company.pre_save looks the row up with Company.objects, which
+        # hides deleted rows, so undelete raises Company.DoesNotExist.
+        company = self.make_company("Back")
+        Company.objects.filter(pk=company.pk).delete()
+
+        Company.all_objects.filter(pk=company.pk).undelete()
+
+        self.assertTrue(Company.objects.filter(pk=company.pk).exists())
+
+    def test_undelete_refuses_a_sliced_queryset(self):
+        with self.assertRaises(AssertionError):
+            Company.all_objects.all()[:1].undelete()
+
+    def test_hard_delete_removes_rows_for_good(self):
+        company = self.make_company("Bye")
+
+        Company.objects.filter(pk=company.pk).hard_delete()
+
+        self.assertFalse(Company.all_objects.filter(pk=company.pk).exists())
+
+    def test_hard_delete_also_removes_already_soft_deleted_rows(self):
+        company = self.make_company("Bye")
+        Company.objects.filter(pk=company.pk).delete()
+
+        Company.all_objects.filter(pk=company.pk).hard_delete()
+
+        self.assertFalse(Company.all_objects.filter(pk=company.pk).exists())
+
+    def test_hard_delete_refuses_a_sliced_queryset(self):
+        with self.assertRaises(AssertionError):
+            Company.objects.all()[:1].hard_delete()
+
+    def test_manager_only_deleted_lists_just_deleted_rows(self):
+        live = self.make_company("Live")
+        dead = self.make_company("Dead")
+        Company.objects.filter(pk=dead.pk).delete()
+
+        pks = set(Company.all_objects.only_deleted().values_list("pk", flat=True))
+
+        self.assertIn(dead.pk, pks)
+        self.assertNotIn(live.pk, pks)
+
+    def test_manager_only_deleted_needs_all_objects(self):
+        with self.assertRaises(ValueError):
+            Company.objects.only_deleted()
+
+    @unittest.expectedFailure
+    def test_queryset_only_deleted_lists_just_deleted_rows(self):
+        # BUG: SoftDeleteQuerySet.only_deleted reads self.deleted_also, but
+        # that attribute only exists on the manager, so this raises
+        # AttributeError instead of returning rows or a ValueError.
+        live = self.make_company("Live")
+        dead = self.make_company("Dead")
+        Company.objects.filter(pk=dead.pk).delete()
+
+        pks = set(Company.all_objects.all().only_deleted().values_list("pk", flat=True))
+
+        self.assertIn(dead.pk, pks)
+        self.assertNotIn(live.pk, pks)
