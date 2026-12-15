@@ -25,6 +25,14 @@ export function useChart<T>(
     if (context) {
       chart.current = new Chart(context, dataset.current);
     }
+
+    // componentWillUnmount: release the canvas, listeners and resize observer
+    return () => {
+      if (chart.current) {
+        chart.current.destroy();
+        chart.current = null;
+      }
+    };
   }, []);
 
   // componentDidUpdate

@@ -9,6 +9,7 @@ jest.mock("chart.js", () => {
     this.ctx = ctx;
     this.config = config;
     this.update = jest.fn();
+    this.destroy = jest.fn();
     mockCharts.push(this);
   });
   Chart.helpers = {
