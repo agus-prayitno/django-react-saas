@@ -4,40 +4,46 @@ from operator import attrgetter
 
 import six
 from django.conf import settings
-from django.core.exceptions import FieldDoesNotExist
 from django.contrib.admin.utils import NestedObjects
 from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.contrib.sites.models import Site
+from django.core.exceptions import FieldDoesNotExist
 from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.db.models import signals, sql
 from django.template.loader import render_to_string
 from django.utils.encoding import force_str
 from django.utils.http import int_to_base36
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
 
 
-class MailAdapter(object):
-
+class MailAdapter:
     def __init__(self, request):
         self.request = request
 
     def __format_email_subject(self, subject):
         site = Site.objects.get_current()
-        prefix = "[{name}] ".format(name=site.name)
+        prefix = f'[{site.name}] '
         return site.name, prefix + force_str(subject)
 
     def render_mail(self, template, subject, to_email, context, from_email):
         current_site, subject = self.__format_email_subject(subject)
         bodies = {}
-        context["current_site"] = current_site
-        bodies["html"] = render_to_string(template, context).strip()
+        context['current_site'] = current_site
+        bodies['html'] = render_to_string(template, context).strip()
 
         msg = EmailMessage(subject, bodies['html'], from_email, [to_email])
         msg.content_subtype = 'html'
         return msg
 
-    def send_mail(self, template, subject, email, context, from_email=settings.FROM_EMAIL, ):
+    def send_mail(
+        self,
+        template,
+        subject,
+        email,
+        context,
+        from_email=settings.FROM_EMAIL,
+    ):
         msg = self.render_mail(template, subject, email, context, from_email)
         msg.send()
 
@@ -48,7 +54,7 @@ def user_pk_to_url_str(user):
     """
 
     User = get_user_model()
-    if issubclass(type(User._meta.get_field("uuid")), models.UUIDField):
+    if issubclass(type(User._meta.get_field('uuid')), models.UUIDField):
         if isinstance(user.uuid, six.string_types):
             return user.uuidpk
 
@@ -78,9 +84,8 @@ class SafeDeleteHelper:
 
         for model, instances in collector.data.items():
             try:
-                if model._meta.get_field("is_deleted"):
-                    collector.data[model] = set(filter(lambda x: not x.is_deleted,
-                                                       instances))
+                if model._meta.get_field('is_deleted'):
+                    collector.data[model] = set(filter(lambda x: not x.is_deleted, instances))
             except FieldDoesNotExist:
                 # if we delete it the field wont exist in model anymore so we do nothing hence the pass
                 pass
@@ -88,27 +93,39 @@ class SafeDeleteHelper:
 
     def sort_all_objects(self, collector):
         for model, instances in collector.data.items():
-            collector.data[model] = sorted(instances, key=attrgetter("pk"))
+            collector.data[model] = sorted(instances, key=attrgetter('pk'))
         collector.sort()
 
     def sql_model_wise_batch_update(self, model, instances, deleted=False):
         for instance in instances:
             query = sql.UpdateQuery(model)
             if deleted:  # if we delete
-                if hasattr(instance, "old_email") and instance.email:
+                if hasattr(instance, 'old_email') and instance.email:
                     hexkey = secrets.token_hex(5)
-                    query.update_batch([instance.pk],
-                                       {'is_deleted': deleted, "email": hexkey + instance.email,
-                                        "username": hexkey + instance.email,
-                                        "old_email": instance.email}, self.using)
+                    query.update_batch(
+                        [instance.pk],
+                        {
+                            'is_deleted': deleted,
+                            'email': hexkey + instance.email,
+                            'username': hexkey + instance.email,
+                            'old_email': instance.email,
+                        },
+                        self.using,
+                    )
                 else:
-                    query.update_batch([instance.pk],
-                                       {'is_deleted': deleted}, self.using)
+                    query.update_batch([instance.pk], {'is_deleted': deleted}, self.using)
             else:  # if we restore
-                if hasattr(instance, "old_email"):
-                    query.update_batch([instance.pk], {'is_deleted': deleted, "email": instance.old_email,
-                                                       "username": instance.old_email,
-                                                       "old_email": ""}, self.using)
+                if hasattr(instance, 'old_email'):
+                    query.update_batch(
+                        [instance.pk],
+                        {
+                            'is_deleted': deleted,
+                            'email': instance.old_email,
+                            'username': instance.old_email,
+                            'old_email': '',
+                        },
+                        self.using,
+                    )
                 else:
                     query.update_batch([instance.pk], {'is_deleted': deleted}, self.using)
 
@@ -121,13 +138,10 @@ class SafeDeleteHelper:
             for obj in instances:
                 if signal_type.__contains__('save'):
                     getattr(signals, signal_type).send(
-                        sender=model, instance=obj,
-                        created=False, using=self.using
+                        sender=model, instance=obj, created=False, using=self.using
                     )
                 else:
-                    getattr(signals, signal_type).send(
-                        sender=model, instance=obj, using=self.using
-                    )
+                    getattr(signals, signal_type).send(sender=model, instance=obj, using=self.using)
 
     @transaction.atomic
     def execute(self, objs):
@@ -141,9 +155,9 @@ class SafeDeleteHelper:
             return collector.delete()
         for model, instances in six.iteritems(collector.data):
             if self.delete_type == 'soft_delete':
-                self.send_signal(model, instances, "pre_delete")
+                self.send_signal(model, instances, 'pre_delete')
             else:
-                self.send_signal(model, instances, "pre_save")
+                self.send_signal(model, instances, 'pre_save')
             try:
                 if self.delete_type == 'soft_delete':
                     self.sql_model_wise_batch_update(model, instances, deleted=True)
@@ -155,19 +169,19 @@ class SafeDeleteHelper:
                 deleted_counter[model._meta.model_name] += len(instances)
 
             if self.delete_type == 'soft_delete':
-                self.send_signal(model, instances, "post_delete")
+                self.send_signal(model, instances, 'post_delete')
             else:
-                self.send_signal(model, instances, "post_save")
+                self.send_signal(model, instances, 'post_save')
         return sum(deleted_counter.values()), dict(deleted_counter)
 
 
 class TokenGenerator(PasswordResetTokenGenerator):
-
     def generate_token(self, user):
         return super().make_token(user)
 
     def _make_hash_value(self, user, timestamp):
         email = '' if user.email is None else user.email
         return str(user.pk) + user.password + str(email) + str(timestamp)
+
 
 default_token_generator = TokenGenerator()

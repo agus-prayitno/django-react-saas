@@ -4,68 +4,113 @@ import datetime
 import operator
 import uuid
 from collections import Counter
-from dateutil.relativedelta import relativedelta
 
 import pytz
-from django.contrib.auth import get_user_model
-from django.utils.timezone import localtime
-
-from api.filters import CompanyIdFilter, UserIdFilter, SessionFilter
-from api.mixins import BulkUpdateModelMixin, FilterRequiredBulkDestroyMixin, GetUserOrEmptyMixing
-from api.parser import CsvParser
-from api.utils import MailAdapter
-from babel.dates import get_timezone_location, get_timezone_gmt, get_timezone
+from babel.dates import get_timezone, get_timezone_gmt, get_timezone_location
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.auth.admin import sensitive_post_parameters_m
 from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponse, HttpRequest, Http404
-from django.shortcuts import get_object_or_404
-from django.shortcuts import render
+from django.db.models.functions import Concat
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, render
 from django.template.defaultfilters import date
-from django.utils.translation import gettext as _, get_language, ngettext, activate
+from django.utils.timezone import localtime
+from django.utils.translation import activate, get_language, ngettext
+from django.utils.translation import gettext as _
 from django.utils.translation.trans_real import DjangoTranslation
 from django.views.i18n import JavaScriptCatalog, JSONCatalog
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import generics, status, mixins, serializers
-from rest_framework.exceptions import ValidationError, APIException
-from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.generics import GenericAPIView, ListAPIView, CreateAPIView, \
-    UpdateAPIView, RetrieveAPIView, RetrieveUpdateDestroyAPIView, ListCreateAPIView, RetrieveUpdateAPIView
+from rest_framework import generics, mixins, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.generics import (
+    CreateAPIView,
+    GenericAPIView,
+    ListAPIView,
+    ListCreateAPIView,
+    RetrieveAPIView,
+    RetrieveUpdateAPIView,
+    RetrieveUpdateDestroyAPIView,
+    UpdateAPIView,
+)
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.parsers import MultiPartParser, JSONParser
-from rest_framework.permissions import AllowAny
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import JSONParser, MultiPartParser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.settings import api_settings
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
 from rest_framework_simplejwt.exceptions import InvalidToken
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from django.db.models.functions import Concat
-from users.models import AuthUser, Hierarchy, Session, USER_STATUS_ACTIVE, SessionMemo
-from users.tasks import send_emails, send_contact_mail, send_relationship_approval_mail
 
-from .models import Company,CompanyIpList
-from .permissions import CompanyPermission, HierarchyPermission, \
-    DashboardDefaultPermission, StatisticsDataPermission, CompanyUsersPermission, UserCreatePermission, UserBulkActionPermission, \
-    UserDetailPermission, CompanyDetailPermission, SessionPermissionDetail, SessionPermissionList, \
-    RelationshipPermission, SessionMemoPermission, CsvCreatePermission, CompanyIpListPermission,IpCreatePermission
-from .serializers import LoginSerializer, CompanySerializer, PasswordResetSerializer, \
-    PasswordChangeSerializer, PasswordResetConfirmSerializer, LanguageSerializer, ProfileSerializer, \
-    UpdateProfileStatus, RequestSerializer, AuthUserPhotoSerializer, \
-    CompanyHistoryInner, SessionSerializer, FileSerializer, UserActivationSerializer, CompanyBulkDeleteSerializer, \
-    SessionUpdateSerializer, DashboardDataSerializer, DashboardScale, ContactSerializer, DjangoTokenSerializer, \
-    AuthSearchUserSerializer, LowAuthUserSerializer, HrAuthUserSerializer, \
-    AdminAuthUserSerializer, SessionMemoSerializer, TimeZoneSerializer, UnlockPasswordResetSerializer, LoginWithEmpIdSerializer, CompanyIpListSerializer,check_ip
+from api.filters import CompanyIdFilter, SessionFilter, UserIdFilter
+from api.mixins import BulkUpdateModelMixin, FilterRequiredBulkDestroyMixin
+from api.parser import CsvParser
+from api.utils import MailAdapter
+from users.models import USER_STATUS_ACTIVE, AuthUser, Hierarchy, Session, SessionMemo
+from users.tasks import send_contact_mail, send_emails, send_relationship_approval_mail
+
+from .models import Company, CompanyIpList
+from .permissions import (
+    CompanyDetailPermission,
+    CompanyIpListPermission,
+    CompanyPermission,
+    CompanyUsersPermission,
+    CsvCreatePermission,
+    DashboardDefaultPermission,
+    HierarchyPermission,
+    IpCreatePermission,
+    RelationshipPermission,
+    SessionMemoPermission,
+    SessionPermissionDetail,
+    SessionPermissionList,
+    StatisticsDataPermission,
+    UserBulkActionPermission,
+    UserCreatePermission,
+    UserDetailPermission,
+)
+from .serializers import (
+    AdminAuthUserSerializer,
+    AuthSearchUserSerializer,
+    AuthUserPhotoSerializer,
+    CompanyBulkDeleteSerializer,
+    CompanyHistoryInner,
+    CompanyIpListSerializer,
+    CompanySerializer,
+    ContactSerializer,
+    DashboardDataSerializer,
+    DashboardScale,
+    DjangoTokenSerializer,
+    FileSerializer,
+    HrAuthUserSerializer,
+    LanguageSerializer,
+    LoginSerializer,
+    LoginWithEmpIdSerializer,
+    LowAuthUserSerializer,
+    PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetSerializer,
+    ProfileSerializer,
+    RequestSerializer,
+    SessionMemoSerializer,
+    SessionSerializer,
+    SessionUpdateSerializer,
+    TimeZoneSerializer,
+    UnlockPasswordResetSerializer,
+    UpdateProfileStatus,
+    UserActivationSerializer,
+    check_ip,
+)
 
 
 def get_user_or_404(pk):
     """A user by primary key; an unknown or malformed id is a 404, not a crash."""
     try:
         return get_object_or_404(AuthUser, pk=pk)
-    except (ValueError, TypeError):
-        raise Http404
+    except (ValueError, TypeError) as err:
+        raise Http404 from err
 
 
 class CompanyUsersResultsSetPagination(PageNumberPagination):
@@ -74,14 +119,17 @@ class CompanyUsersResultsSetPagination(PageNumberPagination):
     page_query_param = 'page_number'
     page_size_query_param = 'results_per_page'
 
+
 class CompanyIpResultsSetPagination(PageNumberPagination):
     page_size = 20
     max_page_size = 100
     page_query_param = 'page_number'
     page_size_query_param = 'results_per_page'
 
+
 class CompanyUsers(FilterRequiredBulkDestroyMixin, RetrieveAPIView):
     """Class Based View API for retrieving list of users of a specific company"""
+
     lookup_field = 'uuid'
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     ordering = 'employee_id'
@@ -91,9 +139,9 @@ class CompanyUsers(FilterRequiredBulkDestroyMixin, RetrieveAPIView):
     search_fields = ('first_name', 'last_name', 'email', 'department', 'employee_id')
 
     def get_serializer_class(self):
-        if self.request.user.groups.filter(name="demo_admin").exists():
+        if self.request.user.groups.filter(name='demo_admin').exists():
             return AdminAuthUserSerializer
-        elif self.request.user.groups.filter(name="hr_user").exists():
+        elif self.request.user.groups.filter(name='hr_user').exists():
             return HrAuthUserSerializer
         else:
             return LowAuthUserSerializer
@@ -135,12 +183,18 @@ class CompanyUsers(FilterRequiredBulkDestroyMixin, RetrieveAPIView):
         qs = self.get_queryset()
         filtered = self.filter_queryset(qs)
         if not self.allow_bulk_destroy(qs, filtered):
-            return Response({"message": _("Cant delete unfiltered qs")}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'message': _('Cant delete unfiltered qs')}, status=status.HTTP_400_BAD_REQUEST
+            )
         if not self.allow_delete_current_user(filtered):
-            filtered = filtered.exclude(id =request.user.id)
+            filtered = filtered.exclude(id=request.user.id)
             self.perform_bulk_destroy(request, filtered)
 
-            data = {'first_name': str(request.user.first_name) , 'last_name': str(request.user.last_name), 'uuid' : str(request.user.uuid)}
+            data = {
+                'first_name': str(request.user.first_name),
+                'last_name': str(request.user.last_name),
+                'uuid': str(request.user.uuid),
+            }
             return Response(data, status=status.HTTP_403_FORBIDDEN)
         self.perform_bulk_destroy(request, filtered)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -154,13 +208,16 @@ class AuthUserCreate(CreateAPIView):
     """Class Based View API for retrieving list of users, and creating user"""
 
     queryset = AuthUser.objects.all()
-    parser_classes = (MultiPartParser, JSONParser,)
+    parser_classes = (
+        MultiPartParser,
+        JSONParser,
+    )
     permission_classes = (IsAuthenticated, UserCreatePermission)
 
     def get_serializer_class(self):
-        if self.request.user.groups.filter(name="demo_admin").exists():
+        if self.request.user.groups.filter(name='demo_admin').exists():
             return AdminAuthUserSerializer
-        elif self.request.user.groups.filter(name="hr_user").exists():
+        elif self.request.user.groups.filter(name='hr_user').exists():
             return HrAuthUserSerializer
         else:
             return LowAuthUserSerializer
@@ -168,15 +225,16 @@ class AuthUserCreate(CreateAPIView):
 
 class AuthUserDetail(RetrieveUpdateAPIView):
     """Class Based View API for retrieving/updating/deleting specific user data"""
-    lookup_field = "uuid"
+
+    lookup_field = 'uuid'
     queryset = AuthUser.objects.all()
     permission_classes = (IsAuthenticated, UserDetailPermission)
     lookup_field = 'uuid'
 
     def get_serializer_class(self):
-        if self.request.user.groups.filter(name="demo_admin").exists():
+        if self.request.user.groups.filter(name='demo_admin').exists():
             return AdminAuthUserSerializer
-        elif self.request.user.groups.filter(name="hr_user").exists():
+        elif self.request.user.groups.filter(name='hr_user').exists():
             return HrAuthUserSerializer
         else:
             return LowAuthUserSerializer
@@ -184,6 +242,7 @@ class AuthUserDetail(RetrieveUpdateAPIView):
 
 class AuthUserPhoto(CreateAPIView, UpdateAPIView):
     """Class Based View API for retrieving/updating/deleting user photo data"""
+
     queryset = AuthUser.objects.all()
     serializer_class = AuthUserPhotoSerializer
     parser_classes = (MultiPartParser,)
@@ -199,9 +258,9 @@ class Login(GenericAPIView):
     permission_classes = (AllowAny,)  # this API should be callable without JWT token
 
     def send_password_reset(self, request, user):
-        if request.data['isAdmin'] :
+        if request.data['isAdmin']:
             data = {'email': user.email, 'bounceback_url': 'admin'}
-        else :
+        else:
             data = {'email': user.email, 'bounceback_url': 'client'}
         pwd_rqst = HttpRequest()
         pwd_rqst.META = request.META
@@ -223,39 +282,61 @@ class Login(GenericAPIView):
         try:
             serializer.is_valid(raise_exception=True)
             today = datetime.datetime.now()
-            timezone = pytz.timezone("Asia/Tokyo")
+            timezone = pytz.timezone('Asia/Tokyo')
             today_aware = timezone.localize(today)
-            qs = AuthUser.objects.filter(email=serializer.validated_data[self.EMAIL_FIELD]).exclude(
-                company__is_deleted=True).exclude(company__to_date__lt=today_aware)
-            if qs[0].company and not check_ip(self, qs[0].company.id,request):
-                    return Response("Invalid Ip address", status=status.HTTP_403_FORBIDDEN)
+            qs = (
+                AuthUser.objects.filter(email=serializer.validated_data[self.EMAIL_FIELD])
+                .exclude(company__is_deleted=True)
+                .exclude(company__to_date__lt=today_aware)
+            )
+            if qs[0].company and not check_ip(self, qs[0].company.id, request):
+                return Response('Invalid Ip address', status=status.HTTP_403_FORBIDDEN)
 
             user = generics.get_object_or_404(queryset=qs)
-            if getattr(user,'company') is not None and getattr(user,'company').enable_login_uuid:
-                raise InvalidToken({"detail": _("No active account found with the given credentials"), "code": "token_not_valid"})
-            if user.is_activated != "active":
-                raise ValidationError({"detail": _("User is not activated,cannot login"), "code": "inactive"})
-            if user.lock_status != "UNLOCKED":
-                raise InvalidToken({"detail":_("No active account found with the given credentials"), "code":"token_not_valid"})
-            data = TokenObtainPairSerializer().validate({
-                user.__class__.USERNAME_FIELD: user.username,
-                self.PASSWORD_FIELD: serializer.validated_data[self.PASSWORD_FIELD]
-            })
+            if user.company is not None and user.company.enable_login_uuid:
+                raise InvalidToken(
+                    {
+                        'detail': _('No active account found with the given credentials'),
+                        'code': 'token_not_valid',
+                    }
+                )
+            if user.is_activated != 'active':
+                raise ValidationError(
+                    {'detail': _('User is not activated,cannot login'), 'code': 'inactive'}
+                )
+            if user.lock_status != 'UNLOCKED':
+                raise InvalidToken(
+                    {
+                        'detail': _('No active account found with the given credentials'),
+                        'code': 'token_not_valid',
+                    }
+                )
+            data = TokenObtainPairSerializer().validate(
+                {
+                    user.__class__.USERNAME_FIELD: user.username,
+                    self.PASSWORD_FIELD: serializer.validated_data[self.PASSWORD_FIELD],
+                }
+            )
             if data:
-                user.no_login_attempt=0
+                user.no_login_attempt = 0
                 user.save()
         except Exception as e:
             if user is not None and user.no_login_attempt < 4 and user.lock_status == 'UNLOCKED':
-                user.no_login_attempt+=1
+                user.no_login_attempt += 1
                 user.save()
             elif user is not None and user.no_login_attempt == 4 and user.lock_status == 'UNLOCKED':
-                user.lock_status = "LOCKED"
+                user.lock_status = 'LOCKED'
                 user.no_login_attempt += 1
                 user.save()
                 self.send_password_reset(request=request, user=user)
-                raise InvalidToken({"detail":_("No active account found with the given credentials"), "code":"token_not_valid"})
+                raise InvalidToken(
+                    {
+                        'detail': _('No active account found with the given credentials'),
+                        'code': 'token_not_valid',
+                    }
+                ) from e
 
-            raise InvalidToken(e.args[0])
+            raise InvalidToken(e.args[0]) from e
 
         return Response(data, status=status.HTTP_200_OK)
 
@@ -266,7 +347,7 @@ class LoginWithEmployeeId(GenericAPIView):
     PASSWORD_FIELD = 'password'
     EMPID_FIELD = 'employee_id'
 
-    lookup_field = "uuid"
+    lookup_field = 'uuid'
     queryset = AuthUser.objects.all()
     serializer_class = LoginWithEmpIdSerializer
     permission_classes = (AllowAny,)  # this API should be callable without JWT token
@@ -299,22 +380,39 @@ class LoginWithEmployeeId(GenericAPIView):
         try:
             serializer.is_valid(raise_exception=True)
             today = datetime.datetime.now()
-            timezone = pytz.timezone("Asia/Tokyo")
+            timezone = pytz.timezone('Asia/Tokyo')
             today_aware = timezone.localize(today)
             employees = serializer.get_company_employees(COMPANY_UUID_FIELD)
-            qs = employees.filter(employee_id=request.data[self.EMPID_FIELD]).exclude(
-                    company__is_deleted=True).exclude(company__to_date__lt=today_aware)
+            qs = (
+                employees.filter(employee_id=request.data[self.EMPID_FIELD])
+                .exclude(company__is_deleted=True)
+                .exclude(company__to_date__lt=today_aware)
+            )
             user = generics.get_object_or_404(queryset=qs)
-            if getattr(user,'company') is not None and not getattr(user,'company').enable_login_uuid:
-                raise InvalidToken({"detail": _("No active account found with the given credentials"), "code": "token_not_valid"})
-            if user.is_activated != "active":
-                raise ValidationError({"detail": _("User is not activated,cannot login"), "code": "inactive"})
-            if user.lock_status != "UNLOCKED":
-                raise InvalidToken({"detail": _("No active account found with the given credentials"), "code": "token_not_valid"})
-            data = TokenObtainPairSerializer().validate({
+            if user.company is not None and not user.company.enable_login_uuid:
+                raise InvalidToken(
+                    {
+                        'detail': _('No active account found with the given credentials'),
+                        'code': 'token_not_valid',
+                    }
+                )
+            if user.is_activated != 'active':
+                raise ValidationError(
+                    {'detail': _('User is not activated,cannot login'), 'code': 'inactive'}
+                )
+            if user.lock_status != 'UNLOCKED':
+                raise InvalidToken(
+                    {
+                        'detail': _('No active account found with the given credentials'),
+                        'code': 'token_not_valid',
+                    }
+                )
+            data = TokenObtainPairSerializer().validate(
+                {
                     user.__class__.USERNAME_FIELD: user.username,
-                    self.PASSWORD_FIELD: serializer.validated_data[self.PASSWORD_FIELD]
-                })
+                    self.PASSWORD_FIELD: serializer.validated_data[self.PASSWORD_FIELD],
+                }
+            )
             if data:
                 user.no_login_attempt = 0
                 user.save()
@@ -323,13 +421,18 @@ class LoginWithEmployeeId(GenericAPIView):
                 user.no_login_attempt += 1
                 user.save()
             elif user is not None and user.no_login_attempt == 4 and user.lock_status == 'UNLOCKED':
-                user.lock_status = "LOCKED"
+                user.lock_status = 'LOCKED'
                 user.no_login_attempt += 1
                 user.save()
                 self.send_password_reset(request=request, user=user)
-                raise InvalidToken({"detail": _("No active account found with the given credentials"), "code": "token_not_valid"})
+                raise InvalidToken(
+                    {
+                        'detail': _('No active account found with the given credentials'),
+                        'code': 'token_not_valid',
+                    }
+                ) from e
 
-            raise InvalidToken(e.args[0])
+            raise InvalidToken(e.args[0]) from e
 
         return Response(data, status=status.HTTP_200_OK)
 
@@ -344,7 +447,8 @@ class CompanyView(ListCreateAPIView):
 
 class CompanyDetailView(RetrieveUpdateDestroyAPIView):
     """Class Based View API for retrieving/updating/deleting company data"""
-    lookup_field = "uuid"
+
+    lookup_field = 'uuid'
     queryset = Company.objects.all()
     serializer_class = CompanySerializer
     permission_classes = (IsAuthenticated, CompanyDetailPermission)
@@ -356,6 +460,7 @@ class PasswordResetView(GenericAPIView):
     Accepts the following POST parameters: email
     Returns the success/fail message.
     """
+
     serializer_class = PasswordResetSerializer
     permission_classes = (AllowAny,)
 
@@ -366,8 +471,7 @@ class PasswordResetView(GenericAPIView):
         serializer.save()
         # Return the success message with OK HTTP status
         return Response(
-            {"detail": _("Password reset e-mail has been sent.")},
-            status=status.HTTP_200_OK
+            {'detail': _('Password reset e-mail has been sent.')}, status=status.HTTP_200_OK
         )
 
 
@@ -377,18 +481,19 @@ class PasswordChangeView(GenericAPIView):
     Accepts the following POST parameters: new_password1, new_password2
     Returns the success/fail message.
     """
+
     serializer_class = PasswordChangeSerializer
     permission_classes = (IsAuthenticated,)
 
     @sensitive_post_parameters_m
     def dispatch(self, *args, **kwargs):
-        return super(PasswordChangeView, self).dispatch(*args, **kwargs)
+        return super().dispatch(*args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response({"detail": _("New password has been saved.")})
+        return Response({'detail': _('New password has been saved.')})
 
 
 class PasswordResetConfirmView(GenericAPIView):
@@ -405,7 +510,7 @@ class PasswordResetConfirmView(GenericAPIView):
 
     @sensitive_post_parameters_m
     def dispatch(self, *args, **kwargs):
-        return super(PasswordResetConfirmView, self).dispatch(*args, **kwargs)
+        return super().dispatch(*args, **kwargs)
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -415,13 +520,12 @@ class PasswordResetConfirmView(GenericAPIView):
         data = {}
         data['refresh'] = str(refresh)
         data['access'] = str(refresh.access_token)
-        return Response(
-            data
-        )
+        return Response(data)
 
 
 class ChangeLanguageView(UpdateAPIView):
     serializer_class = LanguageSerializer
+
     def get_object(self):
         return self.request.user
 
@@ -431,11 +535,14 @@ class ChangeLanguageView(UpdateAPIView):
         serializer.is_valid(raise_exception=True)
         response = serializer.save()
 
-        "since we are updating we need to invalidated the instance cache "
+        'since we are updating we need to invalidated the instance cache '
         if getattr(instance, '_prefetched_objects_cache', None):
             instance._prefetched_objects_cache = {}
         return Response(
-            {"detail": _("Language has been changed to %(language)s") % {'language': response.language}}
+            {
+                'detail': _('Language has been changed to %(language)s')
+                % {'language': response.language}
+            }
         )
 
 
@@ -446,6 +553,7 @@ class ProfileDetail(ListAPIView):
     profile dict, list of manager dict and list of subordinates dict
     Each dictionary will have a status and each list will be ordered by surname
     """
+
     serializer_class = ProfileSerializer
     queryset = Hierarchy.objects.all()
     permission_classes = (IsAuthenticated, UserDetailPermission)
@@ -455,8 +563,9 @@ class ProfileDetail(ListAPIView):
         return queryset
 
     def list(self, request, *args, **kwargs):
-        queryset = Hierarchy.objects.filter(Q(manager=request.user) | Q(subordinate=request.user)).exclude(
-            status="rejected")
+        queryset = Hierarchy.objects.filter(
+            Q(manager=request.user) | Q(subordinate=request.user)
+        ).exclude(status='rejected')
         if queryset.exists():
             serializer = self.get_serializer(queryset, many=True)
             return Response(serializer.data[0])
@@ -496,15 +605,25 @@ class ChangeStatus(UpdateAPIView):
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
         post_user = get_user_or_404(self.kwargs[lookup_url_kwarg])
         try:
-            obj = Hierarchy.objects.exclude(status="rejected").get(Q(manager=self.request.user, subordinate=post_user) |
-                                                                   Q(manager=post_user, subordinate=self.request.user))
+            obj = Hierarchy.objects.exclude(status='rejected').get(
+                Q(manager=self.request.user, subordinate=post_user)
+                | Q(manager=post_user, subordinate=self.request.user)
+            )
             self.check_object_permissions(self.request, obj)
             return obj
-        except Hierarchy.MultipleObjectsReturned:
-            raise ValidationError({"detail": _("Database integrity error we can not determine "
-                                               "status since we have more than one request")})
-        except Hierarchy.DoesNotExist:
-            raise ValidationError({"detail": _("Cannot change status request does not exist")})
+        except Hierarchy.MultipleObjectsReturned as err:
+            raise ValidationError(
+                {
+                    'detail': _(
+                        'Database integrity error we can not determine '
+                        'status since we have more than one request'
+                    )
+                }
+            ) from err
+        except Hierarchy.DoesNotExist as err:
+            raise ValidationError(
+                {'detail': _('Cannot change status request does not exist')}
+            ) from err
 
     def patch(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -512,7 +631,7 @@ class ChangeStatus(UpdateAPIView):
         serializer.is_valid(raise_exception=True)
         response = serializer.save()
 
-        "since we are updating we need to invalidated the instance cache "
+        'since we are updating we need to invalidated the instance cache '
         if getattr(instance, '_prefetched_objects_cache', None):
             instance._prefetched_objects_cache = {}
 
@@ -524,7 +643,7 @@ class ChangeStatus(UpdateAPIView):
             send_relationship_approval_mail.apply_async([request.user.id, recipient_id])
 
         return Response(
-            {"detail": _("Status has been changed to %(status)s") % {'status': response.status}}
+            {'detail': _('Status has been changed to %(status)s') % {'status': response.status}}
         )
 
 
@@ -533,31 +652,30 @@ def send_request_mail(mail_type, requestor, requestee):
     if requestee.language and requestee.language in dict(settings.LANGUAGES):
         activate(requestee.language)
     else:
-        activate("ja")
+        activate('ja')
 
-    if (mail_type == 'manager'):
+    if mail_type == 'manager':
         mail_template = 'emails/manager_request.html'
         mail_subject = _('{first_name} {last_name} has requested to be your manager').format(
-            first_name=requestor.first_name, last_name=requestor.last_name)
+            first_name=requestor.first_name, last_name=requestor.last_name
+        )
     else:
         mail_template = 'emails/subordinate_request.html'
         mail_subject = _('{first_name} {last_name} has requested to be your subordinate').format(
-            first_name=requestor.first_name, last_name=requestor.last_name)
+            first_name=requestor.first_name, last_name=requestor.last_name
+        )
 
     email_context = {
         'url': settings.FRONTEND_URL + '/home',
         'last_name': requestor.last_name,
-        'first_name': requestor.first_name
+        'first_name': requestor.first_name,
     }
-
-
 
     # Then we send the mail
     adapter = MailAdapter(request=None)
-    adapter.send_mail(template=mail_template,
-                      subject=mail_subject,
-                      email=requestee.email,
-                      context=email_context)
+    adapter.send_mail(
+        template=mail_template, subject=mail_subject, email=requestee.email, context=email_context
+    )
 
 
 class CreateHierarchyRequest(CreateAPIView):
@@ -576,28 +694,31 @@ class CreateHierarchyRequest(CreateAPIView):
     :except More than 1 accepted request exists for a combination of manager subordinate
     :raises This request was already accepted
     """
+
     serializer_class = RequestSerializer
     queryset = Hierarchy.objects.all()
     permission_classes = (IsAuthenticated, HierarchyPermission)
 
     def post(self, request, *args, **kwargs):
 
-        if "manager" in request.data and "subordinate" in request.data:
-            raise ValidationError({"detail": _("Please send only one post param(manager or subordinate)")})
-        elif "manager" in request.data:
+        if 'manager' in request.data and 'subordinate' in request.data:
+            raise ValidationError(
+                {'detail': _('Please send only one post param(manager or subordinate)')}
+            )
+        elif 'manager' in request.data:
             # You are requesting to be someone's subordinate
             mail_type = 'subordinate'
             requestor = request.user
             requestee = get_user_or_404(request.data['manager'])
-            serializer = self.get_serializer(data=request.data, fields=["manager"])
-        elif "subordinate" in request.data:
+            serializer = self.get_serializer(data=request.data, fields=['manager'])
+        elif 'subordinate' in request.data:
             # You are requesting to be someone's manager
             mail_type = 'manager'
             requestor = request.user
             requestee = get_user_or_404(request.data['subordinate'])
-            serializer = self.get_serializer(data=request.data, fields=["subordinate"])
+            serializer = self.get_serializer(data=request.data, fields=['subordinate'])
         else:
-            raise ValidationError({"detail": _("Manager or subordinate param required")})
+            raise ValidationError({'detail': _('Manager or subordinate param required')})
 
         serializer.is_valid(raise_exception=True)
         serializer.save()
@@ -610,7 +731,7 @@ class CreateHierarchyRequest(CreateAPIView):
     def get_success_headers(self, data):
         try:
             return {'Location': str(data[api_settings.URL_FIELD_NAME])}
-        except (TypeError, KeyError):
+        except TypeError, KeyError:
             return {}
 
 
@@ -618,14 +739,22 @@ class ResendInvite(APIView):
     def get_object(self, pk):
         post_user = get_user_or_404(pk)
         try:
-            obj = Hierarchy.objects.exclude(status="rejected").get(Q(manager=self.request.user, subordinate=post_user) |
-                                                                   Q(manager=post_user, subordinate=self.request.user))
+            obj = Hierarchy.objects.exclude(status='rejected').get(
+                Q(manager=self.request.user, subordinate=post_user)
+                | Q(manager=post_user, subordinate=self.request.user)
+            )
             return obj
-        except Hierarchy.MultipleObjectsReturned:
-            raise ValidationError({"detail": _("Database integrity error we can not determine "
-                                               "status since we have more than one request")})
-        except Hierarchy.DoesNotExist:
-            raise ValidationError({"detail": _("Request does not exist")})
+        except Hierarchy.MultipleObjectsReturned as err:
+            raise ValidationError(
+                {
+                    'detail': _(
+                        'Database integrity error we can not determine '
+                        'status since we have more than one request'
+                    )
+                }
+            ) from err
+        except Hierarchy.DoesNotExist as err:
+            raise ValidationError({'detail': _('Request does not exist')}) from err
 
     def patch(self, request, *args, **kwargs):
         obj = self.get_object(kwargs['pk'])
@@ -644,6 +773,7 @@ class ResendInvite(APIView):
 
         return Response({'detail': _('Request email resent')})
 
+
 class UserSearchResultsSetPagination(PageNumberPagination):
     COUNT_RESPONSE_FIELD = 'result_count'
     RESULTS_RESPONSE_FIELD = 'results'
@@ -655,11 +785,13 @@ class UserSearchResultsSetPagination(PageNumberPagination):
     page_size_query_param = 'results_per_page'
 
     def get_paginated_response(self, data):
-        return Response({
-            self.COUNT_RESPONSE_FIELD: self.page.paginator.count,
-            self.RESULTS_RESPONSE_FIELD: data[self.RESULTS_RESPONSE_FIELD],
-            self.DEPARTMENTS_RESPONSE_FIELD: data[self.DEPARTMENTS_RESPONSE_FIELD]
-        })
+        return Response(
+            {
+                self.COUNT_RESPONSE_FIELD: self.page.paginator.count,
+                self.RESULTS_RESPONSE_FIELD: data[self.RESULTS_RESPONSE_FIELD],
+                self.DEPARTMENTS_RESPONSE_FIELD: data[self.DEPARTMENTS_RESPONSE_FIELD],
+            }
+        )
 
 
 class UserSearch(generics.GenericAPIView):
@@ -677,9 +809,12 @@ class UserSearch(generics.GenericAPIView):
         user = self.request.user
         # annotate first: post() filters on full_name even when the result is empty
         qs = AuthUser.objects.annotate(full_name=Concat('last_name', 'first_name')).annotate(
-            full_name_kana=Concat("first_name_kana", "last_name_kana"))
+            full_name_kana=Concat('first_name_kana', 'last_name_kana')
+        )
         if user.company_id:
-            return qs.filter(company_id=user.company_id, is_activated=USER_STATUS_ACTIVE).exclude(pk=user.pk)
+            return qs.filter(company_id=user.company_id, is_activated=USER_STATUS_ACTIVE).exclude(
+                pk=user.pk
+            )
         return qs.none()
 
     def post(self, request, *args, **kwargs):
@@ -696,18 +831,20 @@ class UserSearch(generics.GenericAPIView):
         term_string = serializer.validated_data[self.TEXT_FIELD]
         term_string = term_string.replace('　', ' ')
 
-
         qs = self.get_queryset()
 
         for term in term_string.split(' '):
             qs = qs.filter(
-                Q(first_name__icontains=term) | Q(last_name__icontains=term) |
-                Q(email__icontains=term) | Q(department__icontains=term) |
-                Q(employee_id__icontains=term) | Q(full_name__icontains=term) |
-                Q(first_name_kana__icontains=term) | Q(last_name_kana__icontains=term) |
-                Q(full_name_kana__icontains=term)
+                Q(first_name__icontains=term)
+                | Q(last_name__icontains=term)
+                | Q(email__icontains=term)
+                | Q(department__icontains=term)
+                | Q(employee_id__icontains=term)
+                | Q(full_name__icontains=term)
+                | Q(first_name_kana__icontains=term)
+                | Q(last_name_kana__icontains=term)
+                | Q(full_name_kana__icontains=term)
             )
-
 
         # We want to get the department list, BEFORE doing the extra filtering based
         # on department.  The reason is because the department list should be based on
@@ -723,14 +860,11 @@ class UserSearch(generics.GenericAPIView):
 
         if self.DEPARTMENT_FIELD in serializer.validated_data:
             qs = qs.filter(department=serializer.validated_data[self.DEPARTMENT_FIELD])
-        qs = qs.order_by(
-            self.LASTNAME_FIELD,
-            self.FIRSTNAME_FIELD
-        )
+        qs = qs.order_by(self.LASTNAME_FIELD, self.FIRSTNAME_FIELD)
 
         paginator = self.pagination_class()
         page = paginator.paginate_queryset(qs, request)
-        serializer = self.serializer_class(page, context={"request": request}, many=True)
+        serializer = self.serializer_class(page, context={'request': request}, many=True)
         data[self.pagination_class.RESULTS_RESPONSE_FIELD] = serializer.data
         return paginator.get_paginated_response(data)
 
@@ -739,16 +873,19 @@ class TranslationScript(JavaScriptCatalog):
     """Returns a python translation script"""
 
     def get(self, request, *args, **kwargs):
-        self.translation = DjangoTranslation("en", domain="no_trans", )
+        self.translation = DjangoTranslation(
+            'en',
+            domain='no_trans',
+        )
         context = self.get_context_data(**kwargs)
         return self.render_to_response(context)
 
 
 class TranslationData(JSONCatalog, RetrieveAPIView):
-    """ Returns a translation catalog for the detected language
-        Accepts token to identify language, if token is not found we get
-        the language fromm Accept-Language Header
-        Return a dictionary with catalog and data formats for that language
+    """Returns a translation catalog for the detected language
+    Accepts token to identify language, if token is not found we get
+    the language fromm Accept-Language Header
+    Return a dictionary with catalog and data formats for that language
     """
 
     # public on purpose: the login screen loads its translations before anyone has a token
@@ -777,6 +914,7 @@ class LanguageList(APIView):
 
 class SessionList(generics.ListCreateAPIView):
     """Class Based View API for retrieving list of sessions"""
+
     SESSION_RESPONSE_FIELD = 'sessions'
 
     serializer_class = SessionSerializer
@@ -787,24 +925,32 @@ class SessionList(generics.ListCreateAPIView):
     ordering = ('-date',)
 
     def get(self, request, *args, **kwargs):
-       """
-       Retrieve list of team sessions belong to the request sender
-       and manager/subordinate whose uuid is included in request parameter
-       :param subordinate_id: subordinate uuid
-       :param manager_id: manager uuid
-       :return: JSON value containing team session list
-       """
-       queryset =self.filter_queryset(self.get_queryset())
-       for items in queryset:
-           self.check_object_permissions(request, items)
-       serializer = self.get_serializer(queryset, many=True)
-       if 'subordinate_id__uuid' in request.query_params :
-           if not serializer.data and str(request.user.uuid) == request.query_params['subordinate_id__uuid']:
-               raise ValidationError({"detail": _("No session available with self"), "code": "invalid_input"})
-       if 'manager_id__uuid' in request.query_params:
-            if not serializer.data and str(request.user.uuid) == request.query_params['manager_id__uuid']:
-                raise ValidationError({"detail": _("No session available with self"), "code": "invalid_input"})
-       return Response({self.SESSION_RESPONSE_FIELD: serializer.data})
+        """
+        Retrieve list of team sessions belong to the request sender
+        and manager/subordinate whose uuid is included in request parameter
+        :param subordinate_id: subordinate uuid
+        :param manager_id: manager uuid
+        :return: JSON value containing team session list
+        """
+        queryset = self.filter_queryset(self.get_queryset())
+        for items in queryset:
+            self.check_object_permissions(request, items)
+        serializer = self.get_serializer(queryset, many=True)
+        if 'subordinate_id__uuid' in request.query_params and (
+            not serializer.data
+            and str(request.user.uuid) == request.query_params['subordinate_id__uuid']
+        ):
+            raise ValidationError(
+                {'detail': _('No session available with self'), 'code': 'invalid_input'}
+            )
+        if 'manager_id__uuid' in request.query_params and (
+            not serializer.data
+            and str(request.user.uuid) == request.query_params['manager_id__uuid']
+        ):
+            raise ValidationError(
+                {'detail': _('No session available with self'), 'code': 'invalid_input'}
+            )
+        return Response({self.SESSION_RESPONSE_FIELD: serializer.data})
 
     def post(self, request, *args, **kwargs):
         """
@@ -835,26 +981,38 @@ class SessionDetail(RetrieveUpdateDestroyAPIView):
 
 class SampleCsv(APIView):
     def get(self, request):
-        sample_content = ",".join([str(header["name"]) for header in CsvParser(get_language()).HEADERS]) + \
-                         "\n" + ",".join([str(header["default"]) for header in CsvParser(get_language()).HEADERS])
+        sample_content = (
+            ','.join([str(header['name']) for header in CsvParser(get_language()).HEADERS])
+            + '\n'
+            + ','.join([str(header['default']) for header in CsvParser(get_language()).HEADERS])
+        )
         response = HttpResponse(content_type='text/csv')
         response.write(codecs.BOM_UTF8)
         response.write(sample_content)
         return response
 
 
-#TO-DO refactor according to CompanyUsers its more django friendly
+# TO-DO refactor according to CompanyUsers its more django friendly
 class DownloadCsv(GenericAPIView):
     filter_backends = (SearchFilter, OrderingFilter)
     permission_classes = (IsAuthenticated,)
     search_fields = ('first_name', 'last_name', 'email', 'department', 'employee_id')
     queryset = Company.objects.all()
-    lookup_field = "uuid"
+    lookup_field = 'uuid'
     ordering = 'employee_id'
     ordering_fields = (
-        'first_name', 'last_name', 'email', 'is_activated',
-        'company', 'employee_id', 'first_name_kana', 'last_name_kana',
-        'gender', 'department', 'job_title', 'birth_date',
+        'first_name',
+        'last_name',
+        'email',
+        'is_activated',
+        'company',
+        'employee_id',
+        'first_name_kana',
+        'last_name_kana',
+        'gender',
+        'department',
+        'job_title',
+        'birth_date',
     )
 
     def get_object(self):
@@ -869,9 +1027,13 @@ class DownloadCsv(GenericAPIView):
 
     # TO-DO Maybe move this to permission file
     def check_object_permissions(self, request, obj):
-        if not ((request.user.company == obj and request.user.groups.filter(name='hr_user')) or (
-                request.user.groups.filter(name='demo_admin'))):
-            self.permission_denied(request, message=_('Error: you do not have permission to download this CSV file'))
+        if not (
+            (request.user.company == obj and request.user.groups.filter(name='hr_user'))
+            or (request.user.groups.filter(name='demo_admin'))
+        ):
+            self.permission_denied(
+                request, message=_('Error: you do not have permission to download this CSV file')
+            )
 
     def filter_queryset(self, queryset):
         for backend in list(self.filter_backends):
@@ -883,46 +1045,76 @@ class DownloadCsv(GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         rows = []
-        if request.user and request.user.is_authenticated and request.user.language and request.user.language in dict(
-                settings.LANGUAGES):
+        if (
+            request.user
+            and request.user.is_authenticated
+            and request.user.language
+            and request.user.language in dict(settings.LANGUAGES)
+        ):
             activate(request.user.language)
         headers = CsvParser(get_language()).HEADERS_DOWNLOAD
-        rows.append([header["name"] for header in headers])
+        rows.append([header['name'] for header in headers])
         for u in self.filter_queryset(self.get_inside_queryset()):
             values = []
             for header in headers:
-                if header["field"] == "dashboard_user" or header["field"] == "hr_user":
-                    values.append("Y" if header["field"] in u.groups.values_list("name", flat=True) else "N")
+                if header['field'] == 'dashboard_user' or header['field'] == 'hr_user':
+                    values.append(
+                        'Y' if header['field'] in u.groups.values_list('name', flat=True) else 'N'
+                    )
                 else:
-                    if "related" in header and header["related"]:
-                        if "merge" in header and header["merge"]:
-                            if "filter" in header:
-                                if "require_user" in header and header["require_user"]:
-                                    values.append(getattr(u, header["field1"]).filter(
-                                        **header["filter"]).union(getattr(
-                                        u, header["field2"]).filter(requester_id=self.request.user.id, **header["filter"])).count())
+                    if 'related' in header and header['related']:
+                        if 'merge' in header and header['merge']:
+                            if 'filter' in header:
+                                if 'require_user' in header and header['require_user']:
+                                    values.append(
+                                        getattr(u, header['field1'])
+                                        .filter(**header['filter'])
+                                        .union(
+                                            getattr(u, header['field2']).filter(
+                                                requester_id=self.request.user.id,
+                                                **header['filter'],
+                                            )
+                                        )
+                                        .count()
+                                    )
                                 else:
-                                    values.append(getattr(u, header["field1"]).filter(
-                                        **header["filter"]).union(getattr(u, header["field2"]).filter(**header["filter"])).count())
-                            elif "values" in header and "order_by" in header:
-                                value = getattr(u, header["field1"]).union(getattr(u, header["field2"]).all()).values_list(header["values"], flat=True).order_by(header["order_by"]).first()
-                                if value and "format" in header:
+                                    values.append(
+                                        getattr(u, header['field1'])
+                                        .filter(**header['filter'])
+                                        .union(
+                                            getattr(u, header['field2']).filter(**header['filter'])
+                                        )
+                                        .count()
+                                    )
+                            elif 'values' in header and 'order_by' in header:
+                                value = (
+                                    getattr(u, header['field1'])
+                                    .union(getattr(u, header['field2']).all())
+                                    .values_list(header['values'], flat=True)
+                                    .order_by(header['order_by'])
+                                    .first()
+                                )
+                                if value and 'format' in header:
                                     if isinstance(value, datetime.datetime):
-                                        values.append(localtime(value).strftime(format=header["format"]))
+                                        values.append(
+                                            localtime(value).strftime(format=header['format'])
+                                        )
                                     else:
-                                        values.append(value.strftime(format=header["format"]))
+                                        values.append(value.strftime(format=header['format']))
                                 else:
                                     values.append(value)
                         else:
-                            if "filter" in header:
-                                values.append(getattr(u, header["field"]).filter(**header["filter"]).count())
+                            if 'filter' in header:
+                                values.append(
+                                    getattr(u, header['field']).filter(**header['filter']).count()
+                                )
                     else:
-                        value = getattr(u, header["field"])
-                        if value and "format" in header:
-                            if isinstance(value,datetime.datetime):
-                                values.append(localtime(value).strftime(format=header["format"]))
+                        value = getattr(u, header['field'])
+                        if value and 'format' in header:
+                            if isinstance(value, datetime.datetime):
+                                values.append(localtime(value).strftime(format=header['format']))
                             else:
-                                values.append(value.strftime(format=header["format"]))
+                                values.append(value.strftime(format=header['format']))
                         else:
                             values.append(value)
 
@@ -942,7 +1134,7 @@ class UploadCsv(generics.CreateAPIView):
     permission_classes = (IsAuthenticated, CsvCreatePermission)
 
     def post(self, request, uuid, *args, **kwargs):
-        serializer = FileSerializer(data=request.data, context={"uuid": uuid})
+        serializer = FileSerializer(data=request.data, context={'uuid': uuid})
         serializer.is_valid(raise_exception=True)
         user_ids = serializer.save()
         return Response({'user_ids': user_ids})
@@ -961,10 +1153,10 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        if "activation_date" in self.request.data:
-            time = self.request.data.pop("activation_date")
+        if 'activation_date' in self.request.data:
+            time = self.request.data.pop('activation_date')
             parsed_time = datetime.datetime.fromisoformat(time).astimezone(pytz.utc)
-            context["activation_date"] = parsed_time
+            context['activation_date'] = parsed_time
         return context
 
     def bulk_update(self, request, *args, **kwargs):
@@ -972,13 +1164,15 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
         # Only reading the "users" param can mean it is missing or malformed. Errors from the
         # serializer and the update below must keep their own message.
         try:
-            post_data = self.request.data.pop("users")
+            post_data = self.request.data.pop('users')
             user_uuid = str(self.request.user.uuid)
             current_user = next(filter(lambda x: x['uuid'] == user_uuid, post_data), None)
-        except (KeyError, TypeError, AttributeError):
-            raise ValidationError(_("Users param is required please consult documentation"))
+        except (KeyError, TypeError, AttributeError) as err:
+            raise ValidationError(
+                _('Users param is required please consult documentation')
+            ) from err
 
-        if current_user and current_user.get("is_activated") == "deactivated":
+        if current_user and current_user.get('is_activated') == 'deactivated':
             post_data.remove(current_user)
             serializer = self.get_serializer(
                 self.filter_queryset(self.get_queryset()),
@@ -988,8 +1182,11 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
             )
             serializer.is_valid(raise_exception=True)
             self.perform_bulk_update(serializer)
-            data = {'first_name': str(request.user.first_name), 'last_name': str(request.user.last_name),
-                    'uuid': str(request.user.uuid)}
+            data = {
+                'first_name': str(request.user.first_name),
+                'last_name': str(request.user.last_name),
+                'uuid': str(request.user.uuid),
+            }
             return Response(data, status=status.HTTP_403_FORBIDDEN)
 
         serializer = self.get_serializer(
@@ -1001,7 +1198,7 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
 
         serializer.is_valid(raise_exception=True)
         response = self.perform_bulk_update(serializer)
-        return Response({"details": response}, status=status.HTTP_200_OK)
+        return Response({'details': response}, status=status.HTTP_200_OK)
 
     def patch(self, request, *args, **kwargs):
         return self.partial_bulk_update(request, *args, **kwargs)
@@ -1068,18 +1265,22 @@ class ReactivateUsers(GenericAPIView):
         if not self.allow_send_email(qs, filtered):
             return Response(status=status.HTTP_400_BAD_REQUEST)
         if not self.allow_reactivate_current_user(filtered):
-            return Response(status=status.HTTP_400_BAD_REQUEST, )
+            return Response(
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
-        email_method_formated_param = {str(x.uuid): {"reactivate": True,
-                                                     "previous_is_activated": x.is_activated} for x in filtered}
+        email_method_formated_param = {
+            str(x.uuid): {'reactivate': True, 'previous_is_activated': x.is_activated}
+            for x in filtered
+        }
         res = send_emails.apply_async([email_method_formated_param])
         response = res.get()
-        return Response({"details": response}, status=status.HTTP_200_OK)
+        return Response({'details': response}, status=status.HTTP_200_OK)
 
 
 class DashboardData(generics.GenericAPIView):
-    """Base class for implementation of API for CEO dashboard graph.
-    """
+    """Base class for implementation of API for CEO dashboard graph."""
+
     SCALE_PARAM_FIELD = 'scale'
     OFFSET_PARAM_FIELD = 'offset'
     DATA_RESPONSE_FIELD = 'data'
@@ -1111,17 +1312,19 @@ class DashboardData(generics.GenericAPIView):
         qs = self._prepare_query_set(request, serr.validated_data, user_id)
         return self._create_response(qs, serr.validated_data, user_id)
 
-
     def _create_response(self, qs, validated_data, user_id):
         if qs is None:
-            return Response({
-                self.DATA_RESPONSE_FIELD: [],
-                self.NEXT_RESPONSE_FIELD: "",
-                self.PREV_RESPONSE_FIELD: "",
-                self.OFFSET_RESPONSE_FIELD: "",
-                self.RANGE_RESPONSE_FIELD: "",
-                self.SOURCE_RESPONSE_FIELD: ""},
-                status=status.HTTP_200_OK)
+            return Response(
+                {
+                    self.DATA_RESPONSE_FIELD: [],
+                    self.NEXT_RESPONSE_FIELD: '',
+                    self.PREV_RESPONSE_FIELD: '',
+                    self.OFFSET_RESPONSE_FIELD: '',
+                    self.RANGE_RESPONSE_FIELD: '',
+                    self.SOURCE_RESPONSE_FIELD: '',
+                },
+                status=status.HTTP_200_OK,
+            )
 
         if self.OFFSET_PARAM_FIELD in validated_data:
             offset = int(validated_data[self.OFFSET_PARAM_FIELD])
@@ -1137,27 +1340,22 @@ class DashboardData(generics.GenericAPIView):
 
         source_name = self._create_source_name(user_id)
 
-        return Response({
-            self.DATA_RESPONSE_FIELD: data,
-            self.NEXT_RESPONSE_FIELD: next_page,
-            self.PREV_RESPONSE_FIELD: prev_page,
-            self.OFFSET_RESPONSE_FIELD: offset,
-            self.RANGE_RESPONSE_FIELD: range_name,
-            self.SOURCE_RESPONSE_FIELD: source_name,
-        },
-            status=status.HTTP_200_OK
+        return Response(
+            {
+                self.DATA_RESPONSE_FIELD: data,
+                self.NEXT_RESPONSE_FIELD: next_page,
+                self.PREV_RESPONSE_FIELD: prev_page,
+                self.OFFSET_RESPONSE_FIELD: offset,
+                self.RANGE_RESPONSE_FIELD: range_name,
+                self.SOURCE_RESPONSE_FIELD: source_name,
+            },
+            status=status.HTTP_200_OK,
         )
 
     def _create_next_offset(self, offset, scale, sessions, qs):
         # there is not next graph page for future date
         if offset >= int(datetime.datetime.today().timestamp()):
             return None
-        # there is not next graph page if Session does not exist after last graph's end date
-        last_graph_end = sessions[len(sessions) - 1][self.END_DATE_INDEX]
-        next_page_first_date = datetime.date.fromordinal(last_graph_end.toordinal() + 1)
-        # if qs.filter(date__gte=next_page_first_date).exists() == False:
-        #     return None
-
         # find start date of last graph in the next graph page
         last_graph_start = sessions[len(sessions) - 1][self.START_DATE_INDEX]
         if scale == DashboardScale.Monthly.value:
@@ -1173,7 +1371,7 @@ class DashboardData(generics.GenericAPIView):
         # find interval end date for prev graph page
         prev_graph_page_end = datetime.date.fromordinal(first_graph_start.toordinal() - 1)
         # there is not prev graph page if Session does not exist
-        if qs.filter(date__lte=prev_graph_page_end).exists() == False:
+        if not qs.filter(date__lte=prev_graph_page_end).exists():
             return None
 
         if scale == DashboardScale.Monthly.value:
@@ -1189,11 +1387,13 @@ class DashboardData(generics.GenericAPIView):
         start = sessions[0][self.START_DATE_INDEX]
         if scale == DashboardScale.Weekly.value:
             end = sessions[len(sessions) - 1][self.START_DATE_INDEX]
-            unit = _(" week")
-            return F'{date(start, "SHORT_DATE_FORMAT")}{unit} ~ {date(end, "SHORT_DATE_FORMAT")}{unit}'
+            unit = _(' week')
+            return (
+                f'{date(start, "SHORT_DATE_FORMAT")}{unit} ~ {date(end, "SHORT_DATE_FORMAT")}{unit}'
+            )
         else:
             end = sessions[len(sessions) - 1][self.END_DATE_INDEX]
-            return F'{date(start, "SHORT_DATE_FORMAT")} ~ {date(end, "SHORT_DATE_FORMAT")}'
+            return f'{date(start, "SHORT_DATE_FORMAT")} ~ {date(end, "SHORT_DATE_FORMAT")}'
 
     def _create_source_name(self, user_id):
         if user_id is None:
@@ -1204,7 +1404,7 @@ class DashboardData(generics.GenericAPIView):
         user = user.get()
         return {
             self.LASTNAME_RESPONSE_FIELD: user.last_name,
-            self.FIRSTNAME_RESPONSE_FIELD: user.first_name
+            self.FIRSTNAME_RESPONSE_FIELD: user.first_name,
         }
 
     def _date_label_for_weekly(self, _date):
@@ -1218,7 +1418,7 @@ class DashboardData(generics.GenericAPIView):
 
     def _get_session_data(self, qs, scale, offset):
         """Return a list of tuples, each tuple contains the following data in order: \n
-           start date, end date, corresponding Session data within those range date
+        start date, end date, corresponding Session data within those range date
         """
         if scale == DashboardScale.Monthly.value:
             sessions = self._get_monthly_session_data(qs, offset)
@@ -1266,7 +1466,7 @@ class DashboardData(generics.GenericAPIView):
         # calculate time different between user timezone and UTC (timezone of DB data)
         time_diff = self._get_time_diff(self.request.user.timezone)
         # return Session data after considering user timezone
-        return qs.filter(date__range=[start_date+time_diff, end_date+time_diff])
+        return qs.filter(date__range=[start_date + time_diff, end_date + time_diff])
 
     def _get_time_diff(self, timezone):
         utc_now = pytz.utc.localize(datetime.datetime.utcnow())
@@ -1286,20 +1486,13 @@ class DashboardData(generics.GenericAPIView):
 
     def _first_weekday(self, date):
         delta = date.isoweekday() - 1
-        if delta == 0:
-            day = date
-        else:
-            day = date.fromordinal(date.toordinal() - delta)
+        day = date if delta == 0 else date.fromordinal(date.toordinal() - delta)
         return datetime.datetime.fromordinal(day.toordinal())
 
     def _last_weekday(self, date):
         delta = 7 - date.isoweekday()
-        if delta == 0:
-            day = date
-        else:
-            day = date.fromordinal(date.toordinal() + delta)
-        return datetime.datetime.fromordinal(day.toordinal()) \
-            .replace(hour=23, minute=59, second=59)
+        day = date if delta == 0 else date.fromordinal(date.toordinal() + delta)
+        return datetime.datetime.fromordinal(day.toordinal()).replace(hour=23, minute=59, second=59)
 
     def _first_monthday(self, date):
         return datetime.datetime(date.year, date.month, 1)
@@ -1310,23 +1503,25 @@ class DashboardData(generics.GenericAPIView):
             next_month_first_day = datetime.datetime(date.year + 1, month - 12, 1)
         else:
             next_month_first_day = datetime.datetime(date.year, month, 1)
-        return next_month_first_day.fromordinal(next_month_first_day.toordinal() - 1) \
-            .replace(hour=23, minute=59, second=59)
+        return next_month_first_day.fromordinal(next_month_first_day.toordinal() - 1).replace(
+            hour=23, minute=59, second=59
+        )
 
 
 class StatisticsData(DashboardData):
     """Class Based View API for returning ratings data in CEO dashboard.
-       The response data is paginated JSON data which has the following fields:
-       data: dictionary data containing label and ratings
-       next: timestamp (in second) of date for last graph in the next graph page
-       if the offset is not specified or it's future date, next value is null
-       if there is no Session data afterwards, next value is also null
-       prev: timestamp (in second) of date for last graph in the previous graph page
-       if Session data does not exist for the previous graph page, prev value is null
-       range_name: date interval of the results in the following format
-       YYYY/MM/DD ~ YYYY/MM/DD
-       source_name: null if the data is whole company data, otherwise name of the specified user
+    The response data is paginated JSON data which has the following fields:
+    data: dictionary data containing label and ratings
+    next: timestamp (in second) of date for last graph in the next graph page
+    if the offset is not specified or it's future date, next value is null
+    if there is no Session data afterwards, next value is also null
+    prev: timestamp (in second) of date for last graph in the previous graph page
+    if Session data does not exist for the previous graph page, prev value is null
+    range_name: date interval of the results in the following format
+    YYYY/MM/DD ~ YYYY/MM/DD
+    source_name: null if the data is whole company data, otherwise name of the specified user
     """
+
     RATING_RESPONSE_FIELD = 'rating'
     permission_classes = (IsAuthenticated, StatisticsDataPermission)
 
@@ -1345,7 +1540,6 @@ class StatisticsData(DashboardData):
         uuid = self.kwargs.get('uuid', None)
         return self._process(request, uuid)
 
-
     def _prepare_query_set(self, request, validated_data, user_id):
         qs = self.get_queryset()
         if user_id is not None:
@@ -1355,7 +1549,7 @@ class StatisticsData(DashboardData):
             except ValueError:
                 manager = self.user_queryset.none()
 
-            if manager.exists() == False:
+            if not manager.exists():
                 return None
             else:
                 manager = manager.get()
@@ -1369,41 +1563,43 @@ class StatisticsData(DashboardData):
 
     def _create_data(self, scale, sessions):
         results = list()
-        for start, end, qs in sessions:
+        for start, _end, qs in sessions:
             total = 0
             count = 0
             for val in qs.values_list(self.RATING_TABLE_FIELD):
                 if val[0]:
                     total += val[0]
                     count += 1
-            if count != 0:
-                rating = round(total / count, 1)
-            else:
-                rating = 0
-            label = \
-                self._date_label_for_weekly(start) if scale == DashboardScale.Weekly.value \
-                    else self._date_label_for_monthly(start)
-            results.append({
-                self.COUNT_RESPONSE_FIELD: len(qs),
-                self.LABEL_RESPONSE_FIELD: label,
-                self.RATING_RESPONSE_FIELD: rating,
-            })
+            rating = round(total / count, 1) if count != 0 else 0
+            label = (
+                self._date_label_for_weekly(start)
+                if scale == DashboardScale.Weekly.value
+                else self._date_label_for_monthly(start)
+            )
+            results.append(
+                {
+                    self.COUNT_RESPONSE_FIELD: len(qs),
+                    self.LABEL_RESPONSE_FIELD: label,
+                    self.RATING_RESPONSE_FIELD: rating,
+                }
+            )
         return results
 
 
 class RatingsData(DashboardData):
     """Class Based View API for returning ratings data in CEO dashboard.
-       The response data is paginated JSON data which has the following fields:
-       data: dictionary data containing label and ratings
-       next: timestamp (in second) of date for last graph in the next graph page
-       if the offset is not specified or it's future date, next value is null
-       if there is no Session data afterwards, next value is also null
-       prev: timestamp (in second) of date for last graph in the previous graph page
-       if Session data does not exist for the previous graph page, prev value is null
-       range_name: date interval of the results in the following format
-       YYYY/MM/DD ~ YYYY/MM/DD
-       source_name: null (currently the value is unused)
+    The response data is paginated JSON data which has the following fields:
+    data: dictionary data containing label and ratings
+    next: timestamp (in second) of date for last graph in the next graph page
+    if the offset is not specified or it's future date, next value is null
+    if there is no Session data afterwards, next value is also null
+    prev: timestamp (in second) of date for last graph in the previous graph page
+    if Session data does not exist for the previous graph page, prev value is null
+    range_name: date interval of the results in the following format
+    YYYY/MM/DD ~ YYYY/MM/DD
+    source_name: null (currently the value is unused)
     """
+
     RATINGS_RESPONSE_FIELD = 'ratings'
 
     def get(self, request, *args, **kwargs):
@@ -1430,7 +1626,7 @@ class RatingsData(DashboardData):
 
     def _create_data(self, scale, sessions):
         results = list()
-        for start, end, qs in sessions:
+        for start, _end, qs in sessions:
             ratings = [0, 0, 0, 0, 0]
             count = 0
             for val in qs.values_list(self.RATING_TABLE_FIELD):
@@ -1441,28 +1637,32 @@ class RatingsData(DashboardData):
                 if count > 0:
                     ratings[idx] = round(rate * 100 / count, 1)
             ratings.reverse()
-            label = \
-                self._date_label_for_weekly(start) if scale == DashboardScale.Weekly.value \
-                    else self._date_label_for_monthly(start)
-            results.append({
-                self.LABEL_RESPONSE_FIELD: label,
-                self.RATINGS_RESPONSE_FIELD: ratings,
-            })
+            label = (
+                self._date_label_for_weekly(start)
+                if scale == DashboardScale.Weekly.value
+                else self._date_label_for_monthly(start)
+            )
+            results.append(
+                {
+                    self.LABEL_RESPONSE_FIELD: label,
+                    self.RATINGS_RESPONSE_FIELD: ratings,
+                }
+            )
         return results
 
 
 class HeadCountsData(DashboardData):
     """Class Based View API for returning head count data in CEO dashboard.
-       The response data is paginated JSON data which has the following fields:
-       data: dictionary data containing label and count
-       next: timestamp (in second) of date for last graph in the next graph page
-       if the offset is not specified or it's future date, next value is null
-       if there is no Session data afterwards, next value is also null
-       prev: timestamp (in second) of date for last graph in the previous graph page
-       if Session data does not exist for the previous graph page, prev value is null
-       range_name: date interval of the results in the following format
-       YYYY/MM/DD ~ YYYY/MM/DD
-       source_name: null (currently the value is unused)
+    The response data is paginated JSON data which has the following fields:
+    data: dictionary data containing label and count
+    next: timestamp (in second) of date for last graph in the next graph page
+    if the offset is not specified or it's future date, next value is null
+    if there is no Session data afterwards, next value is also null
+    prev: timestamp (in second) of date for last graph in the previous graph page
+    if Session data does not exist for the previous graph page, prev value is null
+    range_name: date interval of the results in the following format
+    YYYY/MM/DD ~ YYYY/MM/DD
+    source_name: null (currently the value is unused)
     """
 
     def get(self, request, *args, **kwargs):
@@ -1476,15 +1676,10 @@ class HeadCountsData(DashboardData):
         """
         return self._process(request, None)
 
-
     def _prepare_query_set(self, request, validated_data, user_id):
         scale = validated_data[self.SCALE_PARAM_FIELD]
         if scale == DashboardScale.Weekly.value:
-            detail = {
-                "scale": [
-                    "Invalid scale query parameter."
-                ]
-            }
+            detail = {'scale': ['Invalid scale query parameter.']}
             raise ValidationError(detail=detail)
 
         qs = self.get_queryset()
@@ -1504,7 +1699,7 @@ class HeadCountsData(DashboardData):
 
     def _create_data(self, scale, sessions):
         results = list()
-        for start, end, qs in sessions:
+        for _start, _end, qs in sessions:
             session_count_per_user = self._create_session_count_list(qs)
             for i in range(6):
                 results.append(self._create_counter_data(session_count_per_user, i))
@@ -1537,7 +1732,7 @@ class HeadCountsData(DashboardData):
         else:
             # count number of users who have session numbers the same or more than frequency
             count = len(list(filter(lambda x: x >= frequency, session_counts)))
-            label += _(" or more")
+            label += _(' or more')
         data = {
             self.LABEL_RESPONSE_FIELD: label,
             self.COUNT_RESPONSE_FIELD: count,
@@ -1580,7 +1775,7 @@ class Contact(APIView):
         serializer = self.serializer_class(data=self.request.data)
         serializer.is_valid(raise_exception=True)
         self.send_email(serializer.data)
-        return Response({"details": _("Email has been sent")})
+        return Response({'details': _('Email has been sent')})
 
     def send_email(self, data):
         send_contact_mail(data, request=self.request)
@@ -1590,19 +1785,29 @@ class CompanyHistory(RetrieveAPIView):
     queryset = Company.objects.all()
     permission_classes = (IsAuthenticated, CompanyDetailPermission)
     serializer_class = CompanyHistoryInner
-    lookup_field = "uuid"
+    lookup_field = 'uuid'
 
     def get(self, *args, **kwargs):
         instance = self.get_object()
         model = instance.history.model
-        fields = ['history_id', 'order_id', 'from_date', 'to_date', 'volume', "name", "history_date", "history_user_id"]
-        serializer = CompanyHistoryInner(model, instance.history.all().order_by('-history_date'),
-                                         fields=fields, many=True)
+        fields = [
+            'history_id',
+            'order_id',
+            'from_date',
+            'to_date',
+            'volume',
+            'name',
+            'history_date',
+            'history_user_id',
+        ]
+        serializer = CompanyHistoryInner(
+            model, instance.history.all().order_by('-history_date'), fields=fields, many=True
+        )
         serializer.is_valid()
         for item in serializer.data:
             if item['history_user_id']:
                 updated_by = AuthUser.objects.get(id=item['history_user_id'])
-                item['updated_by'] = updated_by.last_name + " " + updated_by.first_name
+                item['updated_by'] = updated_by.last_name + ' ' + updated_by.first_name
         return Response(serializer.data)
 
 
@@ -1613,17 +1818,17 @@ class DjangoTokenVerify(APIView):
     def post(self, request):
         serializer = self.serializer_class(data=self.request.data)
         valid = serializer.is_valid(raise_exception=False)
-        return Response({"is_valid": valid})
+        return Response({'is_valid': valid})
 
 
 class SessionMemoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, GenericViewSet):
     queryset = SessionMemo.objects.all()
     permission_classes = (IsAuthenticated, SessionMemoPermission)
     serializer_class = SessionMemoSerializer
-    lookup_field = "session"
+    lookup_field = 'session'
 
     def create(self, request, format=None):
-        serializer = SessionMemoSerializer(data=request.data, context={"request":request})
+        serializer = SessionMemoSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
             instance, created = serializer.get_or_create()
             if not created:
@@ -1631,15 +1836,16 @@ class SessionMemoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, Gen
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
     def get_object(self):
         queryset = self.filter_queryset(self.get_queryset())
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
-        filter_kwargs = {self.lookup_field + "__uuid": str(self.kwargs[lookup_url_kwarg]), "user": self.request.user}
+        filter_kwargs = {
+            self.lookup_field + '__uuid': str(self.kwargs[lookup_url_kwarg]),
+            'user': self.request.user,
+        }
         obj = queryset.filter(**filter_kwargs).first()
         self.check_object_permissions(self.request, obj)
         return obj
-
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -1648,14 +1854,13 @@ class SessionMemoViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin, Gen
 
 
 class Timezones(APIView):
-
     def create_data(self, request):
         data = []
         user = request.user
-        if user is not None and hasattr(user,'language'):
+        if user is not None and hasattr(user, 'language'):
             activate(user.language)
         else:
-            activate("ja")
+            activate('ja')
 
         language = get_language()
         for items in pytz.common_timezones:
@@ -1663,12 +1868,12 @@ class Timezones(APIView):
             tz = get_timezone(items)
             now = tz.localize(datetime.datetime.now())
             objectG = {
-                "timezone": items,
-                "closest_city":  location,
-                "gmt": get_timezone_gmt(now, locale=language)
+                'timezone': items,
+                'closest_city': location,
+                'gmt': get_timezone_gmt(now, locale=language),
             }
             data.append(objectG)
-        data = [dict(t) for t in {tuple(d.items()) for d in data if (d["closest_city"] != "GMT")}]
+        data = [dict(t) for t in {tuple(d.items()) for d in data if (d['closest_city'] != 'GMT')}]
         data.sort(key=operator.itemgetter('closest_city'))
         data.sort(key=operator.itemgetter('gmt'))
 
@@ -1687,11 +1892,7 @@ class IpList(CreateAPIView):
 
     def get_serializer_context(self):
 
-        return {
-            'request': self.request,
-            'format': self.format_kwarg,
-            'view': self
-        }
+        return {'request': self.request, 'format': self.format_kwarg, 'view': self}
 
     def get_serializer(self, *args, **kwargs):
         serializer_class = self.get_serializer_class()
@@ -1705,11 +1906,7 @@ class IpDetail(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = (IsAuthenticated, CompanyIpListPermission)
 
     def get_serializer_context(self):
-        return {
-            'request': self.request,
-            'format': self.format_kwarg,
-            'view': self
-        }
+        return {'request': self.request, 'format': self.format_kwarg, 'view': self}
 
     def get_serializer(self, *args, **kwargs):
 
@@ -1718,9 +1915,9 @@ class IpDetail(generics.RetrieveUpdateDestroyAPIView):
         return serializer_class(*args, **kwargs)
 
 
-
 class CompanyIpDetail(RetrieveAPIView):
     """Class Based View API for retrieving list of ip of a specific company"""
+
     lookup_field = 'uuid'
     filter_backends = (SearchFilter, OrderingFilter, DjangoFilterBackend)
     ordering = 'id'
@@ -1729,7 +1926,6 @@ class CompanyIpDetail(RetrieveAPIView):
     pagination_class = CompanyIpResultsSetPagination
     search_fields = ('ip_address',)
     serializer_class = CompanyIpListSerializer
-
 
     def get_object(self):
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
@@ -1753,12 +1949,10 @@ class CompanyIpDetail(RetrieveAPIView):
         return Response(serializer.data)
 
 
-
 class IPCheck(APIView):
-
-    permission_classes =(IsAuthenticated,)
+    permission_classes = (IsAuthenticated,)
 
     def post(self, request, *args, **kwargs):
-        if not check_ip(self, request.user.company_id,request):
-            return Response("Invalid Ip address", status=status.HTTP_403_FORBIDDEN)
-        return Response({},status=status.HTTP_200_OK)
+        if not check_ip(self, request.user.company_id, request):
+            return Response('Invalid Ip address', status=status.HTTP_403_FORBIDDEN)
+        return Response({}, status=status.HTTP_200_OK)

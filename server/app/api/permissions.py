@@ -2,7 +2,6 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from rest_framework import permissions
-from rest_framework.exceptions import NotFound, APIException
 
 from api.models import Company
 from users.models import Hierarchy, Session
@@ -19,29 +18,38 @@ UPDATE_METHODS = {'PATCH', 'PUT'}
 class SessionPermissionList(permissions.BasePermission):
     # we can only create a session with a person from same company
     def has_session_create_view_permission(self, request):
-        if request.data.get("manager_id"):
-            if get_user_model().objects.get(
-                    id=int(request.data.get("manager_id"))).company.id == request.user.company.id and \
-                    Hierarchy.objects.filter(manager_id=request.data.get(
-                        "manager_id"), subordinate_id=request.user, status="approved").exists():
+        if request.data.get('manager_id'):
+            if (
+                get_user_model().objects.get(id=int(request.data.get('manager_id'))).company.id
+                == request.user.company.id
+                and Hierarchy.objects.filter(
+                    manager_id=request.data.get('manager_id'),
+                    subordinate_id=request.user,
+                    status='approved',
+                ).exists()
+            ):
                 return True
-        elif request.data.get("subordinate_id"):
-            if request.data.get("subordinate_rating"):
+        elif request.data.get('subordinate_id'):
+            if request.data.get('subordinate_rating'):
                 return False
-            if get_user_model().objects.get(
-                    id=int(request.data.get("subordinate_id"))).company.id == request.user.company.id and \
-                    Hierarchy.objects.filter(subordinate_id=request.data.get(
-                        "subordinate_id"), manager_id=request.user, status="approved").exists():
+            if (
+                get_user_model().objects.get(id=int(request.data.get('subordinate_id'))).company.id
+                == request.user.company.id
+                and Hierarchy.objects.filter(
+                    subordinate_id=request.data.get('subordinate_id'),
+                    manager_id=request.user,
+                    status='approved',
+                ).exists()
+            ):
                 return True
         else:
             return False
 
     def has_object_permission(self, request, view, obj):
         if request.method in permissions.SAFE_METHODS:
-            if obj.manager_id_id == request.user.id or obj.subordinate_id_id == request.user.id:
-                return True
-            else:
-                return False
+            return bool(
+                obj.manager_id_id == request.user.id or obj.subordinate_id_id == request.user.id
+            )
         else:
             return True
 
@@ -49,22 +57,18 @@ class SessionPermissionList(permissions.BasePermission):
         # we display the sessions only if there is at least one relationship otherwise we send No content
         if request.method in CREATE_METHODS:
             return self.has_session_create_view_permission(request)
-        elif request.method in permissions.SAFE_METHODS:
-            return True
-        else:
-            return False
+        return request.method in permissions.SAFE_METHODS
 
 
 class SessionPermissionDetail(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         # you can delete, update, session if you are the manager or subordinate
         if request.user.id == obj.subordinate_id_id or request.user.id == obj.manager_id_id:
-            if request.data.get("subordinate_rating") and obj.manager_id_id == request.user.id:
-                return False
-            return True
+            return not (
+                request.data.get('subordinate_rating') and obj.manager_id_id == request.user.id
+            )
         else:
             return False
-
 
 
 class CsvCreatePermission(permissions.BasePermission):
@@ -72,12 +76,10 @@ class CsvCreatePermission(permissions.BasePermission):
         if request.user.is_anonymous:
             return False
         user = request.user
-        if user.groups.filter(name='demo_admin').exists():
-            return True
-        elif user.groups.filter(name='hr_user').exists():
-            return True
-        else:
-            return False
+        return bool(
+            user.groups.filter(name='demo_admin').exists()
+            or user.groups.filter(name='hr_user').exists()
+        )
 
     def has_permission(self, request, view):
         if request._request.method in CREATE_METHODS:
@@ -100,7 +102,7 @@ class UserBulkActionPermission(permissions.BasePermission):
             return True
         if user.groups.filter(name='hr_user').exists():
             if request._request.method in UPDATE_METHODS:
-                return bool(user.company) and request.data.get("company") == str(user.company.uuid)
+                return bool(user.company) and request.data.get('company') == str(user.company.uuid)
             return True
         return False
 
@@ -111,7 +113,7 @@ class UserCreatePermission(permissions.BasePermission):
             return False
 
         user = request.user
-        post_company = request.data.get("company")
+        post_company = request.data.get('company')
         if user.groups.filter(name='demo_admin').exists():
             return True
         elif user.groups.filter(name='hr_user').exists():
@@ -126,20 +128,21 @@ class UserCreatePermission(permissions.BasePermission):
 
 
 class UserDetailPermission(permissions.BasePermission):
-
     def has_user_view_permission(self, request, obj):
         if request.user.is_anonymous:
             return False
         user = request.user
-        relationship = Hierarchy.objects.filter(Q(manager=user, subordinate=obj) |
-                                                Q(manager=obj, subordinate=user)).filter(status="approved").exists()
+        relationship = (
+            Hierarchy.objects.filter(
+                Q(manager=user, subordinate=obj) | Q(manager=obj, subordinate=user)
+            )
+            .filter(status='approved')
+            .exists()
+        )
         if relationship:
             return True
 
-        if user == obj:
-            return True
-
-        elif user.groups.filter(name='demo_admin').exists():
+        if user == obj or user.groups.filter(name='demo_admin').exists():
             return True
         elif user.groups.filter(name='hr_user').exists():
             if obj.company and user.company == obj.company:
@@ -152,15 +155,13 @@ class UserDetailPermission(permissions.BasePermission):
             return False
 
         user = request.user
-        if user.groups.filter(name='demo_admin').exists():
+        if user.groups.filter(name='demo_admin').exists() or (
+            user.groups.filter(name='hr_user').exists()
+            and obj.company
+            and user.company == obj.company
+        ):
             return True
-        elif user.groups.filter(name='hr_user').exists():
-            if obj.company and user.company == obj.company:
-                return True
-        elif user == obj:
-            return True
-        else:
-            return False
+        return user == obj
 
     def has_object_permission(self, request, view, obj):
         if request._request.method in permissions.SAFE_METHODS:
@@ -172,26 +173,19 @@ class UserDetailPermission(permissions.BasePermission):
 
 
 class CompanyPermission(permissions.BasePermission):
-
     def has_company_list_view_permission(self, request):
         if request.user.is_anonymous:
             return False
 
         user = request.user
-        if user.groups.filter(name='demo_admin').exists():
-            return True
-        else:
-            return False
+        return bool(user.groups.filter(name='demo_admin').exists())
 
     def has_company_create_permission(self, request):
         if request.user.is_anonymous:
             return False
         user = request.user
 
-        if user.groups.filter(name='demo_admin').exists():
-            return True
-        else:
-            return False
+        return bool(user.groups.filter(name='demo_admin').exists())
 
     def has_permission(self, request, view):
         if request._request.method in permissions.SAFE_METHODS:
@@ -203,37 +197,25 @@ class CompanyPermission(permissions.BasePermission):
 
 
 class CompanyDetailPermission(permissions.BasePermission):
-
     def has_company_view_permission(self, request, obj):
         if request.user.is_anonymous:
             return False
 
         user = request.user
-        if user.groups.filter(name='demo_admin').exists():
-            return True
-        elif user.company == obj:
-            return True
-        else:
-            return False
+        return bool(user.groups.filter(name='demo_admin').exists() or user.company == obj)
 
     def has_company_edit_permission(self, request, obj):
         if request.user.is_anonymous:
             return False
         user = request.user
-        if user.groups.filter(name='demo_admin').exists():
-            return True
-        else:
-            return False
+        return bool(user.groups.filter(name='demo_admin').exists())
 
     def has_company_delete_permission(self, request, obj):
         if request.user.is_anonymous:
             return False
 
         user = request.user
-        if user.groups.filter(name='demo_admin').exists():
-            return True
-        else:
-            return False
+        return bool(user.groups.filter(name='demo_admin').exists())
 
     def has_object_permission(self, request, view, obj):
         if request._request.method in permissions.SAFE_METHODS:
@@ -247,12 +229,11 @@ class CompanyDetailPermission(permissions.BasePermission):
 
 
 class HierarchyPermission(permissions.BasePermission):
-
     @staticmethod
     def _find_user(pk):
         try:
             return get_user_model().objects.filter(pk=pk).first()
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return None
 
     def has_hierarchy_create_permission(self, request, view):
@@ -318,23 +299,27 @@ class StatisticsDataPermission(DashboardDefaultPermission):
             # between API requesting user and user in url parameter
             subordinate = subordinate.get()
             manager = request.user
-            return uuid == str(manager.uuid) or \
-                   Hierarchy.objects.filter(manager=manager, subordinate=subordinate).exists()
+            return (
+                uuid == str(manager.uuid)
+                or Hierarchy.objects.filter(manager=manager, subordinate=subordinate).exists()
+            )
 
 
 class CompanyUsersPermission(permissions.BasePermission):
-
     def has_user_view_delete_permission(self, request, view, obj):
         user = request.user
-        if user.groups and user.groups.filter(name='demo_admin').exists():
-            return True
-        elif user.company == obj and user.groups.filter(name='hr_user').exists():
-            return True
-        else:
-            return False
+        return bool(
+            user.groups
+            and user.groups.filter(name='demo_admin').exists()
+            or user.company == obj
+            and user.groups.filter(name='hr_user').exists()
+        )
 
     def has_object_permission(self, request, view, obj):
-        if request._request.method in permissions.SAFE_METHODS or request._request.method in DELETE_METHODS:
+        if (
+            request._request.method in permissions.SAFE_METHODS
+            or request._request.method in DELETE_METHODS
+        ):
             return self.has_user_view_delete_permission(request, view, obj)
         else:
             return True
@@ -344,11 +329,8 @@ class RelationshipPermission(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method in UPDATE_METHODS:
             if request.user.id == obj.subordinate_id or request.user.id == obj.manager_id:
-                if "status" in request.data and request.data.get("status") == "approved":
-                    if obj.requester_id != request.user.id:
-                        return True
-                    else:
-                        return False
+                if 'status' in request.data and request.data.get('status') == 'approved':
+                    return obj.requester_id != request.user.id
                 else:
                     return True
             else:
@@ -360,24 +342,26 @@ class RelationshipPermission(permissions.BasePermission):
 class SessionMemoPermission(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         if obj:
-            if (request.user.uuid == obj.session.subordinate_id.uuid) or (
-                    request.user.uuid == obj.session.manager_id.uuid):
-                return True
-            else:
-                return False
+            return bool(
+                request.user.uuid == obj.session.subordinate_id.uuid
+                or request.user.uuid == obj.session.manager_id.uuid
+            )
         return True
 
     def has_permission(self, request, view):
-        if view.action == "create" and "session" in request.data:
+        if view.action == 'create' and 'session' in request.data:
             try:
-                session = Session.objects.get(uuid=request.data["session"])
-                if (session.manager_id.uuid == request.user.uuid) or (session.subordinate_id.uuid == request.user.uuid):
+                session = Session.objects.get(uuid=request.data['session'])
+                if (session.manager_id.uuid == request.user.uuid) or (
+                    session.subordinate_id.uuid == request.user.uuid
+                ):
                     return True
-            except (Session.DoesNotExist, DjangoValidationError, ValueError):
+            except Session.DoesNotExist, DjangoValidationError, ValueError:
                 return False
             return False
         else:
             return True
+
 
 class CompanyIpListPermission(permissions.BasePermission):
     @staticmethod
@@ -393,7 +377,6 @@ class CompanyIpListPermission(permissions.BasePermission):
         if user.groups.filter(name='demo_admin').exists():
             return True
         elif user.groups.filter(name='hr_user').exists():
-
             if self._company_of(obj) and user.company == self._company_of(obj):
                 return True
         else:
@@ -420,14 +403,14 @@ class CompanyIpListPermission(permissions.BasePermission):
         else:
             return True
 
-class IpCreatePermission(permissions.BasePermission):
 
+class IpCreatePermission(permissions.BasePermission):
     def has_ip_create_permission(self, request, view):
         if request.user.is_anonymous:
             return False
 
         user = request.user
-        post_company = request.data.get("company")
+        post_company = request.data.get('company')
         if user.groups.filter(name='demo_admin').exists():
             return True
         elif user.groups.filter(name='hr_user').exists():

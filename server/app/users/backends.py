@@ -9,6 +9,7 @@ class CustomJWTAuthentication(JWTAuthentication):
     An authentication plugin that authenticates requests through a JSON web
     token provided in a request header.
     """
+
     www_authenticate_realm = 'api'
 
     def authenticate(self, request):

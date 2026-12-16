@@ -1,13 +1,13 @@
 import inspect
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import transaction
+from django.utils.translation import gettext as _
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import GenericAPIView
 from rest_framework.response import Response
 from rest_framework.serializers import ListSerializer
-from django.utils.translation import gettext as _
+
 
 class BulkListSerializer(ListSerializer):
     update_lookup_field = 'uuid'
@@ -15,20 +15,20 @@ class BulkListSerializer(ListSerializer):
     def update(self, queryset, all_validated_data):
         id_attr = getattr(self.child.Meta, 'update_lookup_field', 'uuid')
 
-        all_validated_data_by_id = {
-            i.pop(id_attr): i
-            for i in all_validated_data
-        }
+        all_validated_data_by_id = {i.pop(id_attr): i for i in all_validated_data}
 
-        if not all((bool(i) and not inspect.isclass(i)
-                    for i in all_validated_data_by_id.keys())):
+        if not all(bool(i) and not inspect.isclass(i) for i in all_validated_data_by_id):
             raise ValidationError('')
         # A PUT or PATCH keeps the identifier as the client sent it (a string), while the objects
         # carry a UUID. Compare both as strings so every object finds its data.
-        all_validated_data_by_id = {str(key): value for key, value in all_validated_data_by_id.items()}
-        objects_to_update = queryset.filter(**{
-            '{}__in'.format(id_attr): all_validated_data_by_id.keys(),
-        })
+        all_validated_data_by_id = {
+            str(key): value for key, value in all_validated_data_by_id.items()
+        }
+        objects_to_update = queryset.filter(
+            **{
+                f'{id_attr}__in': all_validated_data_by_id.keys(),
+            }
+        )
 
         if len(all_validated_data_by_id) != objects_to_update.count():
             raise ValidationError(_('Could not find all objects to update.'))
@@ -43,30 +43,31 @@ class BulkListSerializer(ListSerializer):
         return updated_objects
 
 
-class BulkSerializerMixin(object):
+class BulkSerializerMixin:
     def to_internal_value(self, data):
-        ret = super(BulkSerializerMixin, self).to_internal_value(data)
+        ret = super().to_internal_value(data)
 
         id_attr = getattr(self.Meta, 'update_lookup_field', 'uuid')
-        request_method = getattr(getattr(self.context.get('view'), 'request'), 'method', '')
-        if all((isinstance(self.root, BulkListSerializer), id_attr, request_method in ('PUT', 'PATCH'))):
+        request_method = getattr(self.context.get('view').request, 'method', '')
+        if all(
+            (isinstance(self.root, BulkListSerializer), id_attr, request_method in ('PUT', 'PATCH'))
+        ):
             id_field = self.fields[id_attr]
             id_value = id_field.get_value(data)
 
             ret[id_attr] = id_value
         return ret
 
-class BulkUpdateModelMixin(object):
 
+class BulkUpdateModelMixin:
     def get_object(self):
         lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
         if lookup_url_kwarg in self.kwargs:
-            return super(BulkUpdateModelMixin, self).get_object()
+            return super().get_object()
         return
 
     def bulk_update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
-
 
         serializer = self.get_serializer(
             self.filter_queryset(self.get_queryset()),
@@ -89,10 +90,7 @@ class BulkUpdateModelMixin(object):
         return self.perform_update(serializer)
 
 
-
-
 class BulkDestroyModelMixin(GenericAPIView):
-
     def allow_bulk_destroy(self, qs, filtered):
         return qs is not filtered
 
@@ -114,12 +112,14 @@ class BulkDestroyModelMixin(GenericAPIView):
             self.check_object_permissions(request, obj)
             self.perform_destroy(obj)
 
+
 class FilterRequiredBulkDestroyMixin(BulkDestroyModelMixin):
     """Bulk destroy that refuses to run unless the request names what to delete.
 
     The filter backends always hand back a new queryset, so the base class check
     (`qs is not filtered`) cannot tell a filtered request from an empty one.
     """
+
     required_filter_param = 'uuid'
 
     def allow_bulk_destroy(self, qs, filtered):
@@ -133,7 +133,7 @@ class GetUserOrEmptyMixing(GenericAPIView):
         filter_kwargs = {self.lookup_field: self.kwargs[lookup_url_kwarg]}
         try:
             obj = queryset.filter(**filter_kwargs).first()
-        except (DjangoValidationError, ValueError):
+        except DjangoValidationError, ValueError:
             # A malformed identifier (for example a bad UUID) means there is no such object.
             obj = None
         self.check_object_permissions(self.request, obj)

@@ -10,14 +10,12 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/2.1/ref/settings/
 """
 
+import os
 from datetime import timedelta
 from urllib.parse import quote
-from corsheaders.defaults import default_headers
-import os
-from django.utils.translation import gettext_lazy as _
-from django.conf import settings
-import os
 
+from corsheaders.defaults import default_headers
+from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -35,7 +33,7 @@ ENVIRONMENT = os.environ.get('ENV', 'development')
 
 RAVEN_CONFIG = {'dsn': os.environ.get('SENTRY_DSN', '')}
 
-RAVEN_CONFIG["environment"] = os.environ.get('RAVEN_ENVIRONMENT', 'development')
+RAVEN_CONFIG['environment'] = os.environ.get('RAVEN_ENVIRONMENT', 'development')
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -66,20 +64,18 @@ INSTALLED_APPS = [
     # 3rd party
     'rest_framework',
     'corsheaders',
-    'health_check',                             # required
+    'health_check',  # required
     'guardian',
     'celerybeat_status',
     'simple_history',
     'django_comments',
     'taggit',
     'drf_yasg',
-
     # local
     'api.apps.ApiConfig',
     'interaction',
     'users.apps.UsersConfig',
 ]
-from django.middleware.locale import LocaleMiddleware
 
 MIDDLEWARE = [
     'api.middlewares.AccessLogMiddleware',
@@ -99,7 +95,7 @@ MIDDLEWARE = [
 ]
 
 AUTHENTICATION_BACKENDS = (
-    'django.contrib.auth.backends.ModelBackend', # this is default
+    'django.contrib.auth.backends.ModelBackend',  # this is default
     'guardian.backends.ObjectPermissionBackend',
 )
 
@@ -205,18 +201,14 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=365),
     'ROTATE_REFRESH_TOKENS': False,
     'BLACKLIST_AFTER_ROTATION': True,
-
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': os.environ.get('SECRET_KEY', 'cheese'),
     'VERIFYING_KEY': None,
-
     'AUTH_HEADER_TYPES': ('Bearer',),
     'USER_ID_FIELD': 'id',
     'USER_ID_CLAIM': 'user_id',
-
     'AUTH_TOKEN_CLASSES': ('rest_framework_simplejwt.tokens.AccessToken',),
     'TOKEN_TYPE_CLAIM': 'token_type',
-
     'SLIDING_TOKEN_REFRESH_EXP_CLAIM': 'refresh_exp',
     'SLIDING_TOKEN_LIFETIME': timedelta(minutes=5),
     'SLIDING_TOKEN_REFRESH_LIFETIME': timedelta(days=1),
@@ -243,7 +235,7 @@ SWAGGER_SETTINGS = {
 
 HEALTH_CHECK = {
     'DISK_USAGE_MAX': 90,  # percent
-    'MEMORY_MIN': 100,    # in MB
+    'MEMORY_MIN': 100,  # in MB
 }
 
 
@@ -295,7 +287,12 @@ CELERY_WORKER_HIJACK_ROOT_LOGGER = False
 if RAVEN_CONFIG['dsn']:
     import sentry_sdk
     from sentry_sdk.integrations.django import DjangoIntegration
-    sentry_sdk.init(dsn=RAVEN_CONFIG['dsn'], environment=RAVEN_CONFIG['environment'], integrations=[DjangoIntegration()])
+
+    sentry_sdk.init(
+        dsn=RAVEN_CONFIG['dsn'],
+        environment=RAVEN_CONFIG['environment'],
+        integrations=[DjangoIntegration()],
+    )
 
 ERROR_HANDLERS = ['sentry', 'console'] if RAVEN_CONFIG['dsn'] else ['console']
 
@@ -308,11 +305,10 @@ LOGGING = {
     },
     'formatters': {
         'verbose': {
-            'format': '%(levelname)s  %(asctime)s  %(module)s '
-                      '%(process)d  %(thread)d  %(message)s'
+            'format': '%(levelname)s  %(asctime)s  %(module)s %(process)d  %(thread)d  %(message)s'
         },
         'json_format': {
-                '()': 'json_log_formatter.JSONFormatter',
+            '()': 'json_log_formatter.JSONFormatter',
         },
     },
     'handlers': {
@@ -320,15 +316,11 @@ LOGGING = {
             'level': 'ERROR',
             'class': 'sentry_sdk.integrations.logging.EventHandler',
         },
-        'console': {
-            'level': 'DEBUG',
-            'class': 'logging.StreamHandler',
-            'formatter': 'verbose'
-        },
+        'console': {'level': 'DEBUG', 'class': 'logging.StreamHandler', 'formatter': 'verbose'},
         'access_handler': {
             'class': 'logging.FileHandler',
             'filename': '../../access.log',
-            'formatter': 'json_format'
+            'formatter': 'json_format',
         },
     },
     'loggers': {
@@ -353,17 +345,17 @@ LOGGING = {
         },
     },
 }
-COMMENTS_APP = "interaction"
+COMMENTS_APP = 'interaction'
 
 BROKER_LIMIT_POOL = None
 BROKER_HEARTBEAT = 0
 
-if ENVIRONMENT == "development":
+if ENVIRONMENT == 'development':
     DEBUG = True
-elif ENVIRONMENT == "staging":
+elif ENVIRONMENT == 'staging':
     DEBUG = True
-    REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = ('rest_framework.renderers.JSONRenderer',)
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ('rest_framework.renderers.JSONRenderer',)
 else:
-    REST_FRAMEWORK["DEFAULT_RENDERER_CLASSES"] = ('rest_framework.renderers.JSONRenderer',)
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ('rest_framework.renderers.JSONRenderer',)
     DEBUG = False
 IP_WHITELIST_COUNT = 20

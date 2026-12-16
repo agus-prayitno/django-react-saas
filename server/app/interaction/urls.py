@@ -1,11 +1,11 @@
-
-from django.urls import path, re_path
 from rest_framework import routers
 
-
-from interaction.views import CommentViewSet, SessionCommentsViewSet
-
-from interaction.views import SuggestionViewSet, SuggestionByLanguageViewSet
+from interaction.views import (
+    CommentViewSet,
+    SessionCommentsViewSet,
+    SuggestionByLanguageViewSet,
+    SuggestionViewSet,
+)
 
 router = routers.SimpleRouter()
 router.register(r'comment', CommentViewSet, basename='CommentDetail')

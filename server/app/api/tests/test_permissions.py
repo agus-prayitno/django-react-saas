@@ -8,13 +8,15 @@ from django.core.management import call_command
 from api import permissions as perms
 from api.models import Company
 from users.models import Hierarchy, Session
+
 from .base_test import BaseTestCase
 
 
 def make_request(user, method='GET', data=None):
     """A minimal stand in for a DRF request: the permissions only read these four things."""
-    return SimpleNamespace(user=user, method=method, data=data or {},
-                           _request=SimpleNamespace(method=method))
+    return SimpleNamespace(
+        user=user, method=method, data=data or {}, _request=SimpleNamespace(method=method)
+    )
 
 
 def make_view(action=None, **kwargs):
@@ -29,9 +31,17 @@ class PermissionTestCase(BaseTestCase):
         # the role groups must exist before users join them
         call_command('seed_demo_roles', verbosity=0)
         today = datetime.date.today()
-        payload = {'from_date': today, 'to_date': today + datetime.timedelta(days=365), 'volume': 100}
-        cls.company = Company.objects.create(name='Perm Company', enable_login_uuid=False, **payload)
-        cls.other_company = Company.objects.create(name='Other Perm Company', enable_login_uuid=False, **payload)
+        payload = {
+            'from_date': today,
+            'to_date': today + datetime.timedelta(days=365),
+            'volume': 100,
+        }
+        cls.company = Company.objects.create(
+            name='Perm Company', enable_login_uuid=False, **payload
+        )
+        cls.other_company = Company.objects.create(
+            name='Other Perm Company', enable_login_uuid=False, **payload
+        )
         cls.admin = cls.make_user('Admin', 'Perm', cls.company, 'demo_admin')
         cls.hr = cls.make_user('Hr', 'Perm', cls.company, 'hr_user')
         cls.dashboard = cls.make_user('Dash', 'Perm', cls.company, 'dashboard_user')
@@ -77,8 +87,9 @@ class SessionPermissionListTests(PermissionTestCase):
         self.assertFalse(self.permission.has_permission(request, None))
 
     def test_manager_cannot_set_the_subordinate_rating_when_creating(self):
-        request = make_request(self.manager, 'POST',
-                               {'subordinate_id': self.sub.id, 'subordinate_rating': 3})
+        request = make_request(
+            self.manager, 'POST', {'subordinate_id': self.sub.id, 'subordinate_rating': 3}
+        )
         self.assertFalse(self.permission.has_permission(request, None))
 
     def test_create_without_manager_or_subordinate_is_refused(self):
@@ -95,12 +106,16 @@ class SessionPermissionListTests(PermissionTestCase):
         for user, expected in ((self.manager, True), (self.sub, True), (self.plain, False)):
             with self.subTest(user=user.first_name):
                 self.assertEqual(
-                    self.permission.has_object_permission(make_request(user, 'GET'), None, session), expected)
+                    self.permission.has_object_permission(make_request(user, 'GET'), None, session),
+                    expected,
+                )
 
     def test_object_permission_does_not_restrict_writes(self):
         # writes are guarded by SessionPermissionDetail, not here
         session = SimpleNamespace(manager_id_id=self.manager.id, subordinate_id_id=self.sub.id)
-        self.assertTrue(self.permission.has_object_permission(make_request(self.plain, 'PATCH'), None, session))
+        self.assertTrue(
+            self.permission.has_object_permission(make_request(self.plain, 'PATCH'), None, session)
+        )
 
 
 class SessionPermissionDetailTests(PermissionTestCase):
@@ -112,12 +127,18 @@ class SessionPermissionDetailTests(PermissionTestCase):
     def test_manager_and_subordinate_can_change_their_session(self):
         for user in (self.manager, self.sub):
             with self.subTest(user=user.first_name):
-                self.assertTrue(self.permission.has_object_permission(
-                    make_request(user, 'PATCH', {'comment': 'x'}), None, self.session))
+                self.assertTrue(
+                    self.permission.has_object_permission(
+                        make_request(user, 'PATCH', {'comment': 'x'}), None, self.session
+                    )
+                )
 
     def test_someone_outside_the_session_is_refused(self):
-        self.assertFalse(self.permission.has_object_permission(
-            make_request(self.plain, 'PATCH'), None, self.session))
+        self.assertFalse(
+            self.permission.has_object_permission(
+                make_request(self.plain, 'PATCH'), None, self.session
+            )
+        )
 
     def test_manager_cannot_write_the_subordinate_rating(self):
         request = make_request(self.manager, 'PATCH', {'subordinate_rating': 5})
@@ -138,7 +159,9 @@ class CsvCreatePermissionTests(PermissionTestCase):
 
     def test_plain_user_and_anonymous_cannot_upload(self):
         self.assertFalse(self.permission.has_permission(make_request(self.plain, 'POST'), None))
-        self.assertFalse(self.permission.has_permission(make_request(AnonymousUser(), 'POST'), None))
+        self.assertFalse(
+            self.permission.has_permission(make_request(AnonymousUser(), 'POST'), None)
+        )
 
     def test_reading_is_not_restricted(self):
         self.assertTrue(self.permission.has_permission(make_request(self.plain, 'GET'), None))
@@ -184,7 +207,9 @@ class UserCreatePermissionTests(PermissionTestCase):
 
     def test_plain_user_and_anonymous_cannot_create(self):
         self.assertFalse(self.permission.has_permission(make_request(self.plain, 'POST'), None))
-        self.assertFalse(self.permission.has_permission(make_request(AnonymousUser(), 'POST'), None))
+        self.assertFalse(
+            self.permission.has_permission(make_request(AnonymousUser(), 'POST'), None)
+        )
 
     def test_other_methods_pass_through(self):
         self.assertTrue(self.permission.has_permission(make_request(self.plain, 'GET'), None))
@@ -250,7 +275,9 @@ class CompanyPermissionTests(PermissionTestCase):
     def test_only_admin_can_create_a_company(self):
         self.assertTrue(self.permission.has_permission(make_request(self.admin, 'POST'), None))
         self.assertFalse(self.permission.has_permission(make_request(self.hr, 'POST'), None))
-        self.assertFalse(self.permission.has_permission(make_request(AnonymousUser(), 'POST'), None))
+        self.assertFalse(
+            self.permission.has_permission(make_request(AnonymousUser(), 'POST'), None)
+        )
 
     def test_other_methods_pass_through(self):
         self.assertTrue(self.permission.has_permission(make_request(self.plain, 'DELETE'), None))
@@ -317,7 +344,6 @@ class HierarchyPermissionTests(PermissionTestCase):
 
 
 class DashboardPermissionTests(PermissionTestCase):
-
     def test_dashboard_group_member_is_allowed(self):
         permission = perms.DashboardDefaultPermission()
         self.assertTrue(permission.has_permission(make_request(self.dashboard), None))
@@ -391,11 +417,14 @@ class RelationshipPermissionTests(PermissionTestCase):
 
     def setUp(self):
         # the manager asked to be the manager, so the subordinate is the one who may approve
-        self.relationship = SimpleNamespace(manager_id=self.manager.id, subordinate_id=self.sub.id,
-                                            requester_id=self.manager.id)
+        self.relationship = SimpleNamespace(
+            manager_id=self.manager.id, subordinate_id=self.sub.id, requester_id=self.manager.id
+        )
 
     def check(self, user, method='PATCH', data=None):
-        return self.permission.has_object_permission(make_request(user, method, data), None, self.relationship)
+        return self.permission.has_object_permission(
+            make_request(user, method, data), None, self.relationship
+        )
 
     def test_the_other_side_can_approve(self):
         self.assertTrue(self.check(self.sub, data={'status': 'approved'}))
@@ -419,8 +448,9 @@ class SessionMemoPermissionTests(PermissionTestCase):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.session = Session.objects.create(manager_id=cls.manager, subordinate_id=cls.sub,
-                                             date='2019-03-03')
+        cls.session = Session.objects.create(
+            manager_id=cls.manager, subordinate_id=cls.sub, date='2019-03-03'
+        )
 
     def create_request(self, user, session_value):
         return make_request(user, 'POST', {'session': session_value})
@@ -452,7 +482,8 @@ class SessionMemoPermissionTests(PermissionTestCase):
         for user, expected in ((self.manager, True), (self.sub, True), (self.plain, False)):
             with self.subTest(user=user.first_name):
                 self.assertEqual(
-                    self.permission.has_object_permission(make_request(user), None, memo), expected)
+                    self.permission.has_object_permission(make_request(user), None, memo), expected
+                )
 
     def test_a_missing_memo_is_left_to_the_view(self):
         self.assertTrue(self.permission.has_object_permission(make_request(self.plain), None, None))
@@ -500,15 +531,22 @@ class CompanyIpPermissionTests(PermissionTestCase):
         self.assertFalse(self.create_permission.has_permission(other, None))
 
     def test_plain_user_and_anonymous_cannot_create_a_row(self):
-        self.assertFalse(self.create_permission.has_permission(make_request(self.plain, 'POST'), None))
-        self.assertFalse(self.create_permission.has_permission(make_request(AnonymousUser(), 'POST'), None))
+        self.assertFalse(
+            self.create_permission.has_permission(make_request(self.plain, 'POST'), None)
+        )
+        self.assertFalse(
+            self.create_permission.has_permission(make_request(AnonymousUser(), 'POST'), None)
+        )
 
     def test_reading_the_collection_is_not_restricted_here(self):
-        self.assertTrue(self.create_permission.has_permission(make_request(self.plain, 'GET'), None))
+        self.assertTrue(
+            self.create_permission.has_permission(make_request(self.plain, 'GET'), None)
+        )
 
 
 class CompanyIpPermissionOnACompanyTests(PermissionTestCase):
     """CompanyIpDetail checks the permission against the company itself, not an ip row."""
+
     permission = perms.CompanyIpListPermission()
 
     def check(self, user, company):

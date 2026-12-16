@@ -1,5 +1,3 @@
-import os
-
 from o3.settings import *
 
 ANONYMOUS_USER_NAME = None

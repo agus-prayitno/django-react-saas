@@ -1,12 +1,14 @@
-from django.db import transaction, models
+from django.db import models, transaction
 
 from api.utils import SafeDeleteHelper
 
+
 class SoftDeleteQuerySet(models.QuerySet):
     """
-      I removed all implementation from queryset delete and replaced it
-      with SafeDelete work so hard delete wont work anymore
+    I removed all implementation from queryset delete and replaced it
+    with SafeDelete work so hard delete wont work anymore
     """
+
     # Set by SoftDeleteUserManager.get_queryset. Only querysets built from
     # all_objects may call only_deleted. In qs1 | qs2 the flag comes from qs1.
     deleted_also = False
@@ -18,27 +20,27 @@ class SoftDeleteQuerySet(models.QuerySet):
 
     def delete(self, using=None):
 
-        using = using or "default"
+        using = using or 'default'
 
-        assert self.query.can_filter(), \
-            "Cannot use 'limit' or 'offset' with delete."
+        assert self.query.can_filter(), "Cannot use 'limit' or 'offset' with delete."
 
         if self._fields is not None:
-            raise TypeError("Cannot call delete() after .values() or .values_list()")
+            raise TypeError('Cannot call delete() after .values() or .values_list()')
 
         helper_object = SafeDeleteHelper(using=using, delete_type='soft_delete')
         return helper_object.execute(self)
 
     def undelete(self, using=None):
-        using = using or "default"
+        using = using or 'default'
 
-        assert self.query.can_filter(), \
-            "Cannot use 'limit' or 'offset' with delete."
+        assert self.query.can_filter(), "Cannot use 'limit' or 'offset' with delete."
 
         try:
             if self._fields is not None:
-                raise TypeError("Cannot call delete() after .values() or\
-                                .values_list()")
+                raise TypeError(
+                    'Cannot call delete() after .values() or\
+                                .values_list()'
+                )
         except AttributeError:
             pass
 
@@ -47,15 +49,16 @@ class SoftDeleteQuerySet(models.QuerySet):
 
     @transaction.atomic
     def hard_delete(self, using=None):
-        using = using or "default"
+        using = using or 'default'
 
-        assert self.query.can_filter(), \
-            "Cannot use 'limit' or 'offset' with delete."
+        assert self.query.can_filter(), "Cannot use 'limit' or 'offset' with delete."
 
         try:
             if self._fields is not None:
-                raise TypeError("Cannot call delete() after .values() or\
-                                  .values_list()")
+                raise TypeError(
+                    'Cannot call delete() after .values() or\
+                                  .values_list()'
+                )
         except AttributeError:
             pass
         helper = SafeDeleteHelper(using=using, delete_type='hard_delete')

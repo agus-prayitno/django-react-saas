@@ -2,12 +2,12 @@ import os
 
 from celery import Celery
 from celery.schedules import crontab
+from celery.utils.log import get_task_logger
 from django.conf import settings
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'o3.settings')
 app = Celery('team_sessions_demo')
 
-from celery.utils.log import get_task_logger
 logger = get_task_logger(__name__)
 
 # Using a String here means the worker will always find the configuration information

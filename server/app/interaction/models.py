@@ -6,15 +6,14 @@ from django_comments.abstracts import CommentAbstractModel
 from django_comments.managers import CommentManager
 from taggit.managers import TaggableManager
 
-from users.models import Session
-
 from o3.settings import LANGUAGES
+from users.models import Session
 
 PATH_SEPARATOR = getattr(settings, 'COMMENT_PATH_SEPARATOR', '/')
 PATH_DIGITS = getattr(settings, 'COMMENT_PATH_DIGITS', 10)
 
 
-class Suggestion(models.Model):
+class Suggestion(models.Model):  # noqa: DJ008 (no __str__ yet, none of the code or admin displays this model)
     suggestion = models.CharField(max_length=256)
     language = models.CharField(choices=LANGUAGES, max_length=256)
     uuid = models.UUIDField(default=uuid.uuid4)
@@ -31,12 +30,20 @@ class SessionComment(CommentAbstractModel):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, default=None,
-                               related_name='children', verbose_name=('Parent'))
-    last_child = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE,
-                                   verbose_name=('Last child'))
+    parent = models.ForeignKey(
+        'self',
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        default=None,
+        related_name='children',
+        verbose_name=('Parent'),
+    )
+    last_child = models.ForeignKey(
+        'self', null=True, blank=True, on_delete=models.CASCADE, verbose_name=('Last child')
+    )
     tree_path = models.CharField(('Tree path'), max_length=500, editable=False)
-    session = models.ForeignKey(Session, on_delete=models.CASCADE, related_name="comment_session")
+    session = models.ForeignKey(Session, on_delete=models.CASCADE, related_name='comment_session')
     objects = CommentManager()
     tags = TaggableManager()
     uuid = models.UUIDField(default=uuid.uuid4)
@@ -48,7 +55,7 @@ class SessionComment(CommentAbstractModel):
     @transaction.atomic
     def save(self, *args, **kwargs):
         skip_tree_path = kwargs.pop('skip_tree_path', False)
-        super(SessionComment, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
         if skip_tree_path:
             return None
 
@@ -62,14 +69,14 @@ class SessionComment(CommentAbstractModel):
         self.tree_path = tree_path
         SessionComment.objects.filter(pk=self.pk).update(tree_path=self.tree_path)
 
-
     def delete(self, *args, **kwargs):
         if self.parent_id:
             try:
-                prev_child = SessionComment.objects \
-                    .filter(parent=self.parent_id) \
-                    .exclude(pk=self.pk) \
+                prev_child = (
+                    SessionComment.objects.filter(parent=self.parent_id)
+                    .exclude(pk=self.pk)
                     .order_by('-submit_date')[0]
+                )
             except IndexError:
                 prev_child = None
             if prev_child:
@@ -77,11 +84,10 @@ class SessionComment(CommentAbstractModel):
             else:
                 SessionComment.objects.filter(pk=self.parent_id).update(last_child=None)
 
+        super().delete(*args, **kwargs)
 
-        super(SessionComment, self).delete(*args, **kwargs)
-
-    class Meta(object):
+    class Meta:
         ordering = ('tree_path',)
         db_table = 'session_comment'
-        verbose_name = ('Session comment')
-        verbose_name_plural = ('Session comments')
+        verbose_name = 'Session comment'
+        verbose_name_plural = 'Session comments'

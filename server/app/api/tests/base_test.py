@@ -1,13 +1,12 @@
-from rest_framework.test import APITestCase
 from django.core.management import call_command
 from django.utils.translation import activate, get_language
+from rest_framework.test import APITestCase
 
 from api.serializers import LowAuthUserSerializer
 from users.models import AuthUser
 
 
 class BaseTestCase(APITestCase):
-
     temp = {'password': 'test1234', 'department': 'Sales'}
     format = 'json'
 
@@ -28,14 +27,14 @@ class BaseTestCase(APITestCase):
         tmp = template.copy()
         tmp['first_name'] = first_name
         tmp['last_name'] = last_name
-        tmp['username'] = F'{first_name.lower()}.{last_name.lower()}'
-        tmp['email'] = F'{tmp["username"]}@example.test'
+        tmp['username'] = f'{first_name.lower()}.{last_name.lower()}'
+        tmp['email'] = f'{tmp["username"]}@example.test'
         return tmp
 
     @classmethod
     def create_user(cls, first_name, last_name, company):
         payload = cls.assign(cls.temp, first_name, last_name)
-        user = AuthUser.objects.create_user(is_activated="active", **payload)
+        user = AuthUser.objects.create_user(is_activated='active', **payload)
         user.company_id = company
         user.save()
         return user

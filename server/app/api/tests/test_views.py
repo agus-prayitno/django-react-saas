@@ -4,17 +4,19 @@ Covers account lockout and login refusals, the password and language endpoints,
 hierarchy requests and their status changes, resend invite, translation catalogs,
 company bulk delete, and the small helper endpoints (timezones, token check, IP check).
 """
+
 import datetime
 import uuid
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.conf import settings
 from django.core import mail
 
 from api.models import Company, CompanyIpList
 from api.utils import TokenGenerator
 from users.models import Hierarchy
+
 from .base_test import BaseTestCase
 
 PASSWORD = 'test1234'
@@ -27,7 +29,9 @@ class ViewTestCase(BaseTestCase):
         today = datetime.date.today()
         base = {'from_date': today, 'to_date': today + datetime.timedelta(days=365), 'volume': 20}
         self.company = Company.objects.create(name='Views Company', enable_login_uuid=False, **base)
-        self.other_company = Company.objects.create(name='Views Other', enable_login_uuid=False, **base)
+        self.other_company = Company.objects.create(
+            name='Views Other', enable_login_uuid=False, **base
+        )
         self.admin = self.make_user('admin@views.test', self.company, 'demo_admin')
         self.manager = self.make_user('manager@views.test', self.company)
         self.sub = self.make_user('sub@views.test', self.company)
@@ -36,8 +40,15 @@ class ViewTestCase(BaseTestCase):
 
     def make_user(self, email, company, group=None, **extra):
         user = get_user_model().objects.create_user(
-            email=email, username=email, password=PASSWORD, is_activated='active',
-            company=company, first_name=email.split('@')[0].title(), last_name='Views', **extra)
+            email=email,
+            username=email,
+            password=PASSWORD,
+            is_activated='active',
+            company=company,
+            first_name=email.split('@')[0].title(),
+            last_name='Views',
+            **extra,
+        )
         if group:
             user.groups.add(Group.objects.get(name=group))
         return user
@@ -50,7 +61,9 @@ class LoginRefusalTests(ViewTestCase):
     path = '/api/v1/login/'
 
     def attempt(self, password=PASSWORD, email='plain@views.test'):
-        return self.client.post(self.path, {'email': email, 'password': password, 'isAdmin': 'False'})
+        return self.client.post(
+            self.path, {'email': email, 'password': password, 'isAdmin': 'False'}
+        )
 
     def test_wrong_password_counts_a_failed_attempt(self):
         response = self.attempt('wrong-password')
@@ -106,7 +119,6 @@ class LoginRefusalTests(ViewTestCase):
 
 
 class LoginWithEmployeeIdRefusalTests(ViewTestCase):
-
     def setUp(self):
         super().setUp()
         self.company.enable_login_uuid = True
@@ -116,7 +128,9 @@ class LoginWithEmployeeIdRefusalTests(ViewTestCase):
         self.path = f'/api/v1/login/{self.company.uuid}/'
 
     def attempt(self, password=PASSWORD):
-        return self.client.post(self.path, {'employee_id': 'EMP-1', 'password': password, 'isAdmin': 'False'})
+        return self.client.post(
+            self.path, {'employee_id': 'EMP-1', 'password': password, 'isAdmin': 'False'}
+        )
 
     def test_right_employee_id_and_password_log_in(self):
         self.assertEqual(self.attempt().status_code, 200)
@@ -146,29 +160,39 @@ class PasswordEndpointTests(ViewTestCase):
     new_password = 'Br4nd-New!pw'
 
     def test_reset_request_emails_the_user_a_link(self):
-        response = self.client.post('/api/v1/password/reset_request/',
-                                    {'email': 'plain@views.test', 'bounceback_url': 'client'})
+        response = self.client.post(
+            '/api/v1/password/reset_request/',
+            {'email': 'plain@views.test', 'bounceback_url': 'client'},
+        )
         self.assertEqual(response.status_code, 200)
         self.assertEqual([m.to for m in mail.outbox], [['plain@views.test']])
         self.assertIn('/reset_confirm/', mail.outbox[0].body)
 
     def test_reset_request_for_an_unknown_email_is_a_validation_error(self):
-        response = self.client.post('/api/v1/password/reset_request/',
-                                    {'email': 'nobody@views.test', 'bounceback_url': 'client'})
+        response = self.client.post(
+            '/api/v1/password/reset_request/',
+            {'email': 'nobody@views.test', 'bounceback_url': 'client'},
+        )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(mail.outbox, [])
 
     def test_reset_request_is_refused_for_a_user_who_is_not_activated(self):
         self.plain.is_activated = 'not_yet_active'
         self.plain.save()
-        response = self.client.post('/api/v1/password/reset_request/',
-                                    {'email': 'plain@views.test', 'bounceback_url': 'client'})
+        response = self.client.post(
+            '/api/v1/password/reset_request/',
+            {'email': 'plain@views.test', 'bounceback_url': 'client'},
+        )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(mail.outbox, [])
 
     def confirm(self, **overrides):
-        payload = {'userid': str(self.plain.uuid), 'token': TokenGenerator().make_token(self.plain),
-                   'password': self.new_password, 'password_confirm': self.new_password}
+        payload = {
+            'userid': str(self.plain.uuid),
+            'token': TokenGenerator().make_token(self.plain),
+            'password': self.new_password,
+            'password_confirm': self.new_password,
+        }
         payload.update(overrides)
         return self.client.post('/api/v1/password/reset/', payload)
 
@@ -210,29 +234,45 @@ class PasswordEndpointTests(ViewTestCase):
 
     def test_change_password_with_the_right_old_password_works(self):
         self.login_as(self.plain)
-        response = self.client.post('/api/v1/password/change/', {
-            'old_password': PASSWORD, 'password': self.new_password, 'password_confirm': self.new_password})
+        response = self.client.post(
+            '/api/v1/password/change/',
+            {
+                'old_password': PASSWORD,
+                'password': self.new_password,
+                'password_confirm': self.new_password,
+            },
+        )
         self.assertEqual(response.status_code, 200)
         self.plain.refresh_from_db()
         self.assertTrue(self.plain.check_password(self.new_password))
 
     def test_change_password_with_a_wrong_old_password_changes_nothing(self):
         self.login_as(self.plain)
-        response = self.client.post('/api/v1/password/change/', {
-            'old_password': 'not-my-password', 'password': self.new_password,
-            'password_confirm': self.new_password})
+        response = self.client.post(
+            '/api/v1/password/change/',
+            {
+                'old_password': 'not-my-password',
+                'password': self.new_password,
+                'password_confirm': self.new_password,
+            },
+        )
         self.assertEqual(response.status_code, 400)
         self.plain.refresh_from_db()
         self.assertTrue(self.plain.check_password(PASSWORD))
 
     def test_change_password_requires_a_login(self):
-        response = self.client.post('/api/v1/password/change/', {
-            'old_password': PASSWORD, 'password': self.new_password, 'password_confirm': self.new_password})
+        response = self.client.post(
+            '/api/v1/password/change/',
+            {
+                'old_password': PASSWORD,
+                'password': self.new_password,
+                'password_confirm': self.new_password,
+            },
+        )
         self.assertEqual(response.status_code, 401)
 
 
 class LanguageEndpointTests(ViewTestCase):
-
     def test_user_can_change_their_language(self):
         self.login_as(self.plain)
         response = self.client.patch('/api/v1/change_language/', {'language': 'ja'})
@@ -262,7 +302,6 @@ class LanguageEndpointTests(ViewTestCase):
 
 
 class TranslationEndpointTests(ViewTestCase):
-
     def test_script_endpoint_serves_javascript_without_a_login(self):
         response = self.client.get('/api/v1/jsi18n_script/')
         self.assertEqual(response.status_code, 200)
@@ -308,7 +347,9 @@ class HierarchyRequestTests(ViewTestCase):
 
     def test_sending_both_manager_and_subordinate_is_refused(self):
         self.login_as(self.plain)
-        response = self.client.post(self.path, {'manager': self.manager.id, 'subordinate': self.sub.id})
+        response = self.client.post(
+            self.path, {'manager': self.manager.id, 'subordinate': self.sub.id}
+        )
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Hierarchy.objects.exists())
 
@@ -336,12 +377,12 @@ class HierarchyRequestTests(ViewTestCase):
 
 
 class ChangeStatusTests(ViewTestCase):
-
     def setUp(self):
         super().setUp()
         # manager asked to manage sub, so only sub may approve
         self.relationship = Hierarchy.objects.create(
-            manager=self.manager, subordinate=self.sub, requester=self.manager, status='sent')
+            manager=self.manager, subordinate=self.sub, requester=self.manager, status='sent'
+        )
 
     def patch_as(self, user, other, status_value):
         self.login_as(user)
@@ -357,7 +398,9 @@ class ChangeStatusTests(ViewTestCase):
     def test_approval_by_the_manager_side_emails_the_subordinate(self):
         # sub asked to be managed, so the manager approves
         Hierarchy.objects.all().delete()
-        Hierarchy.objects.create(manager=self.manager, subordinate=self.sub, requester=self.sub, status='sent')
+        Hierarchy.objects.create(
+            manager=self.manager, subordinate=self.sub, requester=self.sub, status='sent'
+        )
         response = self.patch_as(self.manager, self.sub, 'approved')
         self.assertEqual(response.status_code, 200)
         self.assertEqual([m.to for m in mail.outbox], [['sub@views.test']])
@@ -391,7 +434,9 @@ class ChangeStatusTests(ViewTestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_two_open_requests_between_the_same_people_is_reported_as_an_integrity_error(self):
-        Hierarchy.objects.create(manager=self.sub, subordinate=self.manager, requester=self.sub, status='sent')
+        Hierarchy.objects.create(
+            manager=self.sub, subordinate=self.manager, requester=self.sub, status='sent'
+        )
         response = self.patch_as(self.sub, self.manager, 'approved')
         self.assertEqual(response.status_code, 400)
         self.assertIn('integrity', str(response.data['detail']).lower())
@@ -402,10 +447,11 @@ class ChangeStatusTests(ViewTestCase):
 
 
 class ResendInviteTests(ViewTestCase):
-
     def setUp(self):
         super().setUp()
-        Hierarchy.objects.create(manager=self.manager, subordinate=self.sub, requester=self.manager, status='sent')
+        Hierarchy.objects.create(
+            manager=self.manager, subordinate=self.sub, requester=self.manager, status='sent'
+        )
 
     def resend(self, user, other):
         self.login_as(user)
@@ -433,17 +479,20 @@ class ResendInviteTests(ViewTestCase):
         self.assertEqual(mail.outbox, [])
 
     def test_two_open_requests_between_the_same_people_is_reported_as_an_integrity_error(self):
-        Hierarchy.objects.create(manager=self.sub, subordinate=self.manager, requester=self.sub, status='sent')
+        Hierarchy.objects.create(
+            manager=self.sub, subordinate=self.manager, requester=self.sub, status='sent'
+        )
         response = self.resend(self.manager, self.sub)
         self.assertEqual(response.status_code, 400)
         self.assertEqual(mail.outbox, [])
 
     def test_resending_needs_a_login(self):
-        self.assertEqual(self.client.patch(f'/api/v1/resend_invite/{self.sub.id}/').status_code, 401)
+        self.assertEqual(
+            self.client.patch(f'/api/v1/resend_invite/{self.sub.id}/').status_code, 401
+        )
 
 
 class ProfileDetailTests(ViewTestCase):
-
     def test_user_with_no_relationships_gets_their_own_profile(self):
         self.login_as(self.plain)
         response = self.client.get('/api/v1/profile/')
@@ -452,7 +501,9 @@ class ProfileDetailTests(ViewTestCase):
         self.assertIn('profile', response.data)
 
     def test_user_with_a_relationship_still_gets_a_profile(self):
-        Hierarchy.objects.create(manager=self.manager, subordinate=self.sub, requester=self.sub, status='approved')
+        Hierarchy.objects.create(
+            manager=self.manager, subordinate=self.sub, requester=self.sub, status='approved'
+        )
         self.login_as(self.sub)
         response = self.client.get('/api/v1/profile/')
         self.assertEqual(response.status_code, 200)
@@ -463,7 +514,6 @@ class ProfileDetailTests(ViewTestCase):
 
 
 class UserSearchEdgeTests(ViewTestCase):
-
     def test_user_without_a_company_finds_nobody(self):
         loner = self.make_user('loner@views.test', None)
         self.login_as(loner)
@@ -486,13 +536,19 @@ class CompanyBulkDeleteTests(ViewTestCase):
         self.login_as(self.admin)
         response = self.client.delete(self.path)
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(Company.objects.filter(pk__in=[self.company.pk, self.other_company.pk]).count(), 2)
+        self.assertEqual(
+            Company.objects.filter(pk__in=[self.company.pk, self.other_company.pk]).count(), 2
+        )
 
     def test_admin_cannot_delete_their_own_company(self):
         self.login_as(self.admin)
-        response = self.client.delete(f'{self.path}?uuid={self.company.uuid},{self.other_company.uuid}')
+        response = self.client.delete(
+            f'{self.path}?uuid={self.company.uuid},{self.other_company.uuid}'
+        )
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(Company.objects.filter(pk__in=[self.company.pk, self.other_company.pk]).count(), 2)
+        self.assertEqual(
+            Company.objects.filter(pk__in=[self.company.pk, self.other_company.pk]).count(), 2
+        )
 
     def test_a_user_with_no_role_cannot_delete_a_company(self):
         self.login_as(self.plain)
@@ -514,7 +570,6 @@ class CompanyBulkDeleteTests(ViewTestCase):
 
 
 class CompanyUsersEdgeTests(ViewTestCase):
-
     def path(self):
         return f'/api/v1/company/{self.company.uuid}/users/'
 
@@ -536,7 +591,6 @@ class CompanyUsersEdgeTests(ViewTestCase):
 
 
 class ReactivateEdgeTests(ViewTestCase):
-
     def test_reactivating_without_a_filter_is_refused(self):
         self.login_as(self.admin)
         response = self.client.get('/api/v1/reactivate_users/')
@@ -549,7 +603,6 @@ class ReactivateEdgeTests(ViewTestCase):
 
 
 class SmallEndpointTests(ViewTestCase):
-
     def test_timezones_lists_each_zone_with_a_city_and_gmt_offset(self):
         self.plain.language = 'en'
         self.plain.save()
@@ -605,11 +658,12 @@ class AnonymousAccessTests(ViewTestCase):
         )
         for method, path in calls:
             with self.subTest(method=method, path=path):
-                self.assertEqual(getattr(self.client, method)(path, {}, format='json').status_code, 401)
+                self.assertEqual(
+                    getattr(self.client, method)(path, {}, format='json').status_code, 401
+                )
 
 
 class CompanyIpDetailTests(ViewTestCase):
-
     def path(self, company):
         return f'/api/v1/company/{company.uuid}/ip/'
 
@@ -664,6 +718,8 @@ class MalformedInputTests(ViewTestCase):
 
     def test_status_change_and_resend_for_an_unknown_user_are_404(self):
         self.login_as(self.plain)
-        self.assertEqual(self.client.patch('/api/v1/request/999999/', {'status': 'approved'}).status_code, 404)
+        self.assertEqual(
+            self.client.patch('/api/v1/request/999999/', {'status': 'approved'}).status_code, 404
+        )
         self.assertEqual(self.client.patch('/api/v1/resend_invite/999999/').status_code, 404)
         self.assertEqual(mail.outbox, [])
