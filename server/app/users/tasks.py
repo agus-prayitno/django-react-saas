@@ -3,7 +3,6 @@ import datetime as dt
 import pytz
 from celery.utils.log import get_task_logger
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.utils import translation
 from django.utils.crypto import get_random_string
 from django.utils.translation import gettext as _
@@ -15,6 +14,7 @@ from users.models import (
     USER_STATUS_ACTIVE,
     USER_STATUS_DEACTIVATED,
     USER_STATUS_NOT_YET_ACTIVE,
+    AuthUser,
     Session,
 )
 
@@ -24,7 +24,7 @@ def send_hr_mail(email):
     template = 'emails/user_hr_email.html'
     subject = _('You have been granted access to the administrator area')
     context = {}
-    user = get_user_model().objects.get(email=email)
+    user = AuthUser.objects.get(email=email)
     company = Company.objects.get(id=user.company.id)
     if company.enable_login_uuid:
         context['admin_url'] = settings.HR_ADMIN_URL + '/login/' + str(company.uuid) + '/'
@@ -67,7 +67,7 @@ def send_contact_mail(data, request):
 def activate_users(self, all_validated_data_by_id):
     updated_users = []
     for key, value in all_validated_data_by_id.items():
-        user = get_user_model().objects.filter(uuid=key)
+        user = AuthUser.objects.filter(uuid=key)
         user.update(**value)
         updated_users.append(user.first().id)
         logger.info(f'Activating user {user.first().username}')
@@ -89,7 +89,7 @@ def send_emails(self, all_validated_data_by_id):
         return token
 
     for key, value in all_validated_data_by_id.items():
-        user = get_user_model().objects.get(uuid=key)
+        user = AuthUser.objects.get(uuid=key)
         if user.language and user.language in dict(settings.LANGUAGES):
             translation.activate(user.language)
             logger.info(f'Language changed to {user.language}')
@@ -361,8 +361,8 @@ def send_relationship_approval_mail(self, approved_user_id, recipient_user_id):
     adapter = MailAdapter(request=None)
     template = 'emails/relationship_approval_email.html'
     try:
-        approved_user = get_user_model().objects.get(id=approved_user_id)
-        recipient_user = get_user_model().objects.get(id=recipient_user_id)
+        approved_user = AuthUser.objects.get(id=approved_user_id)
+        recipient_user = AuthUser.objects.get(id=recipient_user_id)
         activate_user_language(recipient_user)
         subject = _('Request acknowledged.')
         adapter.send_mail(
@@ -378,7 +378,7 @@ def send_relationship_approval_mail(self, approved_user_id, recipient_user_id):
         logger.info(f'Sending relationship approval notification to {recipient_user.email}')
     except Exception as err:
         raise RuntimeError(
-            f'Failed to send relationship approval notification to {recipient_user.email}', err
+            f'Failed to send relationship approval notification to user id {recipient_user_id}', err
         ) from err
 
 
@@ -389,8 +389,8 @@ def send_session_comment_notification_mail(
     adapter = MailAdapter(request=None)
     template = 'emails/session_comment_notification_email.html'
     try:
-        commented_user = get_user_model().objects.get(id=commented_user_id)
-        recipient_user = get_user_model().objects.get(id=recipient_user_id)
+        commented_user = AuthUser.objects.get(id=commented_user_id)
+        recipient_user = AuthUser.objects.get(id=recipient_user_id)
         activate_user_language(recipient_user)
         subject = _('A session comment was posted.')
         adapter.send_mail(
@@ -411,7 +411,7 @@ def send_session_comment_notification_mail(
         logger.info(f'Sending session comment notification to {recipient_user.email}')
     except Exception as err:
         raise RuntimeError(
-            f'Failed to send session comment notification to {recipient_user.email}', err
+            f'Failed to send session comment notification to user id {recipient_user_id}', err
         ) from err
 
 
@@ -449,8 +449,8 @@ def execute_session_closing_reminder_mail(self, user_id, partner_uuid, session_u
     adapter = MailAdapter(request=None)
     template = 'emails/session_closing_reminder_email.html'
     try:
-        user = get_user_model().objects.get(id=user_id)
-        partner = get_user_model().objects.get(uuid=partner_uuid)
+        user = AuthUser.objects.get(id=user_id)
+        partner = AuthUser.objects.get(uuid=partner_uuid)
         activate_user_language(user)
         subject = _('Please input your evaluation.')
         adapter.send_mail(
@@ -466,7 +466,7 @@ def execute_session_closing_reminder_mail(self, user_id, partner_uuid, session_u
         logger.info(f'Sending session closing reminder notification to {user.email}')
     except Exception as err:
         raise RuntimeError(
-            f'Failed to send session closing reminder notification to {user.email}', err
+            f'Failed to send session closing reminder notification to user id {user_id}', err
         ) from err
     return _(
         'Completed session closing reminder notification mail for {email}.'.format(email=user.email)
@@ -502,8 +502,8 @@ def execute_upcoming_session_reminder_mail(self, user_id, partner_uuid, session_
     adapter = MailAdapter(request=None)
     template = 'emails/upcoming_session_reminder_email.html'
     try:
-        user = get_user_model().objects.get(id=user_id)
-        partner = get_user_model().objects.get(uuid=partner_uuid)
+        user = AuthUser.objects.get(id=user_id)
+        partner = AuthUser.objects.get(uuid=partner_uuid)
         activate_user_language(user)
         subject = _('Please prepare for your session with {first_name} {last_name}.').format(
             first_name=partner.first_name, last_name=partner.last_name
@@ -521,7 +521,7 @@ def execute_upcoming_session_reminder_mail(self, user_id, partner_uuid, session_
         logger.info(f'Sending upcoming session reminder notification to {user.email}')
     except Exception as err:
         raise RuntimeError(
-            f'Failed to send upcoming session reminder notification to {user.email}', err
+            f'Failed to send upcoming session reminder notification to user id {user_id}', err
         ) from err
     return _(
         'Completed upcoming session reminder notification mail for {email}.'.format(
