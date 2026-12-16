@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "mobx-react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import {
+  MemoryRouter,
+  RouteComponentProps,
+  useLocation,
+} from "react-router-dom";
 import {
   ScheduleSessionScreen,
   ScheduleSessionScreenNavbar,
@@ -115,7 +119,7 @@ function setup(
 
 describe("ScheduleSessionScreenNavbar", () => {
   it("titles the bar and shows only the mobile back button", () => {
-    render(<ScheduleSessionScreenNavbar />);
+    render(<ScheduleSessionScreenNavbar {...({} as RouteComponentProps)} />);
     expect(screen.getByTestId("nav").textContent).toBe("SESSION|true|false");
   });
 });

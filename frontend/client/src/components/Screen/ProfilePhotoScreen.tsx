@@ -1,10 +1,11 @@
+import { RouteComponentProps } from "react-router-dom";
 import { inject, observer } from "mobx-react";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
 import { UserStore } from "_common/stores/UserStore";
 import UserProfilePhoto from "../Profile/UserProfilePhoto";
 import { NavigationBar } from "./NavigationBar";
 
-export const ProfilePhotoScreenNavbar = (props) => (
+export const ProfilePhotoScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}

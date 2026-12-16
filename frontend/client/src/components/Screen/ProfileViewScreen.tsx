@@ -1,8 +1,9 @@
+import { RouteComponentProps } from "react-router-dom";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
 import { UserProfileDetail } from "../Profile/UserProfileDetail";
 import { NavigationBar } from "./NavigationBar";
 
-export const ProfileViewScreenNavbar = (props) => (
+export const ProfileViewScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}

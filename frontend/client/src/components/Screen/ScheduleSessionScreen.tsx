@@ -1,3 +1,4 @@
+import { RouteComponentProps } from "react-router-dom";
 import { Button, Modal } from "react-bootstrap";
 import React from "react";
 import { inject, observer } from "mobx-react";
@@ -24,7 +25,7 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import { Redirect } from "react-router";
 import { NavigationBar } from "./NavigationBar";
 
-export const ScheduleSessionScreenNavbar = (props) => (
+export const ScheduleSessionScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}

@@ -1,8 +1,9 @@
+import { RouteComponentProps } from "react-router-dom";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
 import { GenericFaq } from "../Faq/Faq";
 import { NavigationBar } from "./NavigationBar";
 
-export const FaqScreenNavbar = (props) => (
+export const FaqScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}

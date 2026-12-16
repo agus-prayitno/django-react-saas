@@ -1,10 +1,3 @@
-export const navigationBar: string;
-export const navigationBtn: string;
-export const backBtn: string;
-export const dropdownBtn: string;
-export const dropdownToggle: string;
-export const navLink: string;
-export const dropdownMenu: string;
-export const titleText: string;
-export const navItem: string;
-export const active: string;
+// Vite keeps the dashed class names from the SCSS file, so index by name.
+declare const classes: { readonly [name: string]: string };
+export default classes;

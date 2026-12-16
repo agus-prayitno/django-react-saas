@@ -1,3 +1,4 @@
+import { RouteComponentProps } from "react-router-dom";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
 
 import { Component } from "react";
@@ -11,7 +12,7 @@ import { Redirect } from "react-router";
 import { Button, Modal } from "react-bootstrap";
 import { NavigationBar } from "../Screen/NavigationBar";
 
-export const SessionListScreenNavbar = (props) => (
+export const SessionListScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}

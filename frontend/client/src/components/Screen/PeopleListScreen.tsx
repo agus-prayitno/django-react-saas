@@ -1,3 +1,4 @@
+import { RouteComponentProps } from "react-router-dom";
 import { inject, observer } from "mobx-react";
 import { UserStore } from "_common/stores/UserStore";
 import { ViewStore } from "_common/stores/ViewStore";
@@ -5,7 +6,7 @@ import PeopleList from "../People/PeopleList";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
 import { NavigationBar } from "../Screen/NavigationBar";
 
-export const PeopleListScreenNavbar = (props) => (
+export const PeopleListScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={false}

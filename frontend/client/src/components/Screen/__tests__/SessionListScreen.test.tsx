@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Provider } from "mobx-react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import {
+  MemoryRouter,
+  RouteComponentProps,
+  useLocation,
+} from "react-router-dom";
 import {
   SessionListScreen,
   SessionListScreenNavbar,
@@ -67,7 +71,7 @@ function setup(over: { store?: any; state?: any; pathname?: string } = {}) {
 
 describe("SessionListScreenNavbar", () => {
   it("titles the bar and shows only the mobile back button", () => {
-    render(<SessionListScreenNavbar />);
+    render(<SessionListScreenNavbar {...({} as RouteComponentProps)} />);
     expect(screen.getByTestId("nav").textContent).toBe(
       "SESSION_LIST|true|false",
     );

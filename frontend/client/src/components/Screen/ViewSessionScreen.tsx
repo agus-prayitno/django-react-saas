@@ -1,3 +1,4 @@
+import { RouteComponentProps } from "react-router-dom";
 import { Row, Col, Card, Nav, Tab, Modal, Button } from "react-bootstrap";
 import SafeAnchor from "react-bootstrap/SafeAnchor";
 import React from "react";
@@ -22,22 +23,26 @@ import style from "./ViewSessionScreen.module.scss";
 import { NavigationBar } from "./NavigationBar";
 
 export const ViewSessionScreenNavbar = inject("userStore")(
-  observer((props) => {
-    const uuid = props.match.params.uuid;
-    const profile = props.userStore.profiles.get(uuid);
-    return (
-      <NavigationBar
-        {...props}
-        mobileBack={true}
-        desktopBack={true}
-        title={
-          profile === undefined
-            ? ""
-            : `${profile.last_name} ${profile.first_name}`
-        }
-      />
-    );
-  }),
+  observer(
+    (
+      props: RouteComponentProps<{ uuid: string }> & { userStore: UserStore },
+    ) => {
+      const uuid = props.match.params.uuid;
+      const profile = props.userStore.profiles.get(uuid);
+      return (
+        <NavigationBar
+          {...props}
+          mobileBack={true}
+          desktopBack={true}
+          title={
+            profile === undefined
+              ? ""
+              : `${profile.last_name} ${profile.first_name}`
+          }
+        />
+      );
+    },
+  ),
 );
 
 type PropTypes = {
@@ -62,7 +67,7 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
   timer?: NodeJS.Timeout;
   refreshInterval?: NodeJS.Timeout;
 
-  constructor(props) {
+  constructor(props: PropTypes) {
     super(props);
     makeObservable(this);
     this.commentStore = new CommentStore(this.props.service.comment);

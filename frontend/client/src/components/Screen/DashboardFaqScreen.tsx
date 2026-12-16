@@ -1,8 +1,9 @@
+import { RouteComponentProps } from "react-router-dom";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
 import { DashboardFaq } from "../Faq/Faq";
 import { NavigationBar } from "../Screen/NavigationBar";
 
-export const DashboardFaqScreenNavbar = (props) => (
+export const DashboardFaqScreenNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}
