@@ -41,13 +41,13 @@ export class History {
 }
 
 export class MockUserService implements IUserFormService {
-  updateWithForm(uuid: number, formData: FormData) {
+  async updateWithForm(uuid: number, formData: FormData) {
     createFn();
   }
-  createWithForm(formData: FormData) {
+  async createWithForm(formData: FormData) {
     createFn();
   }
-  uploadPhoto(formData: FormData) {
+  async uploadPhoto(formData: FormData) {
     return;
   }
   async create(user: User) {

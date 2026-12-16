@@ -1,5 +1,5 @@
 import { inject, observer } from "mobx-react";
-import { Component } from "react";
+import { ChangeEvent, Component, FormEvent } from "react";
 import { Button, Container, Form } from "react-bootstrap";
 import { makeObservable, observable, action, runInAction } from "mobx";
 import TranslationService from "_common/services/TranslationService";
@@ -12,7 +12,7 @@ export class ChangeLanguage extends Component<any, any> {
   @observable languageList = {};
   languageService: TranslationService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.languageService = props.service.language;
@@ -42,7 +42,7 @@ export class ChangeLanguage extends Component<any, any> {
     return entry;
   };
 
-  changePassword = async (event) => {
+  changePassword = async (event: FormEvent) => {
     event.preventDefault();
     const postData = {
       language: this.language,
@@ -52,7 +52,9 @@ export class ChangeLanguage extends Component<any, any> {
   };
 
   @action
-  onChangeLanguage = (e) => {
+  onChangeLanguage = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => {
     this.language = e.target.value;
   };
 

@@ -1,5 +1,5 @@
 import { inject, observer } from "mobx-react";
-import { Component } from "react";
+import { ChangeEvent, Component, FormEvent } from "react";
 import { Button, Container, Form } from "react-bootstrap";
 import { makeObservable, observable, action, runInAction } from "mobx";
 import AuthService from "_common/services/AuthService";
@@ -15,7 +15,7 @@ export class ChangePassword extends Component<any, any> {
 
   auth: AuthService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
 
@@ -23,7 +23,7 @@ export class ChangePassword extends Component<any, any> {
   }
 
   @action
-  changePassword = async (event) => {
+  changePassword = async (event: FormEvent) => {
     event.preventDefault();
     const postData = {
       old_password: this.oldPassword,
@@ -43,17 +43,23 @@ export class ChangePassword extends Component<any, any> {
   };
 
   @action
-  onChangeOldPassword = (e) => {
+  onChangeOldPassword = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => {
     this.oldPassword = e.target.value;
   };
 
   @action
-  onChangePassword = (e) => {
+  onChangePassword = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => {
     this.password = e.target.value;
   };
 
   @action
-  onChangeConfirmPassword = (e) => {
+  onChangeConfirmPassword = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
+  ) => {
     this.passwordConfirm = e.target.value;
   };
 
