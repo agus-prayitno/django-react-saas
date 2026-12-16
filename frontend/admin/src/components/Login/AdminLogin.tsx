@@ -27,7 +27,7 @@ export class AdminLogin extends Component<
   }
 
   onLogin = (email: string, password: string) => {
-    this.props.userStore.login(email, password, true);
+    void this.props.userStore.login(email, password, true);
   };
 
   onLoginWithCompanyId = (
@@ -35,7 +35,7 @@ export class AdminLogin extends Component<
     employeeId: string,
     password: string,
   ) => {
-    this.props.userStore.loginWithCompanyId(
+    void this.props.userStore.loginWithCompanyId(
       companyId,
       employeeId,
       password,

@@ -15,19 +15,17 @@ export const RatingStars = (props: {
   return (
     <div className={`${style.rating} ${props.className}`}>
       <div>
-        {Array(maxRating)
-          .fill(1)
-          .map((v, idx) => (
-            <button
-              data-rating={props.rating >= v + idx}
-              key={idx}
-              onClick={onRate(v + idx)}
-            >
-              <FontAwesomeIcon
-                icon={`${props.rating >= v + idx ? "fas" : ""} fa-star`}
-              />
-            </button>
-          ))}
+        {Array.from({ length: maxRating }, (_, i) => i + 1).map((star) => (
+          <button
+            data-rating={props.rating >= star}
+            key={star}
+            onClick={onRate(star)}
+          >
+            <FontAwesomeIcon
+              icon={`${props.rating >= star ? "fas" : ""} fa-star`}
+            />
+          </button>
+        ))}
       </div>
     </div>
   );

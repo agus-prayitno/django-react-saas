@@ -80,10 +80,14 @@ export class DashboardView extends React.Component<IPropsType> {
       () => this.searchText,
       (text) => {
         this.currentPage = 1;
-        this.searchWithText(text);
+        void this.searchWithText(text);
       },
       { delay: SEARCH_TIMEOUT_MS },
     );
+  }
+
+  componentWillUnmount() {
+    this.searchReaction();
   }
 
   render(): JSX.Element {
@@ -254,7 +258,7 @@ export class DashboardView extends React.Component<IPropsType> {
   @action
   fetchMore = () => {
     this.currentPage += 1;
-    this.searchWithText(this.searchText, this.currentPage);
+    void this.searchWithText(this.searchText, this.currentPage);
   };
 
   @action
@@ -290,7 +294,7 @@ export class DashboardView extends React.Component<IPropsType> {
     }
 
     this.currentFilter = rv.value;
-    this.searchWithText(this.searchText);
+    void this.searchWithText(this.searchText);
 
     this.onCloseFilter();
   };

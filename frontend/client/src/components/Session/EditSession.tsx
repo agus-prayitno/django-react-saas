@@ -1,4 +1,4 @@
-import { makeObservable, observable } from "mobx";
+import { makeObservable } from "mobx";
 import { observer } from "mobx-react";
 import { Component } from "react";
 import { LoadingScreen } from "_common/components/LoadingScreen";
@@ -35,9 +35,6 @@ export class EditSession extends Component<
   },
   any
 > {
-  @observable showRatedSuccessfully = false;
-  @observable showConfirmRemove = false;
-
   onSaveMemo = (text: string) => {
     const memoText = {
       memo: text,

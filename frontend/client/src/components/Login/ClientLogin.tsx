@@ -23,7 +23,7 @@ export class ClientLogin extends Component<
   {}
 > {
   onLogin = (email: string, password: string) => {
-    this.props.userStore.login(email, password);
+    void this.props.userStore.login(email, password);
   };
 
   onLoginWithCompanyId = (
@@ -31,7 +31,11 @@ export class ClientLogin extends Component<
     employeeId: string,
     password: string,
   ) => {
-    this.props.userStore.loginWithCompanyId(companyId, employeeId, password);
+    void this.props.userStore.loginWithCompanyId(
+      companyId,
+      employeeId,
+      password,
+    );
   };
 
   render() {

@@ -135,5 +135,5 @@ beforeEach(() => {
   validationHandler = jest.spyOn(instance, "formValidationPasses");
   disablingHandler = jest.spyOn(instance, "waitingForResponse", "set");
   errorHandler = jest.spyOn(instance, "error", "set");
-  act(() => instance.forceUpdate());
+  void act(() => instance.forceUpdate());
 });

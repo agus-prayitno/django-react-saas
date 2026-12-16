@@ -42,8 +42,8 @@ export class DataView<T> extends React.Component<IPropsType<T>, IStateType<T>> {
     };
   }
 
-  async componentDidMount(): Promise<void> {
-    await this.updateData(this.state.scale, null);
+  componentDidMount(): void {
+    void this.updateData(this.state.scale, null);
   }
 
   render(): JSX.Element {
@@ -86,9 +86,9 @@ export class DataView<T> extends React.Component<IPropsType<T>, IStateType<T>> {
             sourceName={sourceName}
             canSwitchScale={canSwitchScale}
             scale={scale}
-            onScaleChanged={this.onChangeScale}
-            nextData={this.goToNext}
-            prevData={this.goToPrev}
+            onScaleChanged={(value) => void this.onChangeScale(value)}
+            nextData={() => void this.goToNext()}
+            prevData={() => void this.goToPrev()}
             hasNext={!!next}
             hasPrev={!!prev}
           />

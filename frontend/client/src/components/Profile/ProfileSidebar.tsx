@@ -40,12 +40,12 @@ export class ProfileSidebar extends Component<
   }
 
   componentDidMount() {
-    this.updateProfile();
+    void this.updateProfile();
   }
 
   componentDidUpdate(prevProps) {
     if (prevProps.profile !== this.props.profile) {
-      this.updateProfile();
+      void this.updateProfile();
     }
   }
 

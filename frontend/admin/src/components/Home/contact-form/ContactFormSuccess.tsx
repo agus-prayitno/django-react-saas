@@ -13,6 +13,8 @@ const ContactFormSuccess: FunctionComponent = () => (
           <Card.Title>
             {window.gettext("CONTACT_FORM_THANK_YOU_TITLE")}
           </Card.Title>
+          {/* The markup comes from our own translated strings, not user input. */}
+          {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
           <span dangerouslySetInnerHTML={thankYouContent()} />
         </Card.Body>
       </Card>

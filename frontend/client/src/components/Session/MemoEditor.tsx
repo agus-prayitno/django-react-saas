@@ -53,7 +53,7 @@ export class MemoEditor extends React.Component<{
     }
     this.rateLimitMemo();
 
-    this.props.suggestionStore!.loadSuggestions(this.props.language);
+    void this.props.suggestionStore!.loadSuggestions(this.props.language);
   }
 
   componentWillUnmount() {
@@ -90,12 +90,12 @@ export class MemoEditor extends React.Component<{
   @action
   onSuggestionToggle = () => {
     this.didCopy = false;
-    this.props.suggestionStore!.loadSuggestions(this.props.language);
+    void this.props.suggestionStore!.loadSuggestions(this.props.language);
     this.showSuggestions = !this.showSuggestions;
   };
 
   onSuggestionRefresh = () => {
-    this.props.suggestionStore!.loadSuggestions(this.props.language);
+    void this.props.suggestionStore!.loadSuggestions(this.props.language);
   };
 
   onCopySuggestion = (s: Suggestion) => {

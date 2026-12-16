@@ -118,14 +118,14 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
   /**
    * Event handler for when a user accepts an invitation from some card
    */
-  onAcceptInvite = async (profileId: number) => {
+  onAcceptInvite = (profileId: number) => {
     this.props.onAcceptInvite(profileId);
   };
 
   /**
    * Event handler for when a user rejects an invitation from some card
    */
-  onRejectInvite = async (profileId: number) => {
+  onRejectInvite = (profileId: number) => {
     this.onCloseConfirmation();
 
     this.props.onRejectInvite(profileId);
@@ -134,7 +134,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
   /**
    * Event handler for when a user resends an invitation from some card
    */
-  onResendInvite = async (profileId: number) => {
+  onResendInvite = (profileId: number) => {
     this.onCloseConfirmation();
     this.props.onResendInvite(profileId);
   };

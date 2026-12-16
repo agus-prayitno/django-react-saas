@@ -174,16 +174,8 @@ export default class UserProfileEdit extends Component<
 
       this.activeLanguage = profile.active_language;
     } catch (error: any) {
-      this.error = error.message;
+      this.errorString = error.message;
     }
-  }
-
-  get error(): string {
-    return this.errorString;
-  }
-
-  set error(errorTxt: string) {
-    this.errorString = errorTxt;
   }
 
   get waitingForResponse(): boolean {
@@ -203,7 +195,7 @@ export default class UserProfileEdit extends Component<
   onUpdateProperty = (property: IObservableValue<string>, eventOrValue) => {
     const form = this.form.current as any;
     form.classList.remove("was-validated");
-    this.error = "";
+    this.errorString = "";
 
     if (eventOrValue.target !== undefined) {
       property.set(eventOrValue.target.value);
@@ -286,7 +278,7 @@ export default class UserProfileEdit extends Component<
       await this.userService.updateWithForm(uuid, userFormData);
     } catch (error: any) {
       runInAction(() => {
-        this.error = error.message;
+        this.errorString = error.message;
         this.waitingForResponse = false;
       });
       return;
@@ -337,7 +329,7 @@ export default class UserProfileEdit extends Component<
           }`}
           noValidate={true}
           ref={this.form as any}
-          onSubmit={this.onSubmit}
+          onSubmit={(e) => void this.onSubmit(e)}
         >
           <div className={`${style.banner}`} />
           <div className={`${style.form} ${style["full-page"]}`}>

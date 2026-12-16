@@ -14,7 +14,7 @@ it.each([
     name: "ContactForm",
     component: ContactForm,
     props: { user: {}, session: {} },
-    field: "responseMessage",
+    field: "inquirySent",
   },
   {
     name: "CompanyEdit",

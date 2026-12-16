@@ -29,11 +29,12 @@ export const ProfileEditScreen = inject(
         <UserProfileEdit
           profile={props.userStore.profile!.profile}
           // tslint:disable-next-line: jsx-no-lambda
-          onSubmitted={async () => {
-            await props.language.refreshLanguage();
-            props.userStore.loadProfile();
-            props.history.push("/home");
-          }}
+          onSubmitted={() =>
+            void props.language.refreshLanguage().then(() => {
+              void props.userStore.loadProfile();
+              props.history.push("/home");
+            })
+          }
         />
       );
     },

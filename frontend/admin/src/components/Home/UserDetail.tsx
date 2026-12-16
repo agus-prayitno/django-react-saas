@@ -189,8 +189,12 @@ export default class UserDetail extends Component<
     this.isWaitingForResponse = waiting;
   }
 
+  componentDidMount() {
+    void this.loadUser();
+  }
+
   @action
-  async componentDidMount() {
+  async loadUser() {
     if (this.props.match.params.uuid) {
       const user = (await this.props.user.get(
         this.props.match.params.uuid,
@@ -448,7 +452,7 @@ export default class UserDetail extends Component<
                         <Form.Check
                           type="checkbox"
                           checked={this.hrUser.get()}
-                          onChange={this.onHRUserSelected}
+                          onChange={(e) => void this.onHRUserSelected(e)}
                         />
                       </Form.Group>
                     </Row>
@@ -461,7 +465,7 @@ export default class UserDetail extends Component<
                         <Form.Check
                           type="checkbox"
                           checked={this.dashboardUser.get()}
-                          onChange={this.onDashboardUserSelected}
+                          onChange={(e) => void this.onDashboardUserSelected(e)}
                         />
                       </Form.Group>
                     </Row>
@@ -608,21 +612,27 @@ export default class UserDetail extends Component<
                             <Dropdown.Item
                               as={SafeAnchor}
                               eventKey={Language.JAPANESE.key}
-                              onSelect={this.onSelectLanguage}
+                              onSelect={(k, e) =>
+                                void this.onSelectLanguage(k, e)
+                              }
                             >
                               {Language.JAPANESE.value}
                             </Dropdown.Item>
                             <Dropdown.Item
                               as={SafeAnchor}
                               eventKey={Language.ENGLISH.key}
-                              onSelect={this.onSelectLanguage}
+                              onSelect={(k, e) =>
+                                void this.onSelectLanguage(k, e)
+                              }
                             >
                               {Language.ENGLISH.value}
                             </Dropdown.Item>
                             <Dropdown.Item
                               as={SafeAnchor}
                               eventKey={Language.CHINESE.key}
-                              onSelect={this.onSelectLanguage}
+                              onSelect={(k, e) =>
+                                void this.onSelectLanguage(k, e)
+                              }
                             >
                               {Language.CHINESE.value}
                             </Dropdown.Item>
@@ -650,14 +660,18 @@ export default class UserDetail extends Component<
                             <Dropdown.Item
                               as={SafeAnchor}
                               eventKey={Gender.Female.key}
-                              onSelect={this.onSelectGender}
+                              onSelect={(k, e) =>
+                                void this.onSelectGender(k, e)
+                              }
                             >
                               {Gender.Female.value}
                             </Dropdown.Item>
                             <Dropdown.Item
                               as={SafeAnchor}
                               eventKey={Gender.Male.key}
-                              onSelect={this.onSelectGender}
+                              onSelect={(k, e) =>
+                                void this.onSelectGender(k, e)
+                              }
                             >
                               {Gender.Male.value}
                             </Dropdown.Item>
@@ -762,7 +776,7 @@ export default class UserDetail extends Component<
                   variant="primary"
                   type="submit"
                   disabled={this.waitingForResponse}
-                  onClick={this.onSubmit}
+                  onClick={(e) => void this.onSubmit(e)}
                 >
                   {window.gettext("Save")}
                 </Button>
@@ -771,7 +785,7 @@ export default class UserDetail extends Component<
                   id="backButton"
                   variant="primary"
                   className={"float-right"}
-                  onClick={this.onReturnClicked}
+                  onClick={(e) => void this.onReturnClicked(e)}
                 >
                   {window.gettext("Go back")}
                 </Button>

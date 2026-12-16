@@ -46,7 +46,7 @@ export class NavigationBar extends React.Component<
    */
   onLogout = () => {
     this.props.userStore!.logout();
-    this.props.service!.language.refreshLanguage();
+    void this.props.service!.language.refreshLanguage();
   };
   /**
    * Event handler for when the user decides to go back
@@ -132,7 +132,7 @@ export class NavigationBar extends React.Component<
   }
 
   renderNavBar(back: boolean, titleText: string): JSX.Element {
-    const goBack = back ? this.onBack : undefined;
+    const goBack = back ? () => void this.onBack() : undefined;
     return (
       <MobileNavigationBar
         isDesktop={this.props.viewStore!.desktop}
@@ -149,7 +149,7 @@ export class NavigationBar extends React.Component<
   }
 
   renderDesktopNavBar(back: boolean, title: string): JSX.Element {
-    const goBack = back ? this.onBack : undefined;
+    const goBack = back ? () => void this.onBack() : undefined;
     return (
       <DesktopNavigationBar
         goBack={goBack}

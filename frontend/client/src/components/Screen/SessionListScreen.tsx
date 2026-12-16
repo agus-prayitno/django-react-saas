@@ -35,12 +35,14 @@ export class SessionListScreen extends Component<PropType> {
   @observable showModalConfirm: any = false;
 
   componentDidMount() {
-    this.props.userStore.loadRatingListForUuid(this.props.match.params.uuid);
+    void this.props.userStore.loadRatingListForUuid(
+      this.props.match.params.uuid,
+    );
     const redirected = Boolean(this.props.history.location.state?.redirected);
     runInAction(() => {
       this.showModalConfirm = redirected;
     });
-    this.props.userStore.loadUserProfile(this.props.match.params.uuid);
+    void this.props.userStore.loadUserProfile(this.props.match.params.uuid);
   }
 
   @action

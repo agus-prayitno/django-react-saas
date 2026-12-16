@@ -35,16 +35,6 @@ export default defineConfig(
     }
   },
   {
-    // Ratchet (spec 0001): these apps still have findings. Delete an entry here
-    // once its folder lints clean, so the rules turn to errors for it too.
-    files: ["admin/**/*.{ts,tsx}", "client/**/*.{ts,tsx}"],
-    rules: {
-      "@eslint-react/no-missing-key": "warn",
-      "@typescript-eslint/no-floating-promises": "warn",
-      "@typescript-eslint/no-misused-promises": "warn",
-    }
-  },
-  {
     ignores: ["**/node_modules/**", "**/build/**", "**/coverage/**"]
   }
 );

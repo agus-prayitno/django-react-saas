@@ -72,7 +72,6 @@ export default class UserProfilePhoto extends Component<
   userService: IUserFormService;
 
   // Form fields
-  id: IObservableValue<number | undefined> = observable.box<number>();
   uuid: IObservableValue<string | undefined> = observable.box<string>();
   firstName: IObservableValue<string> = observable.box<string>("");
   lastName: IObservableValue<string> = observable.box<string>("");
@@ -127,7 +126,7 @@ export default class UserProfilePhoto extends Component<
   }
 
   componentDidMount() {
-    this.initializeForm();
+    void this.initializeForm();
   }
 
   get waitingForResponse(): boolean {
@@ -230,7 +229,7 @@ export default class UserProfilePhoto extends Component<
           className={`needs-validation ${style["profile-card"]}`}
           noValidate={true}
           ref={this.form as any}
-          onSubmit={this.onSubmit}
+          onSubmit={(e) => void this.onSubmit(e)}
         >
           <div className={`${style.banner}`} />
           <div className={`${style.form}`}>

@@ -34,12 +34,16 @@ const ContactFormTemplate: FunctionComponent<ContactFormTemplateProps> = ({
             <br />
             <h5>{window.gettext("FREQUENTLY-ASKED-QUESTIONS")}</h5>
             <br />
+            {/* The markup comes from our own translated strings, not user input. */}
+            {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
             <p dangerouslySetInnerHTML={getSection()} />
 
             <h6>{window.gettext("HELP-IF-PROBLEM-PERSISTS")}</h6>
 
             <br />
 
+            {/* The markup comes from our own translated strings, not user input. */}
+            {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
             <div dangerouslySetInnerHTML={contactInstructions()} />
 
             <Form.Group controlId="exampleForm.ControlTextarea1">

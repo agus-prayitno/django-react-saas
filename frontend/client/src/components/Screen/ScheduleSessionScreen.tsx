@@ -54,8 +54,8 @@ export class ScheduleSessionScreen extends React.Component<PropTypes> {
 
   componentDidMount() {
     const uuid = this.props.match.params.uuid;
-    this.props.userStore.loadRatingListForUuid(uuid);
-    this.props.userStore.loadUserProfile(uuid);
+    void this.props.userStore.loadRatingListForUuid(uuid);
+    void this.props.userStore.loadUserProfile(uuid);
     const redirected = Boolean(this.props.history.location.state?.redirected);
     runInAction(() => {
       this.showModalConfirm = redirected;
@@ -82,7 +82,7 @@ export class ScheduleSessionScreen extends React.Component<PropTypes> {
       delete rating.subordinate_rating;
     }
 
-    this.props.userStore.createOrEditRating(profile!, !isManager, rating);
+    void this.props.userStore.createOrEditRating(profile!, !isManager, rating);
   };
 
   onRated = (): void => {
@@ -92,13 +92,13 @@ export class ScheduleSessionScreen extends React.Component<PropTypes> {
       this.props.history.replace(`/session/${uuid}/list`);
     }
 
-    this.props.userStore.loadRatingListForUuid(uuid);
+    void this.props.userStore.loadRatingListForUuid(uuid);
   };
 
   onRemoveRating = () => {
     const uuid = this.props.match.params.uuid;
     const sessionId = this.props.match.params.sessionId;
-    this.props.userStore.removeRating(uuid, sessionId!);
+    void this.props.userStore.removeRating(uuid, sessionId!);
     this.props.history.goBack();
   };
 

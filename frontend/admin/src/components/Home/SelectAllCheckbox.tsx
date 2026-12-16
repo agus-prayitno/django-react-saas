@@ -14,14 +14,14 @@ export function SelectAllCheckbox(
   props: ISelecteAllCheckboxPropsType,
 ): JSX.Element {
   // FIXME I cannot find a proper type for Form.Check
-  const checkbox = React.useRef<any>(null);
+  const checkboxRef = React.useRef<any>(null);
 
   // componentDidUpdate
   React.useEffect(() => {
-    if (!checkbox.current) {
+    if (!checkboxRef.current) {
       return;
     }
-    const input: HTMLInputElement = checkbox.current;
+    const input: HTMLInputElement = checkboxRef.current;
 
     // half state
     input.indeterminate = !props.empty && !props.full;
@@ -36,7 +36,7 @@ export function SelectAllCheckbox(
 
   return (
     <Form.Check
-      ref={checkbox}
+      ref={checkboxRef}
       onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
         const input = event.target;
         if (input.checked) {

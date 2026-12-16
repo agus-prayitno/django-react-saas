@@ -41,6 +41,8 @@ class Faq extends Component<any, any> {
                 <h3>{window.gettext(this.props.title)}</h3>
               </Card.Title>
               <Card.Body>
+                {/* The markup comes from our own translated strings, not user input. */}
+                {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
                 <div dangerouslySetInnerHTML={this.getSection()} />
               </Card.Body>
             </Card>

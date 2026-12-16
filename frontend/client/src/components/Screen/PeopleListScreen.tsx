@@ -30,10 +30,10 @@ export const PeopleListScreen = inject(
           {...props}
           isDesktop={props.viewStore.desktop}
           profile={props.userStore.userProfile!}
-          onRejectInvite={props.userStore.rejectInvite}
-          onResendInvite={props.userStore.resendInvite}
-          onAcceptInvite={props.userStore.acceptInvite}
-          loadProfile={props.userStore.loadProfile}
+          onRejectInvite={(id) => void props.userStore.rejectInvite(id)}
+          onResendInvite={(id) => void props.userStore.resendInvite(id)}
+          onAcceptInvite={(id) => void props.userStore.acceptInvite(id)}
+          loadProfile={() => void props.userStore.loadProfile()}
         />
       );
     },

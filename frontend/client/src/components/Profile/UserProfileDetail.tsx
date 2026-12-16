@@ -23,7 +23,11 @@ export class UserProfileDetail extends Component<
 > {
   @observable user: UserProfile | null = null;
 
-  async componentDidMount() {
+  componentDidMount() {
+    void this.loadUser();
+  }
+
+  async loadUser() {
     const user = await this.props.user!.get(this.props.uuid);
     // Code after the await runs outside any action, so wrap the change.
     runInAction(() => {

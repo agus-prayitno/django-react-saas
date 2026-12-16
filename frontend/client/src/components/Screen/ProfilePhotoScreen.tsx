@@ -22,7 +22,7 @@ export const ProfilePhotoScreen = inject("userStore")(
     ): JSX.Element => {
       const onSubmit = (): void => {
         props.history.goBack();
-        props.userStore.loadProfile();
+        void props.userStore.loadProfile();
       };
       return <UserProfilePhoto onSubmitted={onSubmit} />;
     },

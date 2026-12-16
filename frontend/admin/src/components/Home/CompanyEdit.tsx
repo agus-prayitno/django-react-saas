@@ -57,12 +57,12 @@ export default class CompanyEdit extends Component<any, any> {
     }
   }
 
-  async componentDidMount() {
+  componentDidMount() {
     if (this.editMode) {
-      this.getCompany(this.props.match.params.uuid);
+      void this.getCompany(this.props.match.params.uuid);
     }
 
-    await this.getCurrentLanguage();
+    void this.getCurrentLanguage();
   }
 
   @action
@@ -298,7 +298,7 @@ export default class CompanyEdit extends Component<any, any> {
                     required={false}
                     value={this.toDate.get()}
                     canReset={true}
-                    onReset={this.onClearToDate}
+                    onReset={(e) => void this.onClearToDate(e)}
                     onChange={this.onUpdateProperty.bind(this, this.toDate)}
                     language={this.activeLanguage}
                   />
@@ -318,7 +318,7 @@ export default class CompanyEdit extends Component<any, any> {
                   <Button
                     variant="primary"
                     type="submit"
-                    onClick={this.onEditCompany}
+                    onClick={(e) => void this.onEditCompany(e)}
                     disabled={this.isWaitingForResponse || !this.isValidForm}
                   >
                     {window.gettext("Save changes")}
@@ -327,7 +327,7 @@ export default class CompanyEdit extends Component<any, any> {
                   <Button
                     variant="primary"
                     type="submit"
-                    onClick={this.onCreateCompany}
+                    onClick={(e) => void this.onCreateCompany(e)}
                     disabled={this.isWaitingForResponse || !this.isValidForm}
                   >
                     {window.gettext("Create company")}
@@ -336,7 +336,7 @@ export default class CompanyEdit extends Component<any, any> {
                 <Button
                   className="ml-2"
                   variant="outline-danger"
-                  onClick={this.onClear}
+                  onClick={(e) => void this.onClear(e)}
                 >
                   {window.gettext("Reset")}
                 </Button>

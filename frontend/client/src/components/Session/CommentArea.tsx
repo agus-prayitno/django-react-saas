@@ -44,19 +44,19 @@ export class CommentArea extends Component<
   any
 > {
   onReplyToComment = (id: string, text: string) => {
-    this.props.commentStore!.sendReply(this.props.sessionId, id, text);
+    void this.props.commentStore!.sendReply(this.props.sessionId, id, text);
   };
 
   onSendNewComment = (text: string, tags?: string[]) => {
-    this.props.commentStore!.sendComment(this.props.sessionId, text, tags);
+    void this.props.commentStore!.sendComment(this.props.sessionId, text, tags);
   };
 
   onDeleteComment = (id: string) => {
-    this.props.commentStore!.deleteComment(this.props.sessionId, id);
+    void this.props.commentStore!.deleteComment(this.props.sessionId, id);
   };
 
   onEditComment = (id: string, text: string) => {
-    this.props.commentStore!.editComment(this.props.sessionId, id, text);
+    void this.props.commentStore!.editComment(this.props.sessionId, id, text);
   };
 
   onReplyToTema = (text: string) => this.onSendNewComment(text, ["TEMA"]);

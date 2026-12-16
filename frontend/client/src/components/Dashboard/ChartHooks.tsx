@@ -12,39 +12,43 @@ interface IUseChartParam<DataType> {
 export function useChart<T>(
   args: IUseChartParam<T>,
 ): React.RefObject<HTMLCanvasElement | null> {
-  const canvas = React.useRef<HTMLCanvasElement | null>(null);
-  const chart = React.useRef<Chart>(null);
-  const dataset = React.useRef<ChartJSConfigType>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const chartRef = React.useRef<Chart>(null);
+  const datasetRef = React.useRef<ChartJSConfigType>(null);
 
   // componentDidMount
   React.useEffect(() => {
-    dataset.current = args.createConfig();
-    dataset.current.data = args.transformData(args.data);
+    datasetRef.current = args.createConfig();
+    datasetRef.current.data = args.transformData(args.data);
 
-    const context = getCanvas2DContext(canvas);
+    const context = getCanvas2DContext(canvasRef);
     if (context) {
-      chart.current = new Chart(context, dataset.current);
+      chartRef.current = new Chart(context, datasetRef.current);
     }
 
     // componentWillUnmount: release the canvas, listeners and resize observer
     return () => {
-      if (chart.current) {
-        chart.current.destroy();
-        chart.current = null;
+      if (chartRef.current) {
+        chartRef.current.destroy();
+        chartRef.current = null;
       }
     };
+    // Runs once on mount; later data changes are handled by the update effect below.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, []);
 
   // componentDidUpdate
   React.useEffect(() => {
-    const context = getCanvas2DContext(canvas);
+    const context = getCanvas2DContext(canvasRef);
     if (context) {
-      dataset.current.data = args.transformData(args.data);
-      chart.current.update();
+      datasetRef.current.data = args.transformData(args.data);
+      chartRef.current.update();
     }
+    // Only a new data set should redraw; args.transformData is not a trigger.
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, [args.data]);
 
-  return canvas;
+  return canvasRef;
 }
 
 function getCanvas2DContext(

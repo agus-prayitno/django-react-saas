@@ -39,8 +39,8 @@ export const HistoryDialog: React.FunctionComponent<HistoryDialogProps> = ({
             </tr>
           </thead>
           <tbody>
-            {companyHistory.map((company, index) => (
-              <tr key={index}>
+            {companyHistory.map((company) => (
+              <tr key={company.history_id}>
                 <td>
                   {moment(company.history_date).format("MMMM D YYYY, h:mm a")}
                 </td>

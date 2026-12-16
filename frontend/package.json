@@ -24,9 +24,9 @@
     "test:debug": "NODE_ENV=development node --inspect-brk=9229 ./node_modules/.bin/jest",
     "prettify": "prettier --write './**/*.{ts,tsx,scss}'",
     "prettify-check": "prettier --check './**/*.{ts,tsx,scss}'",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "verify:browsers": "node ../scripts/verify-browser-compatibility.cjs",
-    "type-check": "tsc --noEmit",
+    "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.strict.json",
     "type-check:watch": "tsc --noEmit --watch"
   },
   "dependencies": {

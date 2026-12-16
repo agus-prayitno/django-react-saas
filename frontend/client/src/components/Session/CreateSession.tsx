@@ -73,7 +73,7 @@ export class CreateSession extends Component<
   };
 
   @action
-  onRemoveRating = async () => {
+  onRemoveRating = () => {
     this.showConfirmRemove = false;
 
     this.props.onRemoveRating();

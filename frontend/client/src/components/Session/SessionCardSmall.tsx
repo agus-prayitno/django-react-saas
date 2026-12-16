@@ -10,20 +10,15 @@ const RATING_STARS = 5;
 const Rating = (props) => {
   return (
     <div className={`${style.rating} ${props.extraClass}`}>
-      {Array(RATING_STARS)
-        .fill(1)
-        .map((v, idx) => (
-          <span
-            data-rating={props.rating.subordinate_rating! >= v + idx}
-            key={idx}
-          >
-            <FontAwesomeIcon
-              icon={`${
-                props.rating.subordinate_rating! >= v + idx ? "fas" : ""
-              } fa-star`}
-            />
-          </span>
-        ))}
+      {Array.from({ length: RATING_STARS }, (_, i) => i + 1).map((star) => (
+        <span data-rating={props.rating.subordinate_rating! >= star} key={star}>
+          <FontAwesomeIcon
+            icon={`${
+              props.rating.subordinate_rating! >= star ? "fas" : ""
+            } fa-star`}
+          />
+        </span>
+      ))}
     </div>
   );
 };

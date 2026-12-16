@@ -27,8 +27,6 @@ export default class CSVUpload extends Component<any, any> {
   // Disable multiple clicks
   @observable isWaitingForResponse: boolean = false;
 
-  @observable profile: any = {};
-
   @observable uploadInput: any;
 
   @observable userIds: any = [];
@@ -43,8 +41,6 @@ export default class CSVUpload extends Component<any, any> {
   tokens: ITokenService;
 
   // Form fields
-  users = observable.box<string>("1");
-
   companyService: ICompanyService;
 
   constructor(props) {
@@ -54,14 +50,10 @@ export default class CSVUpload extends Component<any, any> {
     this.tokens = props.service.tokens;
   }
 
-  async componentDidMount() {
+  componentDidMount() {
     this.activationDay = moment().format("Y-MM-DD");
     this.activationHour = moment().format("HH");
     this.activationMinute = moment().format("mm");
-  }
-
-  async getProfile() {
-    this.profile = await this.props.user.getProfile();
   }
 
   getBackUrl = () => {
@@ -215,7 +207,7 @@ export default class CSVUpload extends Component<any, any> {
 
   render() {
     const csvLink = (
-      <a href="#" onClick={(e) => this.downloadSampleCsv(e)}>
+      <a href="#" onClick={(e) => void this.downloadSampleCsv(e)}>
         {window.gettext("Sample CSV")}
       </a>
     );
@@ -290,7 +282,7 @@ export default class CSVUpload extends Component<any, any> {
             id="submitButton"
             variant="primary"
             disabled={this.waitingForResponse}
-            onClick={(e) => this.handleActivation(e)}
+            onClick={(e) => void this.handleActivation(e)}
           >
             {window.gettext("Activate")}
           </Button>
@@ -315,6 +307,8 @@ export default class CSVUpload extends Component<any, any> {
               <br />
               <br />
 
+              {/* The markup comes from our own translated strings, not user input. */}
+              {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
               <div dangerouslySetInnerHTML={this.getCsvInstructions()} />
 
               {this.error && (
@@ -335,7 +329,7 @@ export default class CSVUpload extends Component<any, any> {
                   id="submitButton"
                   variant="primary"
                   disabled={this.waitingForResponse}
-                  onClick={this.onSubmit}
+                  onClick={(e) => void this.onSubmit(e)}
                 >
                   {window.gettext("Upload")}
                 </Button>
@@ -349,7 +343,7 @@ export default class CSVUpload extends Component<any, any> {
                 id="backButton"
                 variant="primary"
                 className={"float-right"}
-                onClick={this.onReturnClicked}
+                onClick={(e) => void this.onReturnClicked(e)}
               >
                 {window.gettext("Go back")}
               </Button>

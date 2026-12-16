@@ -108,7 +108,7 @@ export class UserStore {
         );
       }
 
-      this.languageService.refreshLanguage();
+      void this.languageService.refreshLanguage();
     } catch (error: any) {
       this.error = error.message;
     }
@@ -147,7 +147,7 @@ export class UserStore {
         );
       }
 
-      this.languageService.refreshLanguage();
+      void this.languageService.refreshLanguage();
     } catch (error: any) {
       this.error = error.message;
     }
@@ -236,7 +236,7 @@ export class UserStore {
    * @param rating Rating data
    */
 
-  async createOrUpdateMemo(sessionMemo) {
+  async createOrUpdateMemo(sessionMemo: any) {
     // We don't update the state, or else it causes strangeness with the cursor moving to the end of the memo
     // or other oddities.
     const memo = await this.sessionMemoService.post(sessionMemo);

@@ -3,7 +3,7 @@ import { Button, Col, Row, Card } from "react-bootstrap";
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 import { ICompanyService, Company } from "_common/services/CompanyService";
 import { inject, observer } from "mobx-react";
-import { makeObservable, observable, action, runInAction } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { Link } from "react-router-dom";
 /* tslint:disable:jsx-no-lambda */
 @inject("service")
@@ -11,10 +11,6 @@ import { Link } from "react-router-dom";
 export default class CompanyList extends Component<any, any> {
   companyService: ICompanyService;
   @observable companies: Company[] = [];
-  @observable selectedCompanies: Company[] = [];
-  @observable deletedCompanies: Company[] = [];
-  @observable showDeleteDialog = false;
-  @observable error: string = "";
 
   constructor(props) {
     super(props);
@@ -26,8 +22,11 @@ export default class CompanyList extends Component<any, any> {
     this.props.history.push("/home/company/create");
   };
 
-  @action
-  async componentDidMount() {
+  componentDidMount() {
+    void this.loadCompanies();
+  }
+
+  async loadCompanies() {
     const companies = await this.companyService.getCompanies();
     runInAction(() => {
       this.companies = companies;
@@ -59,8 +58,8 @@ export default class CompanyList extends Component<any, any> {
                   </thead>
 
                   <tbody>
-                    {(this.companies as Company[]).map((company, index) => (
-                      <tr key={index}>
+                    {(this.companies as Company[]).map((company) => (
+                      <tr key={company.uuid}>
                         <td>{company.name}</td>
                         <td>{company.volume}</td>
                         <td>

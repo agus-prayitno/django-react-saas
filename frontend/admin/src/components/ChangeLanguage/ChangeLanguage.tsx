@@ -10,7 +10,6 @@ export class ChangeLanguage extends Component<any, any> {
   @observable language = "";
   @observable error = "";
   @observable languageList = {};
-  @observable languageOptionList = {};
   languageService: TranslationService;
 
   constructor(props) {
@@ -18,7 +17,7 @@ export class ChangeLanguage extends Component<any, any> {
     makeObservable(this);
     this.languageService = props.service.language;
     this.language = "en";
-    this.getLanguageList();
+    void this.getLanguageList();
   }
 
   @action
@@ -49,7 +48,7 @@ export class ChangeLanguage extends Component<any, any> {
       language: this.language,
     };
 
-    this.languageService.changeLanguage(postData);
+    void this.languageService.changeLanguage(postData);
   };
 
   @action
@@ -67,7 +66,7 @@ export class ChangeLanguage extends Component<any, any> {
       >
         <Form
           style={{ maxWidth: "300px", width: "100%", margin: "0 auto" }}
-          onSubmit={this.changePassword}
+          onSubmit={(e) => void this.changePassword(e)}
         >
           {this.error && <p>{this.error}</p>}
           <Form.Group controlId="language">

@@ -4,8 +4,11 @@ import { Tooltip } from "_common/components/Tooltip";
 
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 
-import style from "./NavigationBar.module.scss";
+import styles from "./NavigationBar.module.scss";
 import { NavLink } from "react-router-dom";
+
+// Vite keeps the dashed class names; the .d.ts only lists camelCase ones.
+const style: Record<string, string> = styles;
 
 interface IPropsType {
   isDesktop?: boolean;

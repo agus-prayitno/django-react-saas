@@ -151,7 +151,7 @@ export default class ImageUpload extends Component<
             />
           );
         default:
-          return <Input onChange={this.onFileSelected} />;
+          return <Input onChange={(e) => void this.onFileSelected(e)} />;
       }
     };
 

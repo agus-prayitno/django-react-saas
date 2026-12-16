@@ -32,6 +32,7 @@ import {
   action,
   reaction,
   runInAction,
+  IReactionDisposer,
 } from "mobx";
 
 import companyDetailStyle from "./CompanyDetail.module.scss";
@@ -108,7 +109,6 @@ export default class CompanyDetail extends Component<
   @observable filterStatus = "";
   @observable sortColumn = "";
   @observable sortColumnOrder = "";
-  @observable companies: Company[] | null = [];
   @observable users: IPaginatedUserProfileList = INITIAL_PROFILE_LIST;
   @observable companyHistory: CompanyHistory[] = [];
 
@@ -124,13 +124,10 @@ export default class CompanyDetail extends Component<
 
   @observable licenceClass = "";
 
-  searchReaction: any;
+  searchReaction?: IReactionDisposer;
 
   // Error string to display
   @observable error: string = "";
-
-  // Disable multiple clicks
-  @observable isWaitingForResponse: boolean = false;
 
   // Form fields
   companyName = observable.box<string>("");
@@ -148,15 +145,21 @@ export default class CompanyDetail extends Component<
     this.tokens = props.service.tokens;
   }
 
-  @action
-  async componentDidMount() {
+  componentDidMount() {
     this.searchReaction = reaction(
       () => this.searchText,
-      (text) => this.search(),
+      () => void this.search(),
       { delay: 500 },
     );
-    this.getCompany(this.props.match.params.uuid);
+    void this.getCompany(this.props.match.params.uuid);
+    void this.loadHistoryAndUsers();
+  }
 
+  componentWillUnmount() {
+    this.searchReaction?.();
+  }
+
+  async loadHistoryAndUsers() {
     const companyHistory = await this.props.company.getCompanyHistory(
       this.props.match.params.uuid,
     );
@@ -364,7 +367,7 @@ export default class CompanyDetail extends Component<
             this.activatedUsers = this.selectedUsers;
             this.selectedUsers = [];
           });
-          this.getCompany(this.props.match.params.uuid);
+          void this.getCompany(this.props.match.params.uuid);
         }
 
         window.scrollTo(0, 0);
@@ -429,7 +432,7 @@ export default class CompanyDetail extends Component<
           this.selectedUsers = [];
           this.showDeactivateDialog = false;
         });
-        this.getCompany(this.props.match.params.uuid);
+        void this.getCompany(this.props.match.params.uuid);
         window.scrollTo(0, 0);
       } catch (e: any) {
         runInAction(() => {
@@ -528,7 +531,7 @@ export default class CompanyDetail extends Component<
   @action
   onSelectStatusFilter = (filterStatus) => {
     this.filterStatus = filterStatus;
-    this.search();
+    void this.search();
   };
 
   @action
@@ -543,7 +546,7 @@ export default class CompanyDetail extends Component<
       this.sortColumnOrder = "";
     }
 
-    this.search();
+    void this.search();
   };
 
   onCsvUploadClicked = (e) => {
@@ -580,7 +583,7 @@ export default class CompanyDetail extends Component<
   @action
   changePage = (page: number): void => {
     this.currentPage = page;
-    this.search();
+    void this.search();
   };
 
   hasSelectedUsers(): boolean {
@@ -796,7 +799,7 @@ export default class CompanyDetail extends Component<
                 {window.gettext("CSV Upload")}
               </Button>
               &nbsp;
-              <Button onClick={this.onCsvDownloadClicked}>
+              <Button onClick={(e) => void this.onCsvDownloadClicked(e)}>
                 {window.gettext("CSV Download")}
               </Button>
               <Button
@@ -958,8 +961,8 @@ export default class CompanyDetail extends Component<
               </tr>
             </thead>
             <tbody>
-              {this.users.results.map((user, index) => (
-                <tr key={index}>
+              {this.users.results.map((user) => (
+                <tr key={user.uuid}>
                   <td>
                     <Form.Check
                       type="checkbox"
@@ -1025,14 +1028,14 @@ export default class CompanyDetail extends Component<
             show={this.showDeleteDialog}
             selectedUsers={this.selectedUsers}
             onHide={() => runInAction(() => (this.showDeleteDialog = false))}
-            onDelete={this.handleDeleteClose}
+            onDelete={() => void this.handleDeleteClose()}
           />
 
           <ActivationDialog
             show={this.showActivateDialog}
             selectedUsers={this.selectedUsers}
             onHide={() => runInAction(() => (this.showActivateDialog = false))}
-            onActivate={this.handleActivateClose}
+            onActivate={(data) => void this.handleActivateClose(data)}
           />
 
           <ReactivationDialog
@@ -1050,7 +1053,7 @@ export default class CompanyDetail extends Component<
             onHide={() =>
               runInAction(() => (this.showDeactivateDialog = false))
             }
-            onDeactivate={this.handleDeactivateClose}
+            onDeactivate={() => void this.handleDeactivateClose()}
           />
 
           <PageJumpDialog

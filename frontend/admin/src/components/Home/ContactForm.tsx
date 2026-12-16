@@ -19,18 +19,12 @@ export default class ContactForm extends Component<
   any
 > {
   @observable contactContent = "";
-  @observable userStatusLoaded = false;
   @observable isWaitingForResponse: boolean = false;
   @observable inquirySent: boolean = false;
-  @observable responseMessage: any = undefined;
 
   constructor(props) {
     super(props);
     makeObservable(this);
-  }
-
-  async componentDidMount() {
-    this.userStatusLoaded = true;
   }
 
   @action
@@ -48,8 +42,7 @@ export default class ContactForm extends Component<
     };
     try {
       const response = await this.props.session.post(ROUTES.SEND_CONTACT, data);
-      const json = await response.json();
-      this.responseMessage = json.detail;
+      await response.json();
       runInAction(() => {
         this.isWaitingForResponse = false;
         this.inquirySent = true;

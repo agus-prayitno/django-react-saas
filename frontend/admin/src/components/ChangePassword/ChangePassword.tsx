@@ -65,7 +65,7 @@ export class ChangePassword extends Component<any, any> {
       >
         <Form
           style={{ maxWidth: "300px", width: "100%", margin: "0 auto" }}
-          onSubmit={this.changePassword}
+          onSubmit={(e) => void this.changePassword(e)}
         >
           {this.error && <p>{this.error}</p>}
           <Form.Group controlId="oldPassword">

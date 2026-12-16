@@ -1,8 +1,7 @@
-import { makeObservable, observable, action, runInAction } from "mobx";
+import { makeObservable, observable, runInAction } from "mobx";
 import { inject, observer } from "mobx-react";
 import { Component } from "react";
 import { Link, Route, Switch } from "react-router-dom";
-import { ITokenService } from "_common/services/TokenService";
 import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 import CompanyDetail from "./CompanyDetail";
 import CompanyEdit from "./CompanyEdit";
@@ -29,22 +28,19 @@ export class Home extends Component<
   },
   any
 > {
-  @observable error = "";
-
   @observable userStatusLoaded = false;
   profile;
-
-  tokens: ITokenService;
 
   constructor(props) {
     super(props);
     makeObservable(this);
-
-    this.tokens = props.service.tokens;
   }
 
-  @action
-  async componentDidMount() {
+  componentDidMount() {
+    void this.loadProfile();
+  }
+
+  async loadProfile() {
     this.profile = await this.props.user.getProfile();
     runInAction(() => {
       this.userStatusLoaded = true;
@@ -60,7 +56,7 @@ export class Home extends Component<
    */
   onLogout = () => {
     this.props.userStore.logout();
-    this.props.service.language.refreshLanguage();
+    void this.props.service.language.refreshLanguage();
   };
 
   render() {

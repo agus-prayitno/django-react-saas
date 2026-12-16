@@ -46,7 +46,7 @@ export class App extends Component {
   @observable languageLoaded = LANGUAGE_NOT_LOADED;
 
   componentDidMount() {
-    this.loadLanguage();
+    void this.loadLanguage();
   }
 
   async loadLanguage() {

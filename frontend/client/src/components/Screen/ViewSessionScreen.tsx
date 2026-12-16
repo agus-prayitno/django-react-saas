@@ -55,7 +55,6 @@ type PropTypes = {
 @inject("service", "viewStore", "userStore")
 @observer
 export class ViewSessionScreen extends React.Component<PropTypes> {
-  @observable showRatedSuccessfully = false;
   @observable showConfirmRemove = false;
 
   commentStore: CommentStore;
@@ -73,9 +72,9 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
   componentDidMount() {
     const uuid = this.props.match.params.uuid;
     const sessionId = this.props.match.params.sessionId;
-    this.props.userStore.loadUserProfile(uuid);
-    this.props.userStore.loadRatingListForUuid(uuid);
-    this.props.userStore.getMemo(sessionId);
+    void this.props.userStore.loadUserProfile(uuid);
+    void this.props.userStore.loadRatingListForUuid(uuid);
+    void this.props.userStore.getMemo(sessionId);
     this.refreshInterval = setInterval(this.refreshComments.bind(this), 5000);
     this.refreshComments();
   }
@@ -91,7 +90,7 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
 
   refreshComments() {
     const sessionId = this.props.match.params.sessionId;
-    this.commentStore.loadComments(sessionId);
+    void this.commentStore.loadComments(sessionId);
   }
 
   getSessionNumber(ratings: Rating[], sessionId?: string) {
@@ -109,7 +108,7 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
     const uuid = this.props.match.params.uuid;
     const profile = this.props.userStore.profiles.get(uuid);
     const isManager: boolean = this.props.userStore.isManager(uuid);
-    this.props.userStore.createOrEditRating(profile!, !isManager, rating);
+    void this.props.userStore.createOrEditRating(profile!, !isManager, rating);
   };
 
   onMemo = (sessionMemo: SessionMemo) => {
@@ -123,7 +122,7 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
     }
 
     this.timer = setTimeout(() => {
-      this.props.userStore.createOrUpdateMemo(sessionMemo);
+      void this.props.userStore.createOrUpdateMemo(sessionMemo);
     }, 2000);
   };
 
@@ -134,13 +133,13 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
       this.props.history.goBack();
     }
 
-    this.props.userStore.loadRatingListForUuid(uuid);
+    void this.props.userStore.loadRatingListForUuid(uuid);
   };
 
   onRemoveRating = () => {
     const uuid = this.props.match.params.uuid;
     const sessionId = this.props.match.params.sessionId;
-    this.props.userStore.removeRating(uuid, sessionId);
+    void this.props.userStore.removeRating(uuid, sessionId);
     this.props.history.goBack();
   };
 
@@ -188,8 +187,8 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
     if (idx.next < this.sortedRatings.length) {
       const sessionId = this.sortedRatings[idx.next].uuid;
       this.props.history.replace(`/session/${uuid}/view/${sessionId}`);
-      this.props.userStore.getMemo(sessionId!);
-      this.commentStore.loadComments(sessionId!);
+      void this.props.userStore.getMemo(sessionId!);
+      void this.commentStore.loadComments(sessionId!);
     }
   };
 
@@ -203,8 +202,8 @@ export class ViewSessionScreen extends React.Component<PropTypes> {
     if (idx.prev >= 0) {
       const sessionId = this.sortedRatings[idx.prev].uuid;
       this.props.history.replace(`/session/${uuid}/view/${sessionId}`);
-      this.props.userStore.getMemo(sessionId!);
-      this.commentStore.loadComments(sessionId!);
+      void this.props.userStore.getMemo(sessionId!);
+      void this.commentStore.loadComments(sessionId!);
     }
   };
 

@@ -4,8 +4,6 @@ import { Col } from "react-bootstrap";
 import { Route, Switch } from "react-router-dom";
 import { NotFound } from "_common/components/ErrorPages/NotFound";
 import Services from "_common/services/Services";
-import { ITokenService } from "_common/services/TokenService";
-import { IUserService } from "_common/services/UserService";
 import { UserStore } from "_common/stores/UserStore";
 import { ViewStore } from "_common/stores/ViewStore";
 import { RouteComponentPropsType } from "_common/utils/RouteUtils";
@@ -56,16 +54,10 @@ interface IHomeScreenPropsType extends RouteComponentPropsType<{}, {}> {
 export class HomeScreen extends React.Component<
   IHomeScreenPropsType & RouteComponentPropsType
 > {
-  tokens: ITokenService;
-  userService: IUserService;
-
   constructor(props: IHomeScreenPropsType) {
     super(props);
 
-    this.tokens = props.service.tokens;
-    this.userService = props.service.user;
-
-    props.userStore.loadProfile();
+    void props.userStore.loadProfile();
   }
 
   render() {

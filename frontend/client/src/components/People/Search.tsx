@@ -6,7 +6,7 @@ import {
   runInAction,
 } from "mobx";
 import { inject, observer } from "mobx-react";
-import React, { Component } from "react";
+import { Component } from "react";
 import {
   IUserService,
   RelationshipData,
@@ -52,8 +52,6 @@ export class Search extends Component<SearchProperty, any> {
   searchReaction: any;
   asManager: boolean = false;
 
-  filterForm = React.createRef();
-
   constructor(props) {
     super(props);
     makeObservable(this);
@@ -64,7 +62,7 @@ export class Search extends Component<SearchProperty, any> {
       () => this.searchText,
       (text) => {
         this.currentPage = 1;
-        this.searchWithText(text);
+        void this.searchWithText(text);
       },
       { delay: 500 },
     );
@@ -131,7 +129,7 @@ export class Search extends Component<SearchProperty, any> {
   @action
   fetchMore = () => {
     this.currentPage += 1;
-    this.searchWithText(this.searchText, this.currentPage);
+    void this.searchWithText(this.searchText, this.currentPage);
   };
 
   /**
@@ -173,7 +171,7 @@ export class Search extends Component<SearchProperty, any> {
     e.preventDefault();
 
     this.currentDepartment = e.target.querySelector(":checked").value;
-    this.searchWithText(this.searchText);
+    void this.searchWithText(this.searchText);
 
     this.onCloseFilter();
   };
@@ -227,7 +225,7 @@ export class Search extends Component<SearchProperty, any> {
 
     // XXX: MobX4. Need to update the whole array, but only in tests probably.
     this.searchResult!.results = this.searchResult!.results.slice();
-    this.props.userStore!.rejectInvite(this.cancelId!);
+    void this.props.userStore!.rejectInvite(this.cancelId!);
     this.cancelId = null;
   };
 
@@ -373,7 +371,7 @@ export class Search extends Component<SearchProperty, any> {
             <Button variant="link" onClick={this.onCloseConfirmation}>
               {window.gettext("No")}
             </Button>
-            <Button variant="link" onClick={this.onInvite}>
+            <Button variant="link" onClick={(e) => void this.onInvite(e)}>
               {window.gettext("Yes")}
             </Button>
           </Modal.Footer>
