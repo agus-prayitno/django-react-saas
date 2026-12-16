@@ -7,41 +7,45 @@ export interface ICompanyService {
    * Create a new company
    * @param company The JSON structure for creating company that will be sent.
    */
-  create(company: Company): any;
+  create(company: Company): Promise<any>;
 
   /**
    * Edit an existing company
    * @param uuid of the company
    * @param company JSON structure for the company's updated data
    */
-  edit(uuid: number, company: Company): any;
+  edit(uuid: number, company: Company): Promise<any>;
 
   /**
    * Get an existing company
    * @param uuid of the company
    */
-  get(uuid: number): any;
+  get(uuid: number): Promise<any>;
 
   /**
    * Get all companies. Updates internal list of of companies. Sets companies to `null`
    * if error response.
    */
-  getCompanies(): any;
+  getCompanies(): Promise<any>;
 
   /**
    * Get all users by a specific company. Updates internal list of of users.
    * Sets users to `null` if error response.
    */
-  getUsersByCompany(companyId: number, params?: object): any;
+  getUsersByCompany(companyId: number, params?: object): Promise<any>;
 
-  getPaginatedUsersByCompany(uuid: number, page: number, params?: object): any;
+  getPaginatedUsersByCompany(
+    uuid: number,
+    page: number,
+    params?: object,
+  ): Promise<any>;
 
   /**
    * Delete a list of existing users of the specified company
    * @param uuid of the company
    * @param userIDs of the users
    */
-  bulkDelete(uuid: number, userIDs?: UserProfile[]): any;
+  bulkDelete(uuid: number, userIDs?: UserProfile[]): Promise<any>;
 
   /**
    * Activate a list of existing users of the specified company
@@ -53,34 +57,34 @@ export interface ICompanyService {
     uuid: number,
     users?: UserProfile[],
     activationDate?: string,
-  ): any;
+  ): Promise<any>;
 
   /**
    * Deactivate a list of existing users of the specified company
    * @param uuid of the company
    * @param userIDs of the users
    */
-  bulkDeactivate(uuid: number, userIDs?: UserProfile[]): any;
+  bulkDeactivate(uuid: number, userIDs?: UserProfile[]): Promise<any>;
 
   /**
    * Deactivate a list of existing users of the specified company
    * @param userIDs of the users
    */
 
-  bulkReactivate(userIDs?: UserProfile[]): any;
+  bulkReactivate(userIDs?: UserProfile[]): Promise<any>;
 
   /**
    * Delete companies by user ids
    * @param companyIDs of the users
    */
-  bulkDeleteCompany(companyIDs?: Company[]): any;
+  bulkDeleteCompany(companyIDs?: Company[]): Promise<any>;
 
   /**
    * Get the volume records for a specific company
    * @param companyId of the users
    */
 
-  getCompanyHistory(companyId: number): any;
+  getCompanyHistory(companyId: number): Promise<any>;
 }
 
 export default class CompanyService implements ICompanyService {

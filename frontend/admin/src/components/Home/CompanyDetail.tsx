@@ -384,16 +384,20 @@ export default class CompanyDetail extends Component<
   };
 
   @action
-  handleReactivationClose = () => {
+  handleReactivationClose = async () => {
     if (this.selectedUsers.length > 0) {
       try {
-        this.props.company.bulkReactivate(this.selectedUsers);
-        this.showReactivationDialog = false;
-        this.reactivatedUsers = this.selectedUsers;
-        this.selectedUsers = [];
+        await this.props.company.bulkReactivate(this.selectedUsers);
+        runInAction(() => {
+          this.showReactivationDialog = false;
+          this.reactivatedUsers = this.selectedUsers;
+          this.selectedUsers = [];
+        });
         window.scrollTo(0, 0);
       } catch (e: any) {
-        this.error = e.message;
+        runInAction(() => {
+          this.error = e.message;
+        });
       }
     } else {
       this.showReactivationDialog = false;
@@ -1044,7 +1048,7 @@ export default class CompanyDetail extends Component<
             onHide={() =>
               runInAction(() => (this.showReactivationDialog = false))
             }
-            onReactivate={this.handleReactivationClose}
+            onReactivate={() => void this.handleReactivationClose()}
           />
 
           <DeactivateDialog

@@ -10,32 +10,32 @@ export interface IUserService {
    * Create a new user
    * @param user The JSON structure for creating user that will be sent.
    */
-  create(user: User): any;
+  create(user: User): Promise<any>;
 
   /**
    * Create a new user
    * @param formData The form data for creating user that will be sent.
    */
-  createWithForm(formData: FormData): any;
+  createWithForm(formData: FormData): Promise<any>;
 
   /**
    * Edit an existing user
    * @param uuid of the user
    * @param user JSON structure for the user's updated data
    */
-  edit(uuid: number, user: User): any;
+  edit(uuid: number, user: User): Promise<any>;
 
   /**
    * Get an existing user
    * @param uuid of the user
    */
-  get(uuid: string): any;
+  get(uuid: string): Promise<any>;
 
   /**
    * Get all users. Updates internal list of of users. Sets users to `null`
    * if error response.
    */
-  getUsers(): any;
+  getUsers(): Promise<any>;
 
   /**
    * Get profile. Retrieves the profile for the user and it's relationships.
@@ -61,7 +61,7 @@ export interface IUserService {
    *
    * @param formData The form data holding the image binary
    */
-  uploadPhoto(formData: FormData): any;
+  uploadPhoto(formData: FormData): Promise<any>;
 }
 
 export default class UserService implements IUserService {
@@ -397,20 +397,20 @@ export interface IUserFormService extends IUserService {
    * @param userId The id of the user to update
    * @param formData The form data for creating user that will be sent.
    */
-  updateWithForm(uuid: string, formData: FormData): any;
+  updateWithForm(uuid: string, formData: FormData): Promise<any>;
 
   /**
    * Create a new user
    * @param formData The form data for creating user that will be sent.
    */
-  createWithForm(formData: FormData): any;
+  createWithForm(formData: FormData): Promise<any>;
 
   /**
    * Send a photo as form data to the backend
    *
    * @param formData The form data holding the image binary
    */
-  uploadPhoto(formData: FormData): any;
+  uploadPhoto(formData: FormData): Promise<any>;
 }
 
 export class UserFormService extends UserService implements IUserFormService {

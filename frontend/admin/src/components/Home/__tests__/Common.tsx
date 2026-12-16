@@ -50,16 +50,16 @@ export class MockUserService implements IUserFormService {
   uploadPhoto(formData: FormData) {
     return;
   }
-  create(user: User) {
+  async create(user: User) {
     return;
   }
-  edit(uuid: number, user: User) {
+  async edit(uuid: number, user: User) {
     editFn();
   }
-  get(uuid: string) {
+  async get(uuid: string) {
     getFn();
   }
-  getUsers() {
+  async getUsers() {
     getUsersFn();
   }
   getProfile() {
