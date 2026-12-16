@@ -1,0 +1,1068 @@
+{
+  "errors": [
+    {
+      "column": 22,
+      "path": "app/api/filters.py",
+      "name": "bad-assignment",
+      "concise_description": "`str | None` is not assignable to dict key type `str`",
+      "severity": "error"
+    },
+    {
+      "column": 66,
+      "path": "app/api/filters.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `user`",
+      "severity": "error"
+    },
+    {
+      "column": 62,
+      "path": "app/api/filters.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `user`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/mixins.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `BulkListSerializer.update` overrides parent class `ListSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `BaseSerializer[Unknown] | Field[Unknown, Unknown, Unknown, Unknown] | None` has no attribute `Meta`",
+      "severity": "error"
+    },
+    {
+      "column": 36,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `BaseSerializer[Unknown] | Field[Unknown, Unknown, Unknown, Unknown] | None` has no attribute `update`",
+      "severity": "error"
+    },
+    {
+      "column": 15,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `object` has no attribute `to_internal_value`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkSerializerMixin` has no attribute `Meta`",
+      "severity": "error"
+    },
+    {
+      "column": 34,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkSerializerMixin` has no attribute `context`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkSerializerMixin` has no attribute `root`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkSerializerMixin` has no attribute `fields`",
+      "severity": "error"
+    },
+    {
+      "column": 28,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkUpdateModelMixin` has no attribute `lookup_url_kwarg`",
+      "severity": "error"
+    },
+    {
+      "column": 53,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkUpdateModelMixin` has no attribute `lookup_field`",
+      "severity": "error"
+    },
+    {
+      "column": 32,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkUpdateModelMixin` has no attribute `kwargs`",
+      "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `object` has no attribute `get_object`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkUpdateModelMixin` has no attribute `get_serializer`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkUpdateModelMixin` has no attribute `filter_queryset`",
+      "severity": "error"
+    },
+    {
+      "column": 34,
+      "path": "app/api/mixins.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BulkUpdateModelMixin` has no attribute `get_queryset`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "app/api/models.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Company` has no attribute `employees`",
+      "severity": "error"
+    },
+    {
+      "column": 76,
+      "path": "app/api/parser.py",
+      "name": "no-matching-overload",
+      "concise_description": "No matching overload found for function `str.join` called with arguments: (set[_StrPromise | bool | str | Unknown])",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/api/parser.py",
+      "name": "not-iterable",
+      "concise_description": "`in` is not supported between `Literal['Eメール']` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/api/parser.py",
+      "name": "not-iterable",
+      "concise_description": "`in` is not supported between `Literal['E-mail']` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/api/parser.py",
+      "name": "not-iterable",
+      "concise_description": "`in` is not supported between `Literal['电子邮件']` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "app/api/parser.py",
+      "name": "not-iterable",
+      "concise_description": "Type `None` is not iterable",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/api/permissions.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/api/permissions.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/permissions.py",
+      "name": "bad-override",
+      "concise_description": "Class member `SessionPermissionList.has_permission` overrides parent class `BasePermission` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/permissions.py",
+      "name": "bad-override",
+      "concise_description": "Class member `UserDetailPermission.has_object_permission` overrides parent class `BasePermission` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "app/api/permissions.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `uuid`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "app/api/permissions.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `uuid`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/permissions.py",
+      "name": "bad-override",
+      "concise_description": "Class member `CompanyIpListPermission.has_object_permission` overrides parent class `BasePermission` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/api/serializers.py",
+      "name": "not-iterable",
+      "concise_description": "`in` is not supported between `int` and `None`",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `pop`",
+      "severity": "error"
+    },
+    {
+      "column": 37,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "No attribute `FLIP_LEFT_RIGHT` in module `PIL.Image`",
+      "severity": "error"
+    },
+    {
+      "column": 49,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "No attribute `FLIP_LEFT_RIGHT` in module `PIL.Image`",
+      "severity": "error"
+    },
+    {
+      "column": 62,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "No attribute `FLIP_LEFT_RIGHT` in module `PIL.Image`",
+      "severity": "error"
+    },
+    {
+      "column": 61,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "No attribute `FLIP_LEFT_RIGHT` in module `PIL.Image`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `HrAuthUserSerializer.validate` overrides parent class `LowAuthUserSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `AdminAuthUserSerializer.validate` overrides parent class `HrAuthUserSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "app/api/serializers.py",
+      "name": "bad-assignment",
+      "concise_description": "`AuthUser` is not assignable to attribute `user` with type `dict[Unknown, Unknown]`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `is_activated`",
+      "severity": "error"
+    },
+    {
+      "column": 45,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `company_id`",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `company`",
+      "severity": "error"
+    },
+    {
+      "column": 42,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `company`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `password`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `save`",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `language`",
+      "severity": "error"
+    },
+    {
+      "column": 43,
+      "path": "app/api/serializers.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `dict[Unknown, Unknown]` is not assignable to parameter `user` with type `AbstractBaseUser` in function `django.contrib.auth.tokens.PasswordResetTokenGenerator.make_token`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "app/api/serializers.py",
+      "name": "bad-assignment",
+      "concise_description": "`AuthUser` is not assignable to attribute `user` with type `dict[Unknown, Unknown]`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `is_activated`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `password`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `save`",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `language`",
+      "severity": "error"
+    },
+    {
+      "column": 43,
+      "path": "app/api/serializers.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `dict[Unknown, Unknown]` is not assignable to parameter `user` with type `AbstractBaseUser` in function `django.contrib.auth.tokens.PasswordResetTokenGenerator.make_token`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "app/api/serializers.py",
+      "name": "bad-assignment",
+      "concise_description": "`AuthUser` is not assignable to attribute `user` with type `dict[Unknown, Unknown]`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `is_activated`",
+      "severity": "error"
+    },
+    {
+      "column": 49,
+      "path": "app/api/serializers.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `dict[Unknown, Unknown]` is not assignable to parameter `user` with type `AbstractBaseUser | None` in function `django.contrib.auth.tokens.PasswordResetTokenGenerator.check_token`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override",
+      "concise_description": "Class member `PasswordResetConfirmSerializer.save` overrides parent class `DjangoTokenSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `set_password`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `no_login_attempt`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `lock_status`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `save`",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "app/api/serializers.py",
+      "name": "bad-override",
+      "concise_description": "Class member `PasswordChangeSerializer.userid` overrides parent class `PasswordResetConfirmSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 5,
+      "path": "app/api/serializers.py",
+      "name": "bad-override",
+      "concise_description": "Class member `PasswordChangeSerializer.token` overrides parent class `PasswordResetConfirmSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "app/api/serializers.py",
+      "name": "bad-assignment",
+      "concise_description": "`Any | None` is not assignable to attribute `user` with type `dict[Unknown, Unknown]`",
+      "severity": "error"
+    },
+    {
+      "column": 55,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `dict` has no attribute `check_password`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `SessionSerializer.validate` overrides parent class `ModelSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Field` has no attribute `instance`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `instance`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Field` has no attribute `initial_data`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `initial_data`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `run_validation`",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "app/api/serializers.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `Exception` is not assignable to parameter `object` with type `dict[Unknown, Unknown]` in function `list.append`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override",
+      "concise_description": "Class member `TaskBulkListSerializer.update` overrides parent class `BulkListSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 27,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `BaseSerializer[Unknown] | Field[Unknown, Unknown, Unknown, Unknown] | None` has no attribute `Meta`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `get`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "app/api/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `parent`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `UserActivationSerializer.validate` overrides parent class `ModelSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `SessionMemoSerializer.validate` overrides parent class `ModelSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `CompanyIpListSerializer.validate` overrides parent class `ModelSerializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 42,
+      "path": "app/api/utils.py",
+      "name": "bad-assignment",
+      "concise_description": "`Literal['']` is not assignable to dict value type `int | None`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `_MutableHttpRequest` has no attribute `data`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `_MutableHttpRequest` has no attribute `data`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BaseSerializer` has no attribute `get_company_employees`",
+      "severity": "error"
+    },
+    {
+      "column": 55,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `BaseSerializer` has no attribute `user`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Token` has no attribute `access_token`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `AbstractBaseUser` has no attribute `_prefetched_objects_cache`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `AnonymousUser` has no attribute `_prefetched_objects_cache`",
+      "severity": "error"
+    },
+    {
+      "column": 13,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Hierarchy` has no attribute `_prefetched_objects_cache`",
+      "severity": "error"
+    },
+    {
+      "column": 32,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 32,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 44,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `paginator`",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `company_id`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `type[BasePagination] | None` has no attribute `DEPARTMENTS_RESPONSE_FIELD`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "app/api/views.py",
+      "name": "not-callable",
+      "concise_description": "Expected a callable, got `None`",
+      "severity": "error"
+    },
+    {
+      "column": 22,
+      "path": "app/api/views.py",
+      "name": "not-callable",
+      "concise_description": "Expected a callable, got `None`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `type[BasePagination] | None` has no attribute `RESULTS_RESPONSE_FIELD`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/views.py",
+      "name": "bad-override",
+      "concise_description": "Class member `TranslationData.get` overrides parent class `RetrieveAPIView` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 52,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 56,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 52,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 56,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 48,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 55,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 78,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `format` with type `str` in function `datetime.date.strftime`",
+      "severity": "error"
+    },
+    {
+      "column": 48,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 44,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `name` with type `str` in function `getattr`",
+      "severity": "error"
+    },
+    {
+      "column": 80,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `_StrPromise | bool | str | Unknown` is not assignable to parameter `format` with type `str` in function `datetime.date.strftime`",
+      "severity": "error"
+    },
+    {
+      "column": 25,
+      "path": "app/api/views.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `list[str]` is not assignable to parameter `object` with type `list[_StrPromise | bool | str | Unknown]` in function `list.append`",
+      "severity": "error"
+    },
+    {
+      "column": 54,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `company`",
+      "severity": "error"
+    },
+    {
+      "column": 29,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `uuid`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `company`",
+      "severity": "error"
+    },
+    {
+      "column": 45,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `company`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/api/views.py",
+      "name": "not-callable",
+      "concise_description": "Expected a callable, got `None`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `DashboardData` has no attribute `_prepare_query_set`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `DashboardData` has no attribute `_create_data`",
+      "severity": "error"
+    },
+    {
+      "column": 41,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `timezone`",
+      "severity": "error"
+    },
+    {
+      "column": 21,
+      "path": "app/api/views.py",
+      "name": "unsupported-operation",
+      "concise_description": "Cannot set item in `list[int]`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of type `AbstractBaseUser | AnonymousUser` has no attribute `company`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/api/views.py",
+      "name": "bad-override",
+      "concise_description": "Class member `HeadCountsData._get_monthly_session_data` overrides parent class `DashboardData` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 19,
+      "path": "app/api/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `tzinfo` has no attribute `localize`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/interaction/models.py",
+      "name": "bad-override",
+      "concise_description": "Class member `SessionComment.delete` overrides parent class `CommentAbstractModel` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/interaction/serializers.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `RecursiveField.to_representation` overrides parent class `Serializer` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/interaction/serializers.py",
+      "name": "bad-assignment",
+      "concise_description": "`ManyRelatedField | RelatedField[@_, str, str]` is not assignable to attribute `parent` with type `BaseSerializer[Unknown]`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/interaction/serializers.py",
+      "name": "bad-assignment",
+      "concise_description": "`ManyRelatedField | RelatedField[@_, str, str]` is not assignable to attribute `parent` with type `BaseSerializer[Unknown]`",
+      "severity": "error"
+    },
+    {
+      "column": 33,
+      "path": "app/interaction/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 33,
+      "path": "app/interaction/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 14,
+      "path": "app/interaction/serializers.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/interaction/utils.py",
+      "name": "bad-override-param-name",
+      "concise_description": "Class member `TagListSerializerField.to_internal_value` overrides parent class `Field` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 20,
+      "path": "app/interaction/views.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `filter`",
+      "severity": "error"
+    },
+    {
+      "column": 50,
+      "path": "app/o3/settings.py",
+      "name": "bad-assignment",
+      "concise_description": "`tuple[Literal['rest_framework.renderers.JSONRenderer']]` is not assignable to dict key `DEFAULT_RENDERER_CLASSES` with type `list[str]`",
+      "severity": "error"
+    },
+    {
+      "column": 50,
+      "path": "app/o3/settings.py",
+      "name": "bad-assignment",
+      "concise_description": "`tuple[Literal['rest_framework.renderers.JSONRenderer']]` is not assignable to dict key `DEFAULT_RENDERER_CLASSES` with type `list[str]`",
+      "severity": "error"
+    },
+    {
+      "column": 9,
+      "path": "app/users/backends.py",
+      "name": "bad-override",
+      "concise_description": "Class member `CustomJWTAuthentication.authenticate` overrides parent class `JWTAuthentication` in an inconsistent manner",
+      "severity": "error"
+    },
+    {
+      "column": 31,
+      "path": "app/users/backends.py",
+      "name": "bad-argument-type",
+      "concise_description": "Argument `None` is not assignable to parameter `sender` with type `type[AbstractBaseUser]` in function `django.contrib.auth.models.update_last_login`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/users/management/commands/seed_frontend_e2e_users.py",
+      "name": "bad-argument-type",
+      "concise_description": "Unpacked keyword argument `int | str` is not assignable to parameter `create_defaults` with type `Mapping[str, Any] | None` in function `django.db.models.manager.Manager.update_or_create`",
+      "severity": "error"
+    },
+    {
+      "column": 17,
+      "path": "app/users/queryset.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `QuerySet` has no attribute `_clone`",
+      "severity": "error"
+    },
+    {
+      "column": 12,
+      "path": "app/users/queryset.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `SoftDeleteQuerySet` has no attribute `_fields`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/users/queryset.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `SoftDeleteQuerySet` has no attribute `_fields`",
+      "severity": "error"
+    },
+    {
+      "column": 16,
+      "path": "app/users/queryset.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `SoftDeleteQuerySet` has no attribute `_fields`",
+      "severity": "error"
+    },
+    {
+      "column": 38,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 30,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 40,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `username`",
+      "severity": "error"
+    },
+    {
+      "column": 50,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 46,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `id`",
+      "severity": "error"
+    },
+    {
+      "column": 41,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Company` has no attribute `employees`",
+      "severity": "error"
+    },
+    {
+      "column": 23,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `HistoricalRecords` has no attribute `order_by`",
+      "severity": "error"
+    },
+    {
+      "column": 8,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `HistoricalRecords` has no attribute `count`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `Company` has no attribute `employees`",
+      "severity": "error"
+    },
+    {
+      "column": 24,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `HistoricalRecords` has no attribute `order_by`",
+      "severity": "error"
+    },
+    {
+      "column": 53,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `uuid`",
+      "severity": "error"
+    },
+    {
+      "column": 49,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `uuid`",
+      "severity": "error"
+    },
+    {
+      "column": 45,
+      "path": "app/users/tasks.py",
+      "name": "missing-attribute",
+      "concise_description": "Object of class `NoneType` has no attribute `uuid`",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,10 +1,9 @@
-from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
 from rest_framework import permissions
 
 from api.models import Company
-from users.models import Hierarchy, Session
+from users.models import AuthUser, Hierarchy, Session
 
 MANAGER_FIELD = 'manager_id'
 SUBORDINATE_FIELD = 'subordinate_id'
@@ -20,7 +19,7 @@ class SessionPermissionList(permissions.BasePermission):
     def has_session_create_view_permission(self, request):
         if request.data.get('manager_id'):
             if (
-                get_user_model().objects.get(id=int(request.data.get('manager_id'))).company.id
+                AuthUser.objects.get(id=int(request.data.get('manager_id'))).company.id
                 == request.user.company.id
                 and Hierarchy.objects.filter(
                     manager_id=request.data.get('manager_id'),
@@ -33,7 +32,7 @@ class SessionPermissionList(permissions.BasePermission):
             if request.data.get('subordinate_rating'):
                 return False
             if (
-                get_user_model().objects.get(id=int(request.data.get('subordinate_id'))).company.id
+                AuthUser.objects.get(id=int(request.data.get('subordinate_id'))).company.id
                 == request.user.company.id
                 and Hierarchy.objects.filter(
                     subordinate_id=request.data.get('subordinate_id'),
@@ -232,7 +231,7 @@ class HierarchyPermission(permissions.BasePermission):
     @staticmethod
     def _find_user(pk):
         try:
-            return get_user_model().objects.filter(pk=pk).first()
+            return AuthUser.objects.filter(pk=pk).first()
         except ValueError, TypeError:
             return None
 
@@ -291,7 +290,7 @@ class StatisticsDataPermission(DashboardDefaultPermission):
                 # if user belongs to dashboard group
                 # the user is allowed to access dashboard of other users in the same company
                 return True
-            subordinate = get_user_model().objects.filter(uuid=uuid)
+            subordinate = AuthUser.objects.filter(uuid=uuid)
             # if subordinate is not found, let API to handle
             if not subordinate.exists():
                 return True

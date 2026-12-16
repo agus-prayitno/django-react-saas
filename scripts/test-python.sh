@@ -13,4 +13,6 @@ cd "$REPO_ROOT/server"
 uv sync --locked
 uv run ruff check app
 uv run ruff format --check app
-uv run pyrefly check || echo "pyrefly: report only until the baseline lands"
+# Known errors live in pyrefly-baseline.json, so only new type errors fail the script.
+# After fixing some, refresh it with: uv run pyrefly check --baseline=pyrefly-baseline.json --update-baseline
+uv run pyrefly check --baseline=pyrefly-baseline.json --min-severity error

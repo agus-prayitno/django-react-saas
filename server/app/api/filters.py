@@ -1,10 +1,9 @@
 import uuid
 
-from django.contrib.auth import get_user_model
 from django_filters.rest_framework import Filter, FilterSet, filters
 from rest_framework.exceptions import ValidationError
 
-from users.models import Session
+from users.models import AuthUser, Session
 
 from .models import Company
 
@@ -39,7 +38,7 @@ class UserIdFilter(FilterSet):
     uuid = ListFilter()
 
     class Meta:
-        model = get_user_model()
+        model = AuthUser
         fields = [
             'uuid',
         ]

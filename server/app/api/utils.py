@@ -1,6 +1,7 @@
 import secrets
 from collections import Counter
 from operator import attrgetter
+from typing import TYPE_CHECKING, cast
 
 import six
 from django.conf import settings
@@ -15,6 +16,18 @@ from django.db.models import signals, sql
 from django.template.loader import render_to_string
 from django.utils.encoding import force_str
 from django.utils.http import int_to_base36
+
+if TYPE_CHECKING:
+    from users.models import AuthUser
+
+
+def request_user(request) -> AuthUser:
+    """The logged in user of a request, typed as AuthUser.
+
+    django-stubs types `request.user` as `AbstractBaseUser`, which has no `groups` or `company`.
+    Call this on views behind IsAuthenticated, where the user is never anonymous.
+    """
+    return cast('AuthUser', request.user)
 
 
 class MailAdapter:

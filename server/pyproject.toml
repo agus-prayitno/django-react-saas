@@ -44,7 +44,7 @@ required-version = ">=0.9.26"
 dev = [
     "coverage>=7.18.0",
     "ruff>=0.17.7",
-    "pyrefly>=1.5.3",
+    "pyrefly~=1.5",
     "django-stubs>=5.2,<5.3",
     "djangorestframework-stubs>=3.16,<3.17",
 ]

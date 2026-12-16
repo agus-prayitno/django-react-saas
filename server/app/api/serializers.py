@@ -14,7 +14,6 @@ import piexif
 import pytz
 from celery import chain
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.sites.shortcuts import get_current_site
 from django.core.exceptions import MultipleObjectsReturned, ObjectDoesNotExist
@@ -306,7 +305,7 @@ class HrAuthUserSerializer(LowAuthUserSerializer):
 
     def validate_email(self, email):
         if not self.instance:  # check only on create
-            user_model = get_user_model()
+            user_model = AuthUser
             try:
                 user_model.objects.get(email__iexact=email.lower())
             except user_model.DoesNotExist:
@@ -568,7 +567,7 @@ class PasswordResetSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         try:
-            self.user = get_user_model().objects.get(email__iexact=value.lower())
+            self.user = AuthUser.objects.get(email__iexact=value.lower())
         except (ObjectDoesNotExist, MultipleObjectsReturned) as err:
             raise ValidationError(
                 _('The e-mail address is not assigned to any user account')
@@ -640,7 +639,7 @@ class UnlockPasswordResetSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         try:
-            self.user = get_user_model().objects.get(email__iexact=value.lower())
+            self.user = AuthUser.objects.get(email__iexact=value.lower())
         except (ObjectDoesNotExist, MultipleObjectsReturned) as err:
             raise ValidationError(
                 _('The e-mail address is not assigned to any user account')
@@ -711,7 +710,7 @@ class DjangoTokenSerializer(serializers.Serializer):
 
     def validate_userid(self, attrs):
         try:
-            self.user = get_user_model().objects.get(uuid=uuid.UUID(attrs))
+            self.user = AuthUser.objects.get(uuid=uuid.UUID(attrs))
         except (ValueError, ObjectDoesNotExist) as err:
             raise ValidationError(_('UUid invalid, user not found')) from err
         if not self.user.is_activated == USER_STATUS_ACTIVE:

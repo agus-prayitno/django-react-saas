@@ -1053,7 +1053,7 @@ dev = [
     { name = "coverage", specifier = ">=7.18.0" },
     { name = "django-stubs", specifier = ">=5.2,<5.3" },
     { name = "djangorestframework-stubs", specifier = ">=3.16,<3.17" },
-    { name = "pyrefly", specifier = ">=1.5.3" },
+    { name = "pyrefly", specifier = "~=1.5" },
     { name = "ruff", specifier = ">=0.17.7" },
 ]
 

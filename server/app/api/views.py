@@ -48,7 +48,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from api.filters import CompanyIdFilter, SessionFilter, UserIdFilter
 from api.mixins import BulkUpdateModelMixin, FilterRequiredBulkDestroyMixin
 from api.parser import CsvParser
-from api.utils import MailAdapter
+from api.utils import MailAdapter, request_user
 from users.models import USER_STATUS_ACTIVE, AuthUser, Hierarchy, Session, SessionMemo
 from users.tasks import send_contact_mail, send_emails, send_relationship_approval_mail
 
@@ -139,9 +139,9 @@ class CompanyUsers(FilterRequiredBulkDestroyMixin, RetrieveAPIView):
     search_fields = ('first_name', 'last_name', 'email', 'department', 'employee_id')
 
     def get_serializer_class(self):
-        if self.request.user.groups.filter(name='demo_admin').exists():
+        if request_user(self.request).groups.filter(name='demo_admin').exists():
             return AdminAuthUserSerializer
-        elif self.request.user.groups.filter(name='hr_user').exists():
+        elif request_user(self.request).groups.filter(name='hr_user').exists():
             return HrAuthUserSerializer
         else:
             return LowAuthUserSerializer
@@ -215,9 +215,9 @@ class AuthUserCreate(CreateAPIView):
     permission_classes = (IsAuthenticated, UserCreatePermission)
 
     def get_serializer_class(self):
-        if self.request.user.groups.filter(name='demo_admin').exists():
+        if request_user(self.request).groups.filter(name='demo_admin').exists():
             return AdminAuthUserSerializer
-        elif self.request.user.groups.filter(name='hr_user').exists():
+        elif request_user(self.request).groups.filter(name='hr_user').exists():
             return HrAuthUserSerializer
         else:
             return LowAuthUserSerializer
@@ -232,9 +232,9 @@ class AuthUserDetail(RetrieveUpdateAPIView):
     lookup_field = 'uuid'
 
     def get_serializer_class(self):
-        if self.request.user.groups.filter(name='demo_admin').exists():
+        if request_user(self.request).groups.filter(name='demo_admin').exists():
             return AdminAuthUserSerializer
-        elif self.request.user.groups.filter(name='hr_user').exists():
+        elif request_user(self.request).groups.filter(name='hr_user').exists():
             return HrAuthUserSerializer
         else:
             return LowAuthUserSerializer
@@ -1028,8 +1028,8 @@ class DownloadCsv(GenericAPIView):
     # TO-DO Maybe move this to permission file
     def check_object_permissions(self, request, obj):
         if not (
-            (request.user.company == obj and request.user.groups.filter(name='hr_user'))
-            or (request.user.groups.filter(name='demo_admin'))
+            (request.user.company == obj and request_user(request).groups.filter(name='hr_user'))
+            or (request_user(request).groups.filter(name='demo_admin'))
         ):
             self.permission_denied(
                 request, message=_('Error: you do not have permission to download this CSV file')
@@ -1147,7 +1147,7 @@ class ActivateUsers(GenericAPIView, BulkUpdateModelMixin):
 
     def get_queryset(self):
         # an hr_user can only touch users of their own company
-        if self.request.user.groups.filter(name='demo_admin').exists():
+        if request_user(self.request).groups.filter(name='demo_admin').exists():
             return super().get_queryset()
         return super().get_queryset().filter(company=self.request.user.company)
 
@@ -1246,7 +1246,7 @@ class ReactivateUsers(GenericAPIView):
 
     def allow_other_company_users(self, filtered):
         # an hr_user may only reactivate users of their own company
-        if self.request.user.groups.filter(name='demo_admin').exists():
+        if request_user(self.request).groups.filter(name='demo_admin').exists():
             return True
         return not filtered.exclude(company=self.request.user.company).exists()
 
