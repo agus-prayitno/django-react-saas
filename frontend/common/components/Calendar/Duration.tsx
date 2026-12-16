@@ -33,7 +33,7 @@ export class Duration extends Component<
     this.props.onClose();
   };
 
-  onSave = (event) => {
+  onSave = (event: any) => {
     this.props.onSave(this.duration);
   };
 

@@ -9,12 +9,12 @@ reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 customGlobal.fetch = fetch as FetchMock;
 customGlobal.fetchMock = customGlobal.fetch;
 
-window.gettext = (str) => {
+window.gettext = (str: string) => {
   const mystr = str;
   return mystr;
 };
 
-window.gettext_noop = (str) => {
+window.gettext_noop = (str: string) => {
   const mystr = str;
   return mystr;
 };

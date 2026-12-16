@@ -79,7 +79,7 @@ class RangeSelector extends React.Component<{
     }
   };
 
-  onChange = (value: any, e) => {
+  onChange = (value: any, e: any) => {
     this.props.onChange(value);
   };
 

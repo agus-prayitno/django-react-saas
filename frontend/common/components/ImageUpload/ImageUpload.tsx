@@ -45,7 +45,7 @@ export default class ImageUpload extends Component<
   };
 
   @action
-  onFileSelected = async (e) => {
+  onFileSelected = async (e: any) => {
     const filename: string = e.target.files[0].name;
     if (
       this.allowableExtension.includes(

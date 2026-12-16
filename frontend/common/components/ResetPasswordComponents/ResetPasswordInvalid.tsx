@@ -13,14 +13,14 @@ export class ResetPasswordInvalid extends Component<any, any> {
 
   auth: AuthService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.auth = props.service.auth;
   }
 
   @action
-  resendPassword = async (event) => {
+  resendPassword = async (event: any) => {
     event.preventDefault();
     const postData = {
       bounceback_url: window.location.protocol + "//" + window.location.host,
@@ -37,7 +37,7 @@ export class ResetPasswordInvalid extends Component<any, any> {
     }
   };
 
-  onChangeEmail = (e) => {
+  onChangeEmail = (e: any) => {
     this.email = e.target.value;
   };
 

@@ -3,8 +3,8 @@ import { ISessionService } from "./SessionService";
 import { makeObservable, action, observable } from "mobx";
 
 export interface ITranslationService {
-  changeLanguage(data);
-  refreshLanguage();
+  changeLanguage(data: any): Promise<void>;
+  refreshLanguage(): Promise<void>;
 }
 
 const CATALOG_KEY: string = "catalog";
@@ -31,7 +31,7 @@ export default class TranslationService implements ITranslationService {
     window.django.catalog = this.translationCatalog;
   }
 
-  async changeLanguage(data) {
+  async changeLanguage(data: any) {
     const response = await this.session.patch(
       ROUTES.LANGUAGE.CHANGE_LANGUAGE,
       data,

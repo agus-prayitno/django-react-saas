@@ -8,14 +8,19 @@ export interface ISessionService {
    * @param url to GET from
    * @param auth This request should be authenticated with JWT token. Default `true`
    */
-  get(url: string, auth?: boolean, params?: object, extra?: {});
+  get(
+    url: string,
+    auth?: boolean,
+    params?: object,
+    extra?: {},
+  ): Promise<Response>;
 
   /**
    * Delete data designtaed by a URL.
    * @param url to GET from
    * @param auth This request should be authenticated with JWT token. Default `true`
    */
-  delete(url: string, auth?: boolean, extra?: {});
+  delete(url: string, auth?: boolean, extra?: {}): Promise<Response>;
 
   /**
    * PATCH data to a URL.
@@ -23,7 +28,7 @@ export interface ISessionService {
    * @param data JSON object that will be stringified
    * @param auth This request should be authenticated with JWT token. Default `true`
    */
-  patch(url: string, data: any, auth?: boolean, extra?: {});
+  patch(url: string, data: any, auth?: boolean, extra?: {}): Promise<Response>;
 
   /**
    * POST data to a URL.
@@ -31,7 +36,7 @@ export interface ISessionService {
    * @param data JSON object that will be stringified
    * @param auth This request should be authenticated with JWT token. Default `true`
    */
-  post(url: string, data: any, auth?: boolean, extra?: {});
+  post(url: string, data: any, auth?: boolean, extra?: {}): Promise<Response>;
 
   /**
    * PUT data to a URL.
@@ -39,7 +44,7 @@ export interface ISessionService {
    * @param data JSON object that will be stringified
    * @param auth This request should be authenticated with JWT token. Default `true`
    */
-  put(url: string, data: any, auth?: boolean, extra?: {});
+  put(url: string, data: any, auth?: boolean, extra?: {}): Promise<Response>;
 }
 
 export default class SessionService implements ISessionService {

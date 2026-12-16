@@ -19,7 +19,7 @@ export class ResetPasswordValid extends Component<any, any> {
   auth: AuthService;
   tokens: ITokenService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.auth = props.service.auth;
@@ -32,17 +32,17 @@ export class ResetPasswordValid extends Component<any, any> {
   }
 
   @action
-  onChangePassword = (e) => {
+  onChangePassword = (e: any) => {
     this.password = e.target.value;
   };
 
   @action
-  onChangeConfirmPassword = (e) => {
+  onChangeConfirmPassword = (e: any) => {
     this.passwordConfirm = e.target.value;
   };
 
   @action
-  resetPassword = async (event) => {
+  resetPassword = async (event: any) => {
     event.preventDefault();
     const postData = {
       password: this.password,

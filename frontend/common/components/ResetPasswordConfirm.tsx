@@ -13,7 +13,7 @@ export class ResetPasswordConfirm extends Component<any, any> {
   @observable validToken = false;
   auth: AuthService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.auth = props.service.auth;

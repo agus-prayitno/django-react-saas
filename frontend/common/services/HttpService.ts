@@ -7,7 +7,7 @@ export interface IHttpService<T> {
   delete(
     url: string,
     headers: Headers | [string, string][] | Record<string, string>,
-  );
+  ): Promise<Response>;
 
   /**
    * GET data from a URL.
@@ -18,7 +18,7 @@ export interface IHttpService<T> {
     url: string,
     headers: Headers | [string, string][] | Record<string, string>,
     params?: object,
-  );
+  ): Promise<Response>;
 
   /**
    * PATCH data to a URL.
@@ -30,7 +30,7 @@ export interface IHttpService<T> {
     url: string,
     data: T,
     headers: Headers | [string, string][] | Record<string, string>,
-  );
+  ): Promise<Response>;
 
   /**
    * POST data to a URL.
@@ -42,7 +42,7 @@ export interface IHttpService<T> {
     url: string,
     data: T,
     headers: Headers | [string, string][] | Record<string, string>,
-  );
+  ): Promise<Response>;
 
   /**
    * PUT data to a URL.
@@ -54,7 +54,7 @@ export interface IHttpService<T> {
     url: string,
     data: T,
     headers: Headers | [string, string][] | Record<string, string>,
-  );
+  ): Promise<Response>;
 }
 
 export class HttpService<
@@ -93,7 +93,7 @@ export class HttpService<
     const searchParams = new URLSearchParams();
     if (params) {
       Object.keys(params).forEach((key) => {
-        searchParams.append(key, params[key]);
+        searchParams.append(key, (params as Record<string, string>)[key]);
       });
       url = url + "?" + searchParams.toString();
     }

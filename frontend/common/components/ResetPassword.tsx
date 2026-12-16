@@ -26,14 +26,14 @@ export class ResetPassword extends Component<
 
   auth: AuthService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.auth = props.service.auth;
   }
 
   @action
-  resetPassword = async (event) => {
+  resetPassword = async (event: any) => {
     event.preventDefault();
     const postData = {
       bounceback_url: this.props.admin ? "admin" : "client",
@@ -65,7 +65,7 @@ export class ResetPassword extends Component<
   };
 
   @action
-  onChangeEmail = (e) => {
+  onChangeEmail = (e: any) => {
     this.email = e.target.value;
   };
 

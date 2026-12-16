@@ -32,7 +32,7 @@ export class Calendar extends Component<CalendarProps, any> {
   @observable displayedMonth = new Date();
   @observable showSelect: TimeSelect = TimeSelect.DAY;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
   }
@@ -69,7 +69,7 @@ export class Calendar extends Component<CalendarProps, any> {
     this.props.onClose();
   };
 
-  onSave = (event) => {
+  onSave = (event: any) => {
     this.props.onSave(this.date);
   };
 

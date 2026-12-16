@@ -10,32 +10,32 @@ export interface IUserService {
    * Create a new user
    * @param user The JSON structure for creating user that will be sent.
    */
-  create(user: User);
+  create(user: User): any;
 
   /**
    * Create a new user
    * @param formData The form data for creating user that will be sent.
    */
-  createWithForm(formData: FormData);
+  createWithForm(formData: FormData): any;
 
   /**
    * Edit an existing user
    * @param uuid of the user
    * @param user JSON structure for the user's updated data
    */
-  edit(uuid: number, user: User);
+  edit(uuid: number, user: User): any;
 
   /**
    * Get an existing user
    * @param uuid of the user
    */
-  get(uuid: string);
+  get(uuid: string): any;
 
   /**
    * Get all users. Updates internal list of of users. Sets users to `null`
    * if error response.
    */
-  getUsers();
+  getUsers(): any;
 
   /**
    * Get profile. Retrieves the profile for the user and it's relationships.
@@ -61,7 +61,7 @@ export interface IUserService {
    *
    * @param formData The form data holding the image binary
    */
-  uploadPhoto(formData: FormData);
+  uploadPhoto(formData: FormData): any;
 }
 
 export default class UserService implements IUserService {
@@ -397,20 +397,20 @@ export interface IUserFormService extends IUserService {
    * @param userId The id of the user to update
    * @param formData The form data for creating user that will be sent.
    */
-  updateWithForm(uuid: string, formData: FormData);
+  updateWithForm(uuid: string, formData: FormData): any;
 
   /**
    * Create a new user
    * @param formData The form data for creating user that will be sent.
    */
-  createWithForm(formData: FormData);
+  createWithForm(formData: FormData): any;
 
   /**
    * Send a photo as form data to the backend
    *
    * @param formData The form data holding the image binary
    */
-  uploadPhoto(formData: FormData);
+  uploadPhoto(formData: FormData): any;
 }
 
 export class UserFormService extends UserService implements IUserFormService {

@@ -3,14 +3,14 @@ import { IHttpService } from "./HttpService";
 import { ISessionService } from "./SessionService";
 
 export interface IAuthServices {
-  resetRequest(data): Promise<{
+  resetRequest(data: any): Promise<{
     detail?: string;
     email?: string;
     ip_message?: string;
     company_error?: string;
   }>;
 
-  resetPassword(data): Promise<{
+  resetPassword(data: any): Promise<{
     refresh?: string;
     access?: string;
     password?: string;
@@ -18,8 +18,8 @@ export interface IAuthServices {
     non_field_errors?: string;
   }>;
 
-  changePassword(data);
-  validateDjangoToken(data): Promise<{ is_valid?: boolean }>;
+  changePassword(data: any): Promise<Response>;
+  validateDjangoToken(data: any): Promise<{ is_valid?: boolean }>;
 }
 
 export default class AuthServices implements IAuthServices {
@@ -33,7 +33,7 @@ export default class AuthServices implements IAuthServices {
     private session: ISessionService,
   ) {}
 
-  async resetRequest(data): Promise<{
+  async resetRequest(data: any): Promise<{
     detail?: string;
     email?: string;
     ip_message?: string;
@@ -47,7 +47,7 @@ export default class AuthServices implements IAuthServices {
     return response.json();
   }
 
-  async validateDjangoToken(data): Promise<{ is_valid?: boolean }> {
+  async validateDjangoToken(data: any): Promise<{ is_valid?: boolean }> {
     const response = await this.http.post(
       ROUTES.TOKEN_VALIDATE,
       data,
@@ -56,7 +56,7 @@ export default class AuthServices implements IAuthServices {
     return response.json();
   }
 
-  async resetPassword(data): Promise<{
+  async resetPassword(data: any): Promise<{
     refresh?: string;
     access?: string;
     password?: string;
@@ -73,7 +73,7 @@ export default class AuthServices implements IAuthServices {
     return response.json();
   }
 
-  async changePassword(data) {
+  async changePassword(data: any) {
     return this.session.post(ROUTES.AUTH.CHANGE, data);
   }
 }

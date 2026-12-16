@@ -13,12 +13,12 @@ export class SentryErrorBoundary extends Component<
   }>,
   any
 > {
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     this.state = { error: null };
   }
 
-  componentDidCatch(error, errorInfo) {
+  componentDidCatch(error: any, errorInfo: any) {
     this.setState({ error });
 
     Sentry.withScope((scope) => {

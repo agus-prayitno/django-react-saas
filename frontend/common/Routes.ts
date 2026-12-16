@@ -15,10 +15,13 @@ export const ROUTES = {
   COMPANY: (uuid?: number) =>
     uuid ? `${root}/api/v1/company/${uuid}/` : `${root}/api/v1/company/`,
   COMPANY_DELETE: `${root}/api/v1/company/delete/`,
-  COMPANY_HISTORY: (uuid) => `${root}/api/v1/company/${uuid}/history/`,
-  COMPANY_USERS: (uuid) => `${root}/api/v1/company/${uuid}/users/`,
+  COMPANY_HISTORY: (uuid: string | number) =>
+    `${root}/api/v1/company/${uuid}/history/`,
+  COMPANY_USERS: (uuid: string | number) =>
+    `${root}/api/v1/company/${uuid}/users/`,
   CSV_UPLOAD: `${root}/api/v1/upload_csv/`,
-  DOWNLOAD_CSV: (uuid) => `${root}/api/v1/download_csv/${uuid}/`,
+  DOWNLOAD_CSV: (uuid: string | number) =>
+    `${root}/api/v1/download_csv/${uuid}/`,
   GRAPH: {
     COUNTS: `${root}/api/v1/graph/counts/`,
     RATINGS: `${root}/api/v1/graph/ratings/`,

@@ -7,7 +7,7 @@ import { autorun, toJS, set } from "mobx";
  * @param load Callback function that retreives some JS object
  * @param save Callback function to be run when an observable changes, ie. store the value somewhere with `key`
  */
-export const autoStore = (self, key, load, save) => {
+export const autoStore = (self: any, key: any, load: any, save: any) => {
   let firstRun = true;
 
   autorun(() => {

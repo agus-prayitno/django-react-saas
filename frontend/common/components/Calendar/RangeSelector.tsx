@@ -45,7 +45,7 @@ export class RangeSelector extends Component<
   };
 
   @action
-  onChangeValue = (value: any, e) => {
+  onChangeValue = (value: any, e: any) => {
     this.selected = value;
     this.props.onChange(this.selected);
   };

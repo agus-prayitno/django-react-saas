@@ -1,0 +1,21 @@
+{
+  // Ratchet (spec 0001): the same checks as tsconfig.json plus noImplicitAny, but only
+  // for folders that are already clean. Add a folder here once its errors are fixed.
+  // When every folder is listed, set noImplicitAny to true in tsconfig.json and delete this file.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noImplicitAny": true },
+  "include": [
+    "*.ts",
+    "**/*.d.ts",
+    "common/**/*.ts",
+    "common/**/*.tsx",
+    "test/**/*.ts",
+    "admin/src/components/Home/Pagination/**/*.{ts,tsx}",
+    "admin/src/components/Login/__tests__/*.{ts,tsx}",
+    "admin/src/public/*.ts",
+    "client/src/components/Faq/*.{ts,tsx}",
+    "client/src/components/Login/*.{ts,tsx}",
+    "client/src/components/Title/*.{ts,tsx}",
+    "client/src/components/Utils/*.{ts,tsx}"
+  ]
+}

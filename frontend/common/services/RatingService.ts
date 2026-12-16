@@ -59,7 +59,12 @@ export class RatingService implements IRatingService {
     subordinate_id__uuid?: string;
   }): Promise<Ratings> {
     const queryString = Object.keys(query)
-      .map((k) => encodeURIComponent(k) + "=" + encodeURIComponent(query[k]))
+      .map(
+        (k) =>
+          encodeURIComponent(k) +
+          "=" +
+          encodeURIComponent(query[k as keyof typeof query] ?? ""),
+      )
       .join("&");
 
     const response = await this.session.get(

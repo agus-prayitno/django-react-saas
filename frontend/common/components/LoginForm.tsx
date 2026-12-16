@@ -24,27 +24,27 @@ export class LoginForm extends Component<
   @observable employeeId = "";
   @observable password = "";
 
-  onLogin = (e) => {
+  onLogin = (e: any) => {
     e.preventDefault();
     this.props.onLogin(this.email, this.password);
   };
 
   @action
-  onChangeEmployee = (e) => {
+  onChangeEmployee = (e: any) => {
     this.employeeId = e.target.value;
   };
 
   @action
-  onChangeEmail = (e) => {
+  onChangeEmail = (e: any) => {
     this.email = e.target.value;
   };
 
   @action
-  onChangePassword = (e) => {
+  onChangePassword = (e: any) => {
     this.password = e.target.value;
   };
 
-  onLoginWithCompanyId = (e) => {
+  onLoginWithCompanyId = (e: any) => {
     e.preventDefault();
 
     this.props.onLoginWithCompanyId(
