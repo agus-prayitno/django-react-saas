@@ -53,7 +53,7 @@ export interface ITokenService {
    * Retries the request again if JWT token is expired after refreshing the token.
    * @param requestCallback Request to be made. Should return a Response
    */
-  requestWithRetry(requestCallback: () => Promise<Response>): void;
+  requestWithRetry(requestCallback: () => Promise<Response>): Promise<Response>;
 }
 
 export default class TokenService implements ITokenService {

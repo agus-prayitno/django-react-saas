@@ -22,13 +22,11 @@ export function DropdownInputGroup(
       required={props.required}
     >
       <Form.Control as="select" value={props.value} onChange={props.onChange}>
-        {props.options.map(
-          (option: IOptionType, index: number): JSX.Element => (
-            <option key={index} value={option.value}>
-              {option.text}
-            </option>
-          ),
-        )}
+        {props.options.map((option: IOptionType): JSX.Element => (
+          <option key={option.value} value={option.value}>
+            {option.text}
+          </option>
+        ))}
       </Form.Control>
     </InputGroupShell>
   );

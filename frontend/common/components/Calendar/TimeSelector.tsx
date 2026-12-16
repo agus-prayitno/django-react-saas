@@ -86,11 +86,11 @@ class RangeSelector extends React.Component<{
   render() {
     return (
       <div ref={this.contentRef}>
-        {this.props.values.map((m, idx) => {
+        {this.props.values.map((m) => {
           const selected = m === this.props.selectedValue;
           return (
             <span
-              key={idx}
+              key={m}
               ref={selected ? this.selectedRef : null}
               className={selected ? style.selected : ""}
               onClick={this.onChange.bind(this, m)}

@@ -22,7 +22,6 @@ export class ResetPassword extends Component<
   any
 > {
   @observable email = "";
-  @observable error = {};
   @observable message = "";
 
   auth: AuthService;
@@ -82,7 +81,7 @@ export class ResetPassword extends Component<
     return (
       <div className={style.authLoginBackground}>
         <Form
-          onSubmit={this.resetPassword}
+          onSubmit={(e) => void this.resetPassword(e)}
           className={`${style.loginForm} ${style.passwordResetForm}`}
         >
           <Link to={`/`} className={style.closeButton}>
@@ -90,6 +89,8 @@ export class ResetPassword extends Component<
           </Link>
 
           <h4>{window.gettext("Reset Password")}</h4>
+          {/* The markup comes from our own translated string, not user input. */}
+          {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
           <p dangerouslySetInnerHTML={this.resetMessage()} />
           <Form.Group controlId="formPassword">
             <Form.Control

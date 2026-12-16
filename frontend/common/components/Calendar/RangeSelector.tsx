@@ -55,11 +55,11 @@ export class RangeSelector extends Component<
       <div className={style.duration}>
         <div className={style.fadeTop} />
         <div ref={this.contentRef} className={style.content}>
-          {this.props.range.map((m, idx) => {
+          {this.props.range.map((m) => {
             const selected = m.value === this.selected;
             return (
               <span
-                key={idx}
+                key={m.value}
                 ref={selected ? this.selectedRef : null}
                 className={selected ? style.selected : ""}
                 onClick={this.onChangeValue.bind(this, m.value)}

@@ -26,13 +26,13 @@ export class CommentStore {
       session,
       tags: tagsStringified,
     });
-    this.loadComments(session);
+    void this.loadComments(session);
   }
 
   @action
   async sendReply(session: string, parent: string, comment: string) {
     await this.commentService.create({ parent, session, comment });
-    this.loadComments(session);
+    void this.loadComments(session);
   }
 
   @action
@@ -43,13 +43,13 @@ export class CommentStore {
     tags?: string,
   ) {
     await this.commentService.edit(uuid, { comment, tags });
-    this.loadComments(session);
+    void this.loadComments(session);
   }
 
   @action
   async deleteComment(session: string, uuid: string) {
     await this.commentService.delete(uuid);
-    this.loadComments(session);
+    void this.loadComments(session);
   }
 
   @computed get flattenedComments() {

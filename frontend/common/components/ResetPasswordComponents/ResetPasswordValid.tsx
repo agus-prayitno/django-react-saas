@@ -12,11 +12,9 @@ export class ResetPasswordValid extends Component<any, any> {
   @observable token = "";
   @observable password = "";
   @observable passwordConfirm = "";
-  @observable error = "";
   @observable message = "";
   @observable userId = "";
   @observable activateView = false;
-  @observable validToken = true;
 
   auth: AuthService;
   tokens: ITokenService;
@@ -92,7 +90,7 @@ export class ResetPasswordValid extends Component<any, any> {
     return (
       <div className={style.authLoginBackground}>
         <Form
-          onSubmit={this.resetPassword}
+          onSubmit={(e) => void this.resetPassword(e)}
           className={`${style.loginForm} ${style.passwordResetForm}`}
         >
           <h4>

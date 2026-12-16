@@ -7,13 +7,13 @@ export const Tooltip: React.FC<{
   text: string;
   children: React.ReactElement;
 }> = (props) => {
-  const target = useRef<HTMLSpanElement>(null);
+  const targetRef = useRef<HTMLSpanElement>(null);
   const [show, setShow] = useState(false);
 
   return (
     <>
       <span
-        ref={target}
+        ref={targetRef}
         onMouseEnter={() => setShow(true)}
         onMouseLeave={() => setShow(false)}
         onFocusCapture={() => setShow(true)}
@@ -24,7 +24,7 @@ export const Tooltip: React.FC<{
       <Overlay
         placement={props.placement}
         show={show}
-        target={target.current}
+        target={targetRef.current}
         transition={false}
       >
         <BSTooltip id={props.id}>{props.text}</BSTooltip>

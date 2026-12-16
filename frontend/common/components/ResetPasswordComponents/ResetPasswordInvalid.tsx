@@ -9,7 +9,6 @@ import AuthService from "_common/services/AuthService";
 @observer
 export class ResetPasswordInvalid extends Component<any, any> {
   @observable email = "";
-  @observable error = {};
   @observable message = "";
 
   auth: AuthService;
@@ -46,7 +45,7 @@ export class ResetPasswordInvalid extends Component<any, any> {
     return (
       <div className={style.authLoginBackground}>
         <Form
-          onSubmit={this.resendPassword}
+          onSubmit={(e) => void this.resendPassword(e)}
           className={`${style.loginForm} ${style.passwordResetForm}`}
         >
           <p>{window.gettext("Sorry your token is invalid or expired!")}</p>

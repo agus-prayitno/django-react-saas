@@ -22,7 +22,7 @@ export class ResetPasswordConfirm extends Component<any, any> {
   }
 
   componentDidMount(): void {
-    this.checkValidToken();
+    void this.checkValidToken();
   }
 
   @action

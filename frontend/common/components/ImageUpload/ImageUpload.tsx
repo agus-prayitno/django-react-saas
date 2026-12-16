@@ -86,7 +86,7 @@ export default class ImageUpload extends Component<
             <Image image={this.image.get()} removeImage={this.removeImage} />
           );
         default:
-          return <Input onChange={this.onFileSelected} />;
+          return <Input onChange={(e) => void this.onFileSelected(e)} />;
       }
     };
 

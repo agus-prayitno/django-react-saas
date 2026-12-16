@@ -173,7 +173,7 @@ export class UserStore {
    */
   acceptInvite = async (profileId: number) => {
     await this.relationshipService.changeStatus(profileId, true);
-    this.loadProfile();
+    void this.loadProfile();
   };
 
   /**
@@ -181,7 +181,7 @@ export class UserStore {
    */
   rejectInvite = async (profileId: number) => {
     await this.relationshipService.changeStatus(profileId, false);
-    this.loadProfile();
+    void this.loadProfile();
   };
 
   /**
@@ -197,7 +197,7 @@ export class UserStore {
     } catch (error: any) {
       this.error = error.message;
     }
-    this.loadProfile();
+    void this.loadProfile();
   };
 
   /**
@@ -226,7 +226,7 @@ export class UserStore {
    */
   removeRating = async (uuid: string, sessionId: string) => {
     await this.ratingService.delete(sessionId);
-    this.loadRatingListForUuid(uuid);
+    void this.loadRatingListForUuid(uuid);
   };
 
   /**
@@ -279,7 +279,7 @@ export class UserStore {
       await this.ratingService.create(rating);
     }
 
-    this.loadRatingListForUuid(profile.uuid);
+    void this.loadRatingListForUuid(profile.uuid);
   };
 
   /**
