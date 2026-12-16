@@ -1,11 +1,16 @@
-#! /bin/sh
+#!/bin/sh
+
+# Server lint, format and type checks. Runs on the host with uv and needs no database.
+# The server tests still run in the API container:
+#   docker compose -f docker-compose.server.yml exec api uv run python app/manage.py test --settings=api.tests.settings --noinput api users interaction
 
 set -e
 
-pip install --upgrade pip
-pip install -r server/requirements.txt
+REPO_ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
-cd server/app
-DB_HOST=postgres python manage.py test --settings=api.tests.settings
-# TODO pylint
-cd -
+cd "$REPO_ROOT/server"
+
+uv sync --locked
+uv run ruff check app
+uv run ruff format --check app
+uv run pyrefly check || echo "pyrefly: report only until the baseline lands"

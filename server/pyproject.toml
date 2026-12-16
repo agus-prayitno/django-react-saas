@@ -38,8 +38,34 @@ dependencies = [
 
 [tool.uv]
 package = false
+required-version = ">=0.9.26"
 
 [dependency-groups]
 dev = [
     "coverage>=7.18.0",
+    "ruff>=0.17.7",
+    "pyrefly>=1.5.3",
+    "django-stubs>=5.2,<5.3",
+    "djangorestframework-stubs>=3.16,<3.17",
 ]
+
+[tool.ruff]
+src = ["app"]
+line-length = 100
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "DJ"]
+ignore = ["E501", "DJ001"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/api/tests/settings.py" = ["F403", "F405"]
+
+[tool.pyrefly]
+python-version = "3.14"
+search-path = ["app"]
+project-includes = ["app"]
+project-excludes = ["**/migrations/**", "**/tests/**"]
