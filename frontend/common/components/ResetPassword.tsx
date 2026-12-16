@@ -33,7 +33,7 @@ export class ResetPassword extends Component<
   }
 
   @action
-  resetPassword = async (event: any) => {
+  resetPassword = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     const postData = {
       bounceback_url: this.props.admin ? "admin" : "client",
@@ -65,7 +65,7 @@ export class ResetPassword extends Component<
   };
 
   @action
-  onChangeEmail = (e: any) => {
+  onChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.email = e.target.value;
   };
 

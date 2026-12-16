@@ -193,7 +193,6 @@ export default class UserDetail extends Component<
     void this.loadUser();
   }
 
-  @action
   async loadUser() {
     if (this.props.match.params.uuid) {
       const user = (await this.props.user.get(

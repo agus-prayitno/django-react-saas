@@ -7,8 +7,11 @@ import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 import styles from "./NavigationBar.module.scss";
 import { NavLink } from "react-router-dom";
 
-// Vite keeps the dashed class names; the .d.ts only lists camelCase ones.
-const style: Record<string, string> = styles;
+// Vite keeps the dashed class names; the .d.ts can only list camelCase ones, so add
+// the dashed ones used here. Any other name is still checked against the .d.ts.
+const style: typeof styles &
+  Record<"navigation-bar" | "dropdown-btn" | "back-btn", string> =
+  styles as any;
 
 interface IPropsType {
   isDesktop?: boolean;

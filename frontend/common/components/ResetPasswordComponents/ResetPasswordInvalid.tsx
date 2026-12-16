@@ -20,7 +20,7 @@ export class ResetPasswordInvalid extends Component<any, any> {
   }
 
   @action
-  resendPassword = async (event: any) => {
+  resendPassword = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     const postData = {
       bounceback_url: window.location.protocol + "//" + window.location.host,
@@ -37,7 +37,7 @@ export class ResetPasswordInvalid extends Component<any, any> {
     }
   };
 
-  onChangeEmail = (e: any) => {
+  onChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.email = e.target.value;
   };
 

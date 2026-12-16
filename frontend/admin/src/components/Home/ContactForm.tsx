@@ -42,6 +42,7 @@ export default class ContactForm extends Component<
     };
     try {
       const response = await this.props.session.post(ROUTES.SEND_CONTACT, data);
+      // Parse the body on purpose: a non JSON reply must land in the catch below.
       await response.json();
       runInAction(() => {
         this.isWaitingForResponse = false;

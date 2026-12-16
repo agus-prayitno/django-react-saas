@@ -33,7 +33,7 @@ export class Duration extends Component<
     this.props.onClose();
   };
 
-  onSave = (event: any) => {
+  onSave = (event: React.SyntheticEvent) => {
     this.props.onSave(this.duration);
   };
 

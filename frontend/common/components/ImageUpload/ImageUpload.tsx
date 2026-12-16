@@ -45,8 +45,8 @@ export default class ImageUpload extends Component<
   };
 
   @action
-  onFileSelected = async (e: any) => {
-    const filename: string = e.target.files[0].name;
+  onFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const filename: string = e.target.files![0].name;
     if (
       this.allowableExtension.includes(
         this.getFileExtension(filename).toLowerCase(),
@@ -59,7 +59,7 @@ export default class ImageUpload extends Component<
       return;
     }
 
-    this.image.set(Array.from(e.target.files)[0] as File);
+    this.image.set(Array.from(e.target.files!)[0] as File);
 
     const file: File = await this.image.get();
 

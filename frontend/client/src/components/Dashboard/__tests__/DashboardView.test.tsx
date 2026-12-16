@@ -237,8 +237,13 @@ describe("DashboardView", () => {
     expect(screen.queryByText("load more")).toBeNull();
   });
 
-  it("stops watching the search text when it goes away", () => {
-    const { unmount } = setup();
-    expect(() => unmount()).not.toThrow();
+  it("stops watching the search text when it goes away", async () => {
+    const { unmount, user } = setup();
+    fireEvent.change(searchBox(), { target: { value: "bert" } });
+    unmount();
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(user.search).not.toHaveBeenCalled();
   });
 });

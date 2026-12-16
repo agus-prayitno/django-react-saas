@@ -76,7 +76,7 @@ const setup = (
     isHRUser: jest.fn().mockResolvedValue(opts.hr ?? false),
   };
   const history = { push: jest.fn() };
-  render(
+  const view = render(
     <Provider user={userService} company={company} service={{ tokens }}>
       <MemoryRouter>
         <CompanyDetail
@@ -85,7 +85,7 @@ const setup = (
       </MemoryRouter>
     </Provider>,
   );
-  return { company, tokens, history };
+  return { company, tokens, history, unmount: view.unmount };
 };
 
 const rowOf = (email: string) =>
@@ -373,6 +373,21 @@ describe("CompanyDetail resend activation mail", () => {
     expect(company.bulkReactivate).toHaveBeenCalled();
   });
 
+  it("shows the error and does not report success when the resend fails", async () => {
+    const { company } = setup();
+    company.bulkReactivate.mockRejectedValue(new Error("Resend failed"));
+    await ready();
+    selectUser(0);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Resend activation mail" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+    expect(await screen.findByText("Resend failed")).toBeTruthy();
+    expect(
+      screen.queryByText("Mail was resent to %(first_name)s %(last_name)s"),
+    ).toBeNull();
+  });
+
   it("just closes the dialog when nobody is selected any more", async () => {
     const { company } = setup();
     await ready();
@@ -414,6 +429,23 @@ describe("CompanyDetail search, filter and sort", () => {
         ) as HTMLInputElement
       ).value,
     ).toBe("");
+  });
+
+  it("stops the pending search when the page is left", async () => {
+    const { company, unmount } = setup();
+    await ready();
+    fireEvent.change(
+      screen.getByPlaceholderText("Type a name, email or department"),
+      { target: { value: "ann" } },
+    );
+    unmount();
+    // The search waits half a second; give it time to fire if it was leaked.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(company.getPaginatedUsersByCompany).not.toHaveBeenCalledWith(
+      "c1",
+      1,
+      expect.objectContaining({ search: "ann" }),
+    );
   });
 
   it("filters by status", async () => {

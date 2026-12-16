@@ -17,11 +17,11 @@ export class DatePicker extends Component<any, any> {
     this.props.updateDay(moment(day).format("Y-MM-DD"));
   };
 
-  onChangeHour = (e: any) => {
+  onChangeHour = (e: React.ChangeEvent<HTMLSelectElement>) => {
     this.props.updateHour(e.target.value);
   };
 
-  onChangeMinute = (e: any) => {
+  onChangeMinute = (e: React.ChangeEvent<HTMLSelectElement>) => {
     this.props.updateMinute(e.target.value);
   };
 

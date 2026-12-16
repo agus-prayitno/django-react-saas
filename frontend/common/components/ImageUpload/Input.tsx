@@ -1,7 +1,7 @@
 import { Component } from "react";
 
 export default class Input extends Component<
-  { onChange: (e: any) => void },
+  { onChange: (e: React.ChangeEvent<HTMLInputElement>) => void },
   {}
 > {
   render() {

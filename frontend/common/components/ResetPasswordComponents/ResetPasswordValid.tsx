@@ -32,17 +32,17 @@ export class ResetPasswordValid extends Component<any, any> {
   }
 
   @action
-  onChangePassword = (e: any) => {
+  onChangePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.password = e.target.value;
   };
 
   @action
-  onChangeConfirmPassword = (e: any) => {
+  onChangeConfirmPassword = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.passwordConfirm = e.target.value;
   };
 
   @action
-  resetPassword = async (event: any) => {
+  resetPassword = async (event: React.SyntheticEvent) => {
     event.preventDefault();
     const postData = {
       password: this.password,

@@ -69,7 +69,7 @@ export class Calendar extends Component<CalendarProps, any> {
     this.props.onClose();
   };
 
-  onSave = (event: any) => {
+  onSave = (event: React.SyntheticEvent) => {
     this.props.onSave(this.date);
   };
 

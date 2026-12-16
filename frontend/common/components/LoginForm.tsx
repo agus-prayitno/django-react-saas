@@ -24,27 +24,27 @@ export class LoginForm extends Component<
   @observable employeeId = "";
   @observable password = "";
 
-  onLogin = (e: any) => {
+  onLogin = (e: React.SyntheticEvent) => {
     e.preventDefault();
     this.props.onLogin(this.email, this.password);
   };
 
   @action
-  onChangeEmployee = (e: any) => {
+  onChangeEmployee = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.employeeId = e.target.value;
   };
 
   @action
-  onChangeEmail = (e: any) => {
+  onChangeEmail = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.email = e.target.value;
   };
 
   @action
-  onChangePassword = (e: any) => {
+  onChangePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.password = e.target.value;
   };
 
-  onLoginWithCompanyId = (e: any) => {
+  onLoginWithCompanyId = (e: React.SyntheticEvent) => {
     e.preventDefault();
 
     this.props.onLoginWithCompanyId(
