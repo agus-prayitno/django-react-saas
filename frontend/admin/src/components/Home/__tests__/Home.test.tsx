@@ -15,14 +15,14 @@ const mount = (path: string, profile: any) => {
   const userStore = { logout: jest.fn() };
   const service = { tokens: {}, language: { refreshLanguage: jest.fn() } };
   const history = { push: jest.fn() };
-  render(
+  const view = render(
     <Provider user={user} service={service} userStore={userStore}>
       <MemoryRouter initialEntries={[path]}>
         <Home {...({ history } as any)} />
       </MemoryRouter>
     </Provider>,
   );
-  return { userStore, service, history };
+  return { userStore, service, history, view };
 };
 
 const hr = { profile: { hr_user: true, company: "c7" } };
@@ -49,6 +49,16 @@ describe("admin Home", () => {
         .closest("a")!
         .getAttribute("href"),
     ).toBe("/home");
+  });
+
+  it("shows the signed in marker once for an admin and an hr user", async () => {
+    const { view } = mount("/home", admin);
+    await screen.findByText("company list page");
+    expect(screen.getAllByTestId("signed-in-marker")).toHaveLength(1);
+    view.unmount();
+    mount("/home/company/show/c7", hr);
+    await screen.findByText("company detail page");
+    expect(screen.getAllByTestId("signed-in-marker")).toHaveLength(1);
   });
 
   it("sends anyone else back to the login page", async () => {
