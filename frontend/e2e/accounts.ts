@@ -5,3 +5,5 @@ export const clientEmail =
 export const adminEmail =
   process.env.E2E_ADMIN_EMAIL ?? "e2e-admin@example.test";
 export const password = process.env.E2E_PASSWORD ?? "LocalOnly-Test-2468";
+
+Promise.resolve(1);
