@@ -76,6 +76,20 @@ services:
       timeout: 5s
       retries: 10
 
+  test:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: test
+    image: team-sessions-api:test
+    profiles: ["test"]
+    environment: *server_env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./server/reports:/app/server/reports
+
   worker:
     build:
       context: .
