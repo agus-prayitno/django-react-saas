@@ -252,6 +252,19 @@ describe("DesktopNavigationBar", () => {
     expect(screen.getByText("Dashboard")).toBeTruthy();
   });
 
+  it("carries the signed in marker the e2e smoke test looks for, once", () => {
+    mount();
+    expect(screen.getAllByTestId("signed-in-marker")).toHaveLength(1);
+  });
+
+  it("keeps the signed in marker on pages that show a title or a back button", () => {
+    const view = mount({ currentLocation: "/profile/edit", titleText: "Edit" });
+    expect(screen.getAllByTestId("signed-in-marker")).toHaveLength(1);
+    view.unmount();
+    mount({ goBack: jest.fn() });
+    expect(screen.getAllByTestId("signed-in-marker")).toHaveLength(1);
+  });
+
   it("shows the page title on other pages", () => {
     mount({ currentLocation: "/profile/edit", titleText: "Edit profile" });
     expect(screen.getByText("Edit profile")).toBeTruthy();
