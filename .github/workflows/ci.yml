@@ -51,6 +51,21 @@ jobs:
           persist-credentials: false
       - run: docker compose -f docker-compose.server.yml build test
       - run: docker compose -f docker-compose.server.yml run --rm test
+      - name: Add server coverage to the job summary
+        if: always()
+        run: |
+          if [ -f server/reports/server-coverage.md ]; then
+            echo "### Server coverage" >> "$GITHUB_STEP_SUMMARY"
+            head -c 500000 server/reports/server-coverage.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload server coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-coverage
+          path: server/reports/server-coverage/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Show database logs
         if: failure()
         run: docker compose -f docker-compose.server.yml logs db
@@ -76,4 +91,28 @@ jobs:
           esac
           echo "NPM_VERSION=$version" >> "$GITHUB_ENV"
       - run: npm install -g "npm@$NPM_VERSION"
-      - run: sh scripts/test-node.sh
+      - run: COVERAGE=1 sh scripts/test-node.sh
+      - name: Add frontend coverage to the job summary
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const file = "frontend/coverage/coverage-summary.json";
+            if (!fs.existsSync(file)) process.exit(0);
+            const total = JSON.parse(fs.readFileSync(file, "utf8")).total;
+            const rows = ["lines", "statements", "functions", "branches"].map(
+              (k) => `| ${k} | ${total[k].pct.toFixed(1)} |`,
+            );
+            fs.appendFileSync(
+              process.env.GITHUB_STEP_SUMMARY,
+              ["### Frontend coverage", "", "| Metric | % |", "| --- | --- |", ...rows, ""].join("\n"),
+            );
+          '
+      - name: Upload frontend coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 7
+          if-no-files-found: ignore
