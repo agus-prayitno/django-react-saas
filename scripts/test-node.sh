@@ -10,7 +10,12 @@ verify_frontend_runtime
 cd "$REPO_ROOT/frontend"
 
 npm ci
-npm test -- --runInBand
+# COVERAGE=1 (set by CI) writes frontend/coverage; it never changes the pass or fail result.
+if [ "${COVERAGE:-}" = "1" ]; then
+  npm run test:coverage -- --runInBand
+else
+  npm test -- --runInBand
+fi
 npm run lint
 npm run prettify-check
 npm run type-check
