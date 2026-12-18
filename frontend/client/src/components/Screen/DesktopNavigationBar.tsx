@@ -28,7 +28,10 @@ interface IPropsType {
 
 export function DesktopNavigationBar(props: IPropsType): JSX.Element {
   return (
-    <Navbar className={`${style["navigation-bar"]}`}>
+    <Navbar
+      className={`${style["navigation-bar"]}`}
+      data-testid="signed-in-marker"
+    >
       <div className="flex-shrink-1 mx-4">
         <BackLogo goBack={props.goBack} />
       </div>
