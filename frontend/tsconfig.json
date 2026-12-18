@@ -12,7 +12,7 @@
     "noImplicitReturns": true,
     "noUnusedLocals": true,
     "skipLibCheck": true,
-    "types": ["jest", "vite/client"],
+    "types": ["jest", "vite/client", "node"],
     "paths": {
       "_common/*": ["./common/*"]
     },

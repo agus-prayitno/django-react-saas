@@ -81,7 +81,7 @@ export class Home extends Component<HomeProps, any> {
       }
 
       return (
-        <Container fluid={true} className="p-0">
+        <Container fluid={true} className="p-0" data-testid="signed-in-marker">
           <header className={homeStyle.appHeader}>
             <strong className={homeStyle.brandName}>Team Sessions Demo</strong>
           </header>
