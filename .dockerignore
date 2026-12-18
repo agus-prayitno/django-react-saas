@@ -10,3 +10,6 @@
 **/.npmrc
 frontend/node_modules
 server/media
+server/reports/
+frontend/playwright-report/
+frontend/test-results/

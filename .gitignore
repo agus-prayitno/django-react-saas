@@ -130,3 +130,9 @@ dmypy.json
 .pyre/
 
 .npmrc
+frontend/coverage/
+server/htmlcov/
+server/app/media/
+server/reports/
+frontend/playwright-report/
+frontend/test-results/

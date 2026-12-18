@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.9.26 AS uv
-FROM python:3.14.2-slim-bookworm
+FROM python:3.14.2-slim-bookworm AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -27,3 +27,12 @@ RUN mkdir -p /app/media
 
 EXPOSE 8000
 CMD ["uv", "run", "--no-sync", "gunicorn", "--chdir", "/app/server/app", "o3.wsgi:application", "--bind", "0.0.0.0:8000"]
+
+# Test image: the runtime stage plus dev dependencies. Opt in with `--target test`.
+FROM runtime AS test
+RUN uv sync --locked
+COPY server/.coveragerc server/run-tests.sh ./
+CMD ["sh", "run-tests.sh"]
+
+# Keep this last, so a build with no --target still yields the lean runtime image.
+FROM runtime
