@@ -13,7 +13,7 @@ msgid "Dashboard"
 msgstr "ダッシュボード"
 
 msgid "%(count)s people found"
-msgstr "%(count)s 人が見つかりました"
+msgstr "%(count)s 人が見つかりました
 
 msgid "Search Employee"
 msgstr "従業員を検索"

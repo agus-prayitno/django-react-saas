@@ -9,3 +9,5 @@ export const config: Config = {
   NODE_ENV: import.meta.env.MODE,
   SENTRY_DSN: import.meta.env.VITE_SENTRY_DSN || "",
 };
+
+debugger;

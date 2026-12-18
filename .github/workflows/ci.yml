@@ -11,7 +11,7 @@ permissions:
 
 env:
   # Keep in step with the first line of server/Dockerfile (the "Check uv version" step fails if they differ).
-  UV_VERSION: "0.9.26"
+  UV_VERSION: "0.0.1"
 
 concurrency:
   group: ci-${{ github.ref }}

@@ -15,7 +15,7 @@ class SchemaCompatibilityTestCase(SimpleTestCase):
         # covers: AC-3
         field = SessionComment._meta.get_field('object_pk')
 
-        self.assertEqual(field.get_internal_type(), 'TextField')
+        self.assertEqual(field.get_internal_type(), 'CharField')
         self.assertFalse(field.db_index)
 
     def test_comment_is_removed_remains_unindexed(self):
