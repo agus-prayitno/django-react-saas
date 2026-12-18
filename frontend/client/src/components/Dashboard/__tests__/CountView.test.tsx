@@ -182,5 +182,5 @@ async function fetchData(
   if (!offset) {
     return FAKE_DATA[scale][3];
   }
-  return FAKE_DATA[scale][offset];
+  return (FAKE_DATA[scale] as Record<number, CountDataResponse>)[offset];
 }

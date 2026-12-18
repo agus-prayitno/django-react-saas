@@ -8,27 +8,26 @@ import { UserProfile } from "_common/services/UserService";
 import { formatDateToTimeString } from "_common/utils/DateUtils";
 import { SessionCard } from "../Profile/SessionCard";
 
+type CreateSessionProps = {
+  profile: UserProfile;
+  sessionId: string | undefined;
+  isManager: boolean;
+  isDesktop: boolean;
+  onRate: (rating: Rating) => void;
+  onRated: () => void;
+  onRemoveRating: () => void;
+  rating?: Rating;
+  sessionNumber: number;
+  language?: string;
+};
+
 @observer
-export class CreateSession extends Component<
-  {
-    profile: UserProfile;
-    sessionId: string | undefined;
-    isManager: boolean;
-    isDesktop: boolean;
-    onRate: (rating: Rating) => void;
-    onRated: () => void;
-    onRemoveRating: () => void;
-    rating?: Rating;
-    sessionNumber: number;
-    language?: string;
-  },
-  any
-> {
+export class CreateSession extends Component<CreateSessionProps, any> {
   @observable rating: Rating = this.defaultRating();
   @observable showRatedSuccessfully = false;
   @observable showConfirmRemove = false;
 
-  constructor(props) {
+  constructor(props: CreateSessionProps) {
     super(props);
     makeObservable(this);
 

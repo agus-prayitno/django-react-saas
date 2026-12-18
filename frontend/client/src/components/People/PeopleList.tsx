@@ -66,7 +66,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
 
   graphService: IGraphService;
 
-  constructor(props) {
+  constructor(props: IPeopleListProperty) {
     super(props);
     makeObservable(this);
     this.graphService = this.props.graph!;
@@ -189,7 +189,7 @@ export default class PeopleList extends Component<IPeopleListProperty, any> {
     this.showReport = true;
   };
 
-  onChangeTab = (eventKey, event) => {
+  onChangeTab = (eventKey: string | null, event: unknown) => {
     const { pathname } = this.props.location;
     this.props.history.push(`${pathname}?view=${eventKey}`);
   };

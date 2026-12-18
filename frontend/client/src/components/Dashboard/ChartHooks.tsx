@@ -42,7 +42,7 @@ export function useChart<T>(
     const context = getCanvas2DContext(canvasRef);
     if (context) {
       datasetRef.current.data = args.transformData(args.data);
-      chartRef.current.update();
+      chartRef.current!.update();
     }
     // Only a new data set should redraw; args.transformData is not a trigger.
     // eslint-disable-next-line @eslint-react/exhaustive-deps

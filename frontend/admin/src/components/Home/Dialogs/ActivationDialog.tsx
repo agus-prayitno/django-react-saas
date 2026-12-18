@@ -32,7 +32,7 @@ export class ActivationDialog extends React.Component<ActivationProps> {
   @observable activationHour = moment().format("HH");
   @observable activationMinute = moment().format("mm");
 
-  checkActivationTime = (activationTime) => {
+  checkActivationTime = (activationTime: string) => {
     return activationTime === this.activationTime;
   };
 
@@ -47,17 +47,17 @@ export class ActivationDialog extends React.Component<ActivationProps> {
   };
 
   @action
-  updateActivationDay = (date) => {
+  updateActivationDay = (date: string) => {
     this.activationDay = date;
   };
 
   @action
-  updateActivationHour = (hour) => {
+  updateActivationHour = (hour: string) => {
     this.activationHour = hour;
   };
 
   @action
-  updateActivationMinute = (minute) => {
+  updateActivationMinute = (minute: string) => {
     this.activationMinute = minute;
   };
 

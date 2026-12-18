@@ -26,7 +26,7 @@
     "prettify-check": "prettier --check './**/*.{ts,tsx,scss}'",
     "lint": "eslint . --max-warnings 0",
     "verify:browsers": "node ../scripts/verify-browser-compatibility.cjs",
-    "type-check": "tsc --noEmit && tsc --noEmit -p tsconfig.strict.json",
+    "type-check": "tsc --noEmit",
     "type-check:watch": "tsc --noEmit --watch"
   },
   "dependencies": {

@@ -64,7 +64,7 @@ interface IUserProfileState {
   photo_thumbnail: IObservableValue<string>;
 }
 
-const injector = (stores, props, context) => {
+const injector = (stores: unknown, props: unknown, context: unknown) => {
   const tokens = (stores as any).tokens;
   const factory =
     (stores as any).userServiceFactory ||
@@ -192,15 +192,23 @@ export default class UserProfileEdit extends Component<
    * @param eventOrValue Event
    */
   @action
-  onUpdateProperty = (property: IObservableValue<string>, eventOrValue) => {
+  onUpdateProperty = (
+    property: IObservableValue<string>,
+    eventOrValue: string | Date | { target?: { value: string } },
+  ) => {
     const form = this.form.current as any;
     form.classList.remove("was-validated");
     this.errorString = "";
 
-    if (eventOrValue.target !== undefined) {
-      property.set(eventOrValue.target.value);
+    const target =
+      typeof eventOrValue === "object" && "target" in eventOrValue
+        ? eventOrValue.target
+        : undefined;
+    if (target !== undefined) {
+      property.set(target.value);
     } else {
-      property.set(eventOrValue);
+      // A date picker passes the value itself, not an event.
+      property.set(eventOrValue as string);
     }
   };
 
@@ -211,7 +219,7 @@ export default class UserProfileEdit extends Component<
    *
    * @param event The submit DOM event
    */
-  isFormValid(event): boolean {
+  isFormValid(event: React.SyntheticEvent): boolean {
     const form = this.form.current as any;
     if (!form.checkValidity()) {
       event.stopPropagation();
@@ -230,8 +238,14 @@ export default class UserProfileEdit extends Component<
    * @param propName Property name
    * @param stateName React component state name
    */
-  setUserPropertyOrNull(user: User, propName: string, stateName: string) {
-    user[propName] = this[stateName].get() ? this[stateName].get() : null;
+  setUserPropertyOrNull(
+    user: User,
+    propName: string,
+    stateName: "companyId" | "gender" | "language" | "hireDate" | "birthday",
+  ) {
+    (user as Record<string, unknown>)[propName] = this[stateName].get()
+      ? this[stateName].get()
+      : null;
   }
 
   /**
@@ -260,7 +274,7 @@ export default class UserProfileEdit extends Component<
    * Event handler for handling submit events
    */
   @action
-  onSubmit = async (event) => {
+  onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
     if (!this.isFormValid(event)) {

@@ -22,18 +22,18 @@ export default class ContactForm extends Component<
   @observable isWaitingForResponse: boolean = false;
   @observable inquirySent: boolean = false;
 
-  constructor(props) {
+  constructor(props: IContactFormProperties) {
     super(props);
     makeObservable(this);
   }
 
   @action
-  setContactContent = (e) => {
+  setContactContent = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     this.contactContent = e.currentTarget.value;
   };
 
   @action
-  onSubmit = async (event) => {
+  onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     this.isWaitingForResponse = true;
 

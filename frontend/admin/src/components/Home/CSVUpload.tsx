@@ -43,7 +43,7 @@ export default class CSVUpload extends Component<any, any> {
   // Form fields
   companyService: ICompanyService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.companyService = props.service.company;
@@ -64,7 +64,7 @@ export default class CSVUpload extends Component<any, any> {
     this.props.history.push(this.getBackUrl());
   };
 
-  onReturnClicked = async (event) => {
+  onReturnClicked = async (event: unknown) => {
     this.goBackToCompanyList();
   };
 
@@ -76,12 +76,12 @@ export default class CSVUpload extends Component<any, any> {
     this.isWaitingForResponse = waiting;
   }
 
-  handleUploadImage(ev) {
+  handleUploadImage(ev: React.SyntheticEvent) {
     ev.preventDefault();
   }
 
   @action
-  onSubmit = async (event) => {
+  onSubmit = async (event: React.SyntheticEvent) => {
     await this.tokens.refreshToken();
 
     runInAction(() => {
@@ -118,31 +118,31 @@ export default class CSVUpload extends Component<any, any> {
     });
   };
 
-  updateActivationDay = (date) => {
+  updateActivationDay = (date: string) => {
     this.activationDay = date;
   };
 
-  updateActivationHour = (hour) => {
+  updateActivationHour = (hour: string) => {
     this.activationHour = hour;
   };
 
-  updateActivationMinute = (minute) => {
+  updateActivationMinute = (minute: string) => {
     this.activationMinute = minute;
   };
 
-  checkActivationTime = (activationTime) => {
+  checkActivationTime = (activationTime: string) => {
     return activationTime === this.activationTime;
   };
 
-  handleActivationTimeClicked = (e, activationTime) => {
+  handleActivationTimeClicked = (e: unknown, activationTime: string) => {
     this.activationTime = activationTime;
   };
 
   @action
-  async handleActivation(e) {
+  async handleActivation(e: unknown) {
     if (this.userIds.length > 0) {
       const users: any[] = [];
-      this.userIds.forEach((uuid) => {
+      this.userIds.forEach((uuid: string) => {
         users.push({ uuid });
       });
 
@@ -193,7 +193,7 @@ export default class CSVUpload extends Component<any, any> {
     };
   };
 
-  async downloadSampleCsv(e) {
+  async downloadSampleCsv(e: unknown) {
     await this.tokens.refreshToken();
     const http = new HttpFormDataService();
     const headers = new FormHeaders().createHeaders(true, this.tokens.token);

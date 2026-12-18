@@ -12,26 +12,25 @@ import ContactForm from "./ContactForm";
 
 import homeStyle from "./Home.module.scss";
 import { Nav, Button, Row, Container } from "react-bootstrap";
-import { IUserService } from "_common/services/UserService";
+import { IUserService, RelationshipData } from "_common/services/UserService";
 import Services from "_common/services/Services";
 import { UserStore } from "_common/stores/UserStore";
 import { NotFound } from "_common/components/ErrorPages/NotFound";
 
+type HomeProps = {
+  user: IUserService;
+  service: Services;
+  userStore: UserStore;
+  history: any;
+};
+
 @inject("user", "service", "userStore")
 @observer
-export class Home extends Component<
-  {
-    user: IUserService;
-    service: Services;
-    userStore: UserStore;
-    history: any;
-  },
-  any
-> {
+export class Home extends Component<HomeProps, any> {
   @observable userStatusLoaded = false;
-  profile;
+  profile!: RelationshipData;
 
-  constructor(props) {
+  constructor(props: HomeProps) {
     super(props);
     makeObservable(this);
   }
@@ -41,7 +40,7 @@ export class Home extends Component<
   }
 
   async loadProfile() {
-    this.profile = await this.props.user.getProfile();
+    this.profile = (await this.props.user.getProfile())!;
     runInAction(() => {
       this.userStatusLoaded = true;
     });

@@ -429,13 +429,15 @@ class Comment extends React.Component<{
   }
 }
 
-@observer
-class InputEditor extends React.Component<{
+type InputEditorProps = {
   id?: string;
   placeholderText?: string;
   autoFocus?: boolean;
   onSend: (text: string) => void;
-}> {
+};
+
+@observer
+class InputEditor extends React.Component<InputEditorProps> {
   @observable focus = false;
   @observable editorState = EditorState.createWithContent(
     ContentState.createFromText(""),
@@ -443,7 +445,7 @@ class InputEditor extends React.Component<{
 
   placeholderText = "";
 
-  constructor(props) {
+  constructor(props: InputEditorProps) {
     super(props);
     makeObservable(this);
 

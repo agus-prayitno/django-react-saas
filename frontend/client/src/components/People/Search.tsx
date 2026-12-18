@@ -52,7 +52,7 @@ export class Search extends Component<SearchProperty, any> {
   searchReaction: any;
   asManager: boolean = false;
 
-  constructor(props) {
+  constructor(props: SearchProperty) {
     super(props);
     makeObservable(this);
 
@@ -149,7 +149,7 @@ export class Search extends Component<SearchProperty, any> {
    * Event handler for when text in the serach bar is updated
    */
   @action
-  onChangeText = (e) => {
+  onChangeText = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.searchText = e.target.value;
     this.currentDepartment = "";
   };
@@ -167,10 +167,12 @@ export class Search extends Component<SearchProperty, any> {
    * Updates the filtering settings
    */
   @action
-  onChangeFilter = (e) => {
+  onChangeFilter = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    this.currentDepartment = e.target.querySelector(":checked").value;
+    this.currentDepartment = (
+      e.target as HTMLFormElement
+    ).querySelector<HTMLInputElement>(":checked")!.value;
     void this.searchWithText(this.searchText);
 
     this.onCloseFilter();
@@ -193,7 +195,7 @@ export class Search extends Component<SearchProperty, any> {
   };
 
   @action
-  onConfirmInvite = (profileId: number, event) => {
+  onConfirmInvite = (profileId: number, event: unknown) => {
     this.inviteId = profileId;
   };
 
@@ -203,7 +205,7 @@ export class Search extends Component<SearchProperty, any> {
   };
 
   @action
-  onConfirmCancel = (profileId: number, event) => {
+  onConfirmCancel = (profileId: number, event: unknown) => {
     this.cancelId = profileId;
   };
 
@@ -232,7 +234,7 @@ export class Search extends Component<SearchProperty, any> {
   /**
    * Event handler when user clicks invite
    */
-  @action.bound onInvite = async (event) => {
+  @action.bound onInvite = async (event: unknown) => {
     const profileId = this.inviteId!;
     const data = this.asManager
       ? { manager: profileId }

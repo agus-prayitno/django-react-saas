@@ -1,3 +1,4 @@
+import Services from "_common/services/Services";
 import { Component } from "react";
 import {
   Form,
@@ -60,6 +61,7 @@ import { HistoryDialog } from "./Dialogs/HistoryDialog";
 export interface ICompanyDetailProperties {
   user: IUserService;
   company: ICompanyService;
+  service: Services;
   match: any;
   history: any;
 }
@@ -139,7 +141,7 @@ export default class CompanyDetail extends Component<
 
   tokens: ITokenService;
 
-  constructor(props) {
+  constructor(props: ICompanyDetailProperties) {
     super(props);
     makeObservable(this);
     this.tokens = props.service.tokens;
@@ -215,7 +217,7 @@ export default class CompanyDetail extends Component<
     }
   };
 
-  getStatus = (status) => {
+  getStatus = (status: string | undefined) => {
     switch (status) {
       case STATUSES.active:
         return window.gettext("STATUSES.ACTIVE");
@@ -228,7 +230,7 @@ export default class CompanyDetail extends Component<
     }
   };
 
-  getAccountLockStatus = (lockStatus) => {
+  getAccountLockStatus = (lockStatus: string | undefined) => {
     switch (lockStatus) {
       case ACCOUNT_LOCK_STATUSES.locked:
         return window.gettext("LOCK_STATUS.LOCKED");
@@ -238,7 +240,10 @@ export default class CompanyDetail extends Component<
   };
 
   @action
-  onSelectUser = (event, selectedUser) => {
+  onSelectUser = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    selectedUser: UserProfile,
+  ) => {
     if (event.target.checked) {
       this.selectedUsers.push(selectedUser);
     } else {
@@ -248,7 +253,7 @@ export default class CompanyDetail extends Component<
     }
   };
 
-  userIsSelected = (selectedUser) => {
+  userIsSelected = (selectedUser: UserProfile) => {
     if (
       this.selectedUsers.filter((user) => user.uuid === selectedUser.uuid)
         .length > 0
@@ -474,7 +479,7 @@ export default class CompanyDetail extends Component<
    * Retrieve a company
    */
   @action
-  async getCompany(uuid) {
+  async getCompany(uuid: string) {
     try {
       const company: Company = await this.props.company.get(uuid);
 
@@ -506,7 +511,7 @@ export default class CompanyDetail extends Component<
    * Event handler for when text in the serach bar is updated
    */
   @action
-  onChangeText = (e) => {
+  onChangeText = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.searchText = e.target.value;
     this.currentPage = 1;
   };
@@ -520,7 +525,7 @@ export default class CompanyDetail extends Component<
     this.currentPage = 1;
   };
 
-  showOrderIndicator = (column) => {
+  showOrderIndicator = (column: string) => {
     return column === this.sortColumn ? (
       this.sortColumnOrder === "desc" ? (
         <FontAwesomeIcon icon="fa-angle-down" />
@@ -533,13 +538,13 @@ export default class CompanyDetail extends Component<
   };
 
   @action
-  onSelectStatusFilter = (filterStatus) => {
-    this.filterStatus = filterStatus;
+  onSelectStatusFilter = (filterStatus: string | null) => {
+    this.filterStatus = filterStatus ?? "";
     void this.search();
   };
 
   @action
-  onSortColumnClick = (e, column) => {
+  onSortColumnClick = (e: unknown, column: string) => {
     if (column !== this.sortColumn) {
       this.sortColumn = column;
       this.sortColumnOrder = "asc";
@@ -553,14 +558,14 @@ export default class CompanyDetail extends Component<
     void this.search();
   };
 
-  onCsvUploadClicked = (e) => {
+  onCsvUploadClicked = (e: unknown) => {
     this.props.history.push(
       `/home/company/csvUpload/${this.props.match.params.uuid}`,
     );
   };
 
   @action
-  onCsvDownloadClicked = async (e) => {
+  onCsvDownloadClicked = async (e: unknown) => {
     await this.tokens.refreshToken();
     const http = new HttpFormDataService();
     const headers = new FormHeaders().createHeaders(true, this.tokens.token);

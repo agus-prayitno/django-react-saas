@@ -46,7 +46,7 @@ interface IUserProfilePhotoState {
   photo_thumbnail: IObservableValue<string>;
 }
 
-const injector = (stores, props, context) => {
+const injector = (stores: unknown, props: unknown, context: unknown) => {
   const tokens = (stores as any).tokens;
   const factory =
     (stores as any).userServiceFactory ||
@@ -145,7 +145,7 @@ export default class UserProfilePhoto extends Component<
    * Event handler for handling submit events
    */
   @action
-  onSubmit = async (event) => {
+  onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     this.waitingForResponse = true;
 
@@ -181,7 +181,7 @@ export default class UserProfilePhoto extends Component<
    * Event handler to listen to error on image data form
    */
   @action
-  onImageDataError = (error) => {
+  onImageDataError = (error: Error) => {
     this.errorString = error.message;
   };
 

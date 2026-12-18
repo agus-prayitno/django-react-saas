@@ -115,7 +115,7 @@ export class Language {
   }
 }
 
-const injector = (stores, props, context) => {
+const injector = (stores: unknown, props: unknown, context: unknown) => {
   const tokens = (stores as any).tokens;
   const factory =
     (stores as any).userServiceFactory ||
@@ -167,7 +167,7 @@ export default class UserDetail extends Component<
 
   imageFormData = observable.box<FormData>(new FormData());
 
-  constructor(props) {
+  constructor(props: IUserDetailProperty) {
     super(props);
     makeObservable(this);
     this.userService = this.props.user;
@@ -248,9 +248,12 @@ export default class UserDetail extends Component<
    * @param event The onSelect event object
    */
   @action
-  onSelectLanguage = async (eventKey, event) => {
+  onSelectLanguage = async (
+    eventKey: string | null,
+    event: { preventDefault(): void },
+  ) => {
     event.preventDefault();
-    this.language.set(eventKey);
+    this.language.set(eventKey ?? "");
   };
 
   /**
@@ -259,9 +262,12 @@ export default class UserDetail extends Component<
    * @param event The onSelect event object
    */
   @action
-  onSelectGender = async (eventKey, event) => {
+  onSelectGender = async (
+    eventKey: string | null,
+    event: { preventDefault(): void },
+  ) => {
     event.preventDefault();
-    this.gender.set(eventKey);
+    this.gender.set(eventKey ?? "");
   };
 
   /**
@@ -270,11 +276,18 @@ export default class UserDetail extends Component<
    * @param event Event
    */
   @action
-  onUpdateProperty = (property, eventOrValue) => {
-    if (eventOrValue.target !== undefined) {
-      property.set(eventOrValue.target.value);
+  onUpdateProperty = (
+    property: IObservableValue<string>,
+    eventOrValue: string | Date | { target?: { value: string } },
+  ) => {
+    const target =
+      typeof eventOrValue === "object" && "target" in eventOrValue
+        ? eventOrValue.target
+        : undefined;
+    if (target !== undefined) {
+      property.set(target.value);
     } else {
-      property.set(eventOrValue);
+      property.set(eventOrValue as string);
     }
   };
 
@@ -285,7 +298,7 @@ export default class UserDetail extends Component<
    *
    * @param event The submit DOM event
    */
-  formValidationPasses(event) {
+  formValidationPasses(event: React.SyntheticEvent) {
     event.preventDefault();
     const form = this.form.current as any;
     if (!form.checkValidity()) {
@@ -316,7 +329,7 @@ export default class UserDetail extends Component<
     this.props.history.push(this.getBackUrl());
   };
 
-  onReturnClicked = async (event) => {
+  onReturnClicked = async (event: unknown) => {
     this.goBackToCompanyList();
   };
 
@@ -324,7 +337,7 @@ export default class UserDetail extends Component<
    * Event handler for handling submit events
    */
   @action
-  onSubmit = async (event) => {
+  onSubmit = async (event: React.SyntheticEvent) => {
     if (!this.formValidationPasses(event)) {
       return;
     }
@@ -382,7 +395,7 @@ export default class UserDetail extends Component<
    */
 
   @action
-  onHRUserSelected = async (event) => {
+  onHRUserSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
     this.hrUser.set(event.target.checked);
   };
 
@@ -391,7 +404,9 @@ export default class UserDetail extends Component<
    */
 
   @action
-  onDashboardUserSelected = async (event) => {
+  onDashboardUserSelected = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     this.dashboardUser.set(event.target.checked);
   };
 
@@ -402,7 +417,7 @@ export default class UserDetail extends Component<
     return (formData: FormData) => this.imageFormData.set(formData);
   };
 
-  onError = (e) => {
+  onError = (e: Error) => {
     this.error = e.message;
   };
 

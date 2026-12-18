@@ -164,8 +164,8 @@ export class App extends Component {
   }
 }
 
-function WaitingComponent(C) {
-  return (props) => (
+function WaitingComponent<P extends object>(C: React.ComponentType<P>) {
+  return (props: P) => (
     <Suspense fallback={<LoadingScreen />}>
       <C {...props} />
     </Suspense>

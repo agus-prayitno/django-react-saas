@@ -15,11 +15,11 @@ interface IPropsType extends ISearchCardPropsType {
 }
 
 class PeopleSearchCard extends Component<IPropsType> {
-  onCancel = (event) => {
+  onCancel = (event: React.MouseEvent) => {
     this.props.onCancel(this.props.profile.id, event);
   };
 
-  onInvite = (event) => {
+  onInvite = (event: React.MouseEvent) => {
     this.props.onInvite(this.props.profile.id, event);
   };
 

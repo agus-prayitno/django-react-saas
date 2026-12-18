@@ -1,6 +1,7 @@
 import { StatisticData } from "_common/services/GraphService";
 
 import { useChart, makeFontString } from "./ChartHooks";
+import type { Chart } from "chart.js";
 import { ChartJSConfigType } from "./Types";
 
 interface IPropsType {
@@ -163,7 +164,7 @@ class ChartPlugin {
     this.fontStyle = options.fontStyle;
   }
 
-  afterDatasetsDraw(chart): void {
+  afterDatasetsDraw(chart: Chart): void {
     const ctx: CanvasRenderingContext2D = chart.ctx;
     chart.data.datasets.forEach((dataset, datasetIndex) => {
       const meta = chart.getDatasetMeta(datasetIndex);

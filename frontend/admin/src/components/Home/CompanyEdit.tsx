@@ -9,7 +9,13 @@ import {
   FormCheck,
 } from "react-bootstrap";
 import { observer, inject } from "mobx-react";
-import { makeObservable, observable, action, runInAction } from "mobx";
+import {
+  makeObservable,
+  observable,
+  action,
+  runInAction,
+  IObservableValue,
+} from "mobx";
 import { ICompanyService, Company } from "_common/services/CompanyService";
 import { DateInputGroup } from "_common/components/Form/DateInputGroup";
 import { IUserService } from "_common/services/UserService";
@@ -45,7 +51,7 @@ export default class CompanyEdit extends Component<any, any> {
   companyService: ICompanyService;
   userService: IUserService;
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
 
@@ -78,7 +84,7 @@ export default class CompanyEdit extends Component<any, any> {
    * Retreive a company
    */
   @action
-  async getCompany(uuid) {
+  async getCompany(uuid: string) {
     try {
       const company: Company = await this.companyService.get(uuid);
 
@@ -98,7 +104,7 @@ export default class CompanyEdit extends Component<any, any> {
   }
 
   @action
-  onClear = async (e) => {
+  onClear = async (e: unknown) => {
     if (this.editMode) {
       await this.getCompany(this.props.match.params.uuid);
     } else {
@@ -115,7 +121,7 @@ export default class CompanyEdit extends Component<any, any> {
     });
   };
 
-  onClearToDate = async (e) => {
+  onClearToDate = async (e: unknown) => {
     this.onUpdateProperty(this.toDate, "");
   };
 
@@ -123,7 +129,7 @@ export default class CompanyEdit extends Component<any, any> {
    * Event handler for creating a company
    */
   @action
-  onCreateCompany = async (event) => {
+  onCreateCompany = async (event: React.FormEvent) => {
     event.preventDefault();
 
     this.isWaitingForResponse = true;
@@ -151,7 +157,7 @@ export default class CompanyEdit extends Component<any, any> {
    * Event handler for editing a company
    */
   @action
-  onEditCompany = async (event) => {
+  onEditCompany = async (event: React.FormEvent) => {
     event.preventDefault();
 
     this.isWaitingForResponse = true;
@@ -181,11 +187,18 @@ export default class CompanyEdit extends Component<any, any> {
    * @param eventOrValue Event
    */
   @action
-  onUpdateProperty = (property, eventOrValue) => {
-    if (eventOrValue.target !== undefined) {
-      property.set(eventOrValue.target.value);
+  onUpdateProperty = (
+    property: IObservableValue<string>,
+    eventOrValue: string | Date | { target?: { value: string } },
+  ) => {
+    const target =
+      typeof eventOrValue === "object" && "target" in eventOrValue
+        ? eventOrValue.target
+        : undefined;
+    if (target !== undefined) {
+      property.set(target.value);
     } else {
-      property.set(eventOrValue);
+      property.set(eventOrValue as string);
     }
 
     this.isValidForm = true;
@@ -208,7 +221,7 @@ export default class CompanyEdit extends Component<any, any> {
   };
 
   @action
-  toggleCheckbox = (event) => {
+  toggleCheckbox = (event: unknown) => {
     const currentValue: boolean = this.skipUpdateMail.get();
     this.skipUpdateMail.set(!currentValue);
   };

@@ -11,7 +11,8 @@ export const RatingStars = (props: {
 }) => {
   const maxRating =
     props.maxRating === undefined ? MAX_RATING : props.maxRating;
-  const onRate = (rating: number) => (event) => props.onChangeRating(rating);
+  const onRate = (rating: number) => (event: React.MouseEvent) =>
+    props.onChangeRating(rating);
   return (
     <div className={`${style.rating} ${props.className}`}>
       <div>

@@ -34,7 +34,7 @@ function setup(p: any = profile, opts: any = {}) {
   const factory = { build: jest.fn().mockReturnValue(service) };
   const tokens = {};
   const onSubmitted = jest.fn();
-  const tree = (pr) => (
+  const tree = (pr: any) => (
     <Provider tokens={tokens} userServiceFactory={factory}>
       <MemoryRouter>
         <UserProfileEdit profile={pr} onSubmitted={onSubmitted} />

@@ -35,7 +35,7 @@ export class MemoEditor extends React.Component<{
   memoReaction: any;
 
   @action
-  componentDidUpdate(event) {
+  componentDidUpdate(event: Readonly<MemoEditor["props"]>) {
     if (this.props.initialValue !== event.initialValue) {
       // Prevent accidentally saving new text when switching between sessions
       this.memoReaction();
@@ -73,7 +73,7 @@ export class MemoEditor extends React.Component<{
   };
 
   @action
-  onChange = (event) => {
+  onChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     this.editorText = event.target.value;
   };
 

@@ -20,7 +20,7 @@ export interface ICompanyService {
    * Get an existing company
    * @param uuid of the company
    */
-  get(uuid: number): Promise<any>;
+  get(uuid: number | string): Promise<any>;
 
   /**
    * Get all companies. Updates internal list of of companies. Sets companies to `null`
@@ -113,7 +113,7 @@ export default class CompanyService implements ICompanyService {
     return response.json();
   }
 
-  async get(uuid: number) {
+  async get(uuid: number | string) {
     const response = await this.session.get(`${ROUTES.COMPANY(uuid)}`);
 
     if (response.status !== 200) {

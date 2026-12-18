@@ -39,8 +39,10 @@ export default class ImageUpload extends Component<
   };
 
   @action
-  onFileSelected = async (e) => {
-    this.image.set(Array.from(e.target.files)[0] as File);
+  onFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    this.image.set(selected);
 
     const file = (await this.image.get()) as File;
 
@@ -52,7 +54,7 @@ export default class ImageUpload extends Component<
       return;
     }
 
-    this.getOrientation(file, (orientation) => {
+    this.getOrientation(file, (orientation: number) => {
       switch (orientation) {
         case DEGREE_270: {
           runInAction(() => {
@@ -95,7 +97,7 @@ export default class ImageUpload extends Component<
   };
 
   // Code from https://stackoverflow.com/questions/7584794/accessing-jpeg-exif-rotation-data-in-javascript-on-the-client-side
-  getOrientation = (file, callback) => {
+  getOrientation = (file: File, callback: (orientation: number) => void) => {
     const reader = new FileReader();
     reader.onload = (e: any) => {
       const view = new DataView(e.target.result);

@@ -12,7 +12,7 @@ export default class CompanyList extends Component<any, any> {
   companyService: ICompanyService;
   @observable companies: Company[] = [];
 
-  constructor(props) {
+  constructor(props: any) {
     super(props);
     makeObservable(this);
     this.companyService = props.service.company;

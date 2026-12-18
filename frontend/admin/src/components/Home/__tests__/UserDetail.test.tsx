@@ -1,12 +1,16 @@
 import * as common from "./Common";
 // import "jest";
 
-const findComponentById = (id) => {
+const findComponentById = (id: string) => {
   const componentId = id;
   return () => common.wrapper.find(`${componentId}`);
 };
 
-const simulateChange = async (locateComponent, value, event = "change") => {
+const simulateChange = async (
+  locateComponent: () => any,
+  value: string,
+  event = "change",
+) => {
   const component = locateComponent();
   if (component.length > 0) {
     await component.simulate(event, { target: { value } });
@@ -60,17 +64,17 @@ const userSavesTheForm = async () => {
   await simulateChange(findComponentById("button#submitButton"), "", "click");
 };
 
-const userClearsField = async (id) => {
+const userClearsField = async (id: string) => {
   await simulateChange(findComponentById(id), "");
   await userSavesTheForm();
 };
 
-const validation = (validationResult) => {
+const validation = (validationResult: boolean) => {
   const results = common.validationHandler.mock.results;
   expect(results[results.length - 1].value).toBe(validationResult);
 };
 
-const disabling = (disablingResult) => {
+const disabling = (disablingResult: boolean) => {
   expect(common.disablingHandler).toHaveBeenCalledWith(disablingResult);
 };
 

@@ -1,3 +1,4 @@
+import type { RouteComponentProps } from "react-router-dom";
 import React from "react";
 import {
   makeObservable,
@@ -41,7 +42,7 @@ import { NavigationBar } from "../Screen/NavigationBar";
 
 const SEARCH_TIMEOUT_MS: number = 500;
 
-export const DashboardViewNavbar = (props) => (
+export const DashboardViewNavbar = (props: RouteComponentProps) => (
   <NavigationBar
     {...props}
     mobileBack={true}
@@ -365,7 +366,6 @@ function DesktopSearchInputView(props: ISearchInputPropsType): JSX.Element {
       <TitleWithBorder>{window.gettext("Search Employee")}</TitleWithBorder>
       <div className="d-flex">
         <InputView
-          className={style["search-bar"]}
           onChangeText={props.onChangeText}
           onClearSearch={props.onClearSearch}
           onOpenFilter={props.onOpenFilter}

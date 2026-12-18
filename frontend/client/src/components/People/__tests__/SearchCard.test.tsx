@@ -28,11 +28,11 @@ describe("Search", () => {
     uuid: "uuid",
   };
 
-  const mockOnCancel = jest.fn<(id: number, event) => void, any[]>(
+  const mockOnCancel = jest.fn<(id: number, event: unknown) => void, any[]>(
     (id, event) => id,
   );
 
-  const mockOnInvite = jest.fn<(id: number, event) => void, any[]>(
+  const mockOnInvite = jest.fn<(id: number, event: unknown) => void, any[]>(
     (id, event) => id,
   );
 

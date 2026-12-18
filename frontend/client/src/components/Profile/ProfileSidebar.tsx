@@ -15,16 +15,15 @@ import { makeObservable, observable, action, runInAction } from "mobx";
 import { LoadingScreen } from "_common/components/LoadingScreen";
 import { Photo } from "./Photo";
 
+type ProfileSidebarProps = {
+  profile: UserProfile | string;
+  user?: IUserService;
+  viewStore?: ViewStore;
+};
+
 @inject("user", "viewStore")
 @observer
-export class ProfileSidebar extends Component<
-  {
-    profile: UserProfile | string;
-    user?: IUserService;
-    viewStore?: ViewStore;
-  },
-  any
-> {
+export class ProfileSidebar extends Component<ProfileSidebarProps, any> {
   // Needs an initializer: mobx only annotates fields that exist when
   // makeObservable runs, so without "= undefined" this was never observable.
   @observable profile: UserProfile | undefined = undefined;
@@ -32,7 +31,7 @@ export class ProfileSidebar extends Component<
   @observable isLoading = true;
   userService: IUserService;
 
-  constructor(props) {
+  constructor(props: ProfileSidebarProps) {
     super(props);
     makeObservable(this);
 
@@ -43,7 +42,7 @@ export class ProfileSidebar extends Component<
     void this.updateProfile();
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ProfileSidebarProps) {
     if (prevProps.profile !== this.props.profile) {
       void this.updateProfile();
     }

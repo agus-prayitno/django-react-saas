@@ -7,7 +7,7 @@ import FontAwesomeIcon from "_common/components/FontAwesomeIcon";
 
 const RATING_STARS = 5;
 
-const Rating = (props) => {
+const Rating = (props: { rating: Rating; extraClass?: string }) => {
   return (
     <div className={`${style.rating} ${props.extraClass}`}>
       {Array.from({ length: RATING_STARS }, (_, i) => i + 1).map((star) => (

@@ -343,6 +343,13 @@ describe("CompanyService details", () => {
     expect(s2.get).toHaveBeenCalledWith(ROUTES.REACTIVATE_USERS);
   });
 
+  it("gets a company by its uuid string", async () => {
+    const s = fakeSession(200);
+    await new CompanyService(s).get("3f2a-uuid");
+    expect(s.get).toHaveBeenCalledWith(ROUTES.COMPANY("3f2a-uuid"));
+    expect(ROUTES.COMPANY("3f2a-uuid")).toMatch(/\/company\/3f2a-uuid\/$/);
+  });
+
   it("computes the page count for paginated users", async () => {
     const s = fakeSession(200, { count: 250, results: [] });
     const json = await new CompanyService(s).getPaginatedUsersByCompany(1, 3, {

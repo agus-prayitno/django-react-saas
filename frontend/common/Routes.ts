@@ -12,7 +12,7 @@ export const ROUTES = {
   },
   COMMENT: `${root}/api/v1/comment/`,
   COMMENTS: `${root}/api/v1/comments/`,
-  COMPANY: (uuid?: number) =>
+  COMPANY: (uuid?: number | string) =>
     uuid ? `${root}/api/v1/company/${uuid}/` : `${root}/api/v1/company/`,
   COMPANY_DELETE: `${root}/api/v1/company/delete/`,
   COMPANY_HISTORY: (uuid: string | number) =>

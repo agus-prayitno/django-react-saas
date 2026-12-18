@@ -96,6 +96,17 @@ describe("admin ImageUpload", () => {
     }
   });
 
+  it("ignores a change event that carries no file", async () => {
+    const { onError, onImageSelected, view } = mount();
+    const input = view.container.querySelector("input[type=file]")!;
+    fireEvent.change(input, { target: { files: [] } });
+    fireEvent.change(input, { target: { files: null } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(onImageSelected).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(view.container.querySelector("input[type=file]")).toBeTruthy();
+  });
+
   it("rejects anything that is not a jpeg or png and clears the choice", async () => {
     const { pick, onError, onImageSelected, view } = mount();
     pick(new File(["x"], "doc.pdf", { type: "application/pdf" }));

@@ -14,13 +14,13 @@ export class CommentEditor extends React.Component<
 > {
   editor?: Editor;
 
-  onFocus = (event) => {
+  onFocus = (event: React.FocusEvent) => {
     if (this.props.onFocus) {
       this.props.onFocus();
     }
   };
 
-  onBlur = (event) => {
+  onBlur = (event: React.FocusEvent) => {
     if (this.props.onBlur) {
       this.props.onBlur();
     }
